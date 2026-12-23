@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Hardwood Chronicles",
+  "short_name": "Hardwood",
+  "description": "从 2003 年开始经营一支篮球队。",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "background_color": "#0b1324",
+  "theme_color": "#041e42",
+  "icons": [
+    {"src":"./app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./app-icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
