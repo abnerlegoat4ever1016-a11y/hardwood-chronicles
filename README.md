@@ -1,5 +1,7 @@
 # Hardwood Chronicles
 
+**[Game site · 游戏介绍页](https://abnerlegoat4ever1016-a11y.github.io/hardwood-chronicles/)**
+
 An independent basketball management simulator. Start in 2003, take over a franchise, and build your own basketball timeline.
 
 **[Download the Windows playtest](https://github.com/abnerlegoat4ever1016-a11y/hardwood-chronicles/releases/tag/v0.9.18.6)** · Windows 10 or 11, x64
