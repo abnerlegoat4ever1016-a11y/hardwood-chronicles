@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#041E42">
+  <link rel="canonical" href="https://abnerlegoat4ever1016-a11y.github.io/hardwood-chronicles/play/">
+  <meta name="description" content="在浏览器里从 2003 年开始经营一支篮球队。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Hardwood Chronicles · 浏览器试玩</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand" id="teamBrand">
+        <span class="crest" aria-hidden="true"><span class="club-monogram">CLE</span></span>
+        <div><span>CLEVELAND</span><b>CAVALIERS</b></div>
+      </div>
+      <a class="web-home" href="../">Hardwood Chronicles · 游戏介绍</a>
+      <nav id="nav" aria-label="主导航"></nav>
+      <div class="owner" id="ownerBadge"></div>
+    </aside>
+    <div class="work">
+      <header>
+        <span id="crumb"></span>
+        <div>
+          <span class="status-dot"></span>
+          <span id="branch"></span>
+          <button id="language" class="ghost" type="button" data-raw>English</button>
+          <button id="save" class="ghost">保存节点</button>
+        </div>
+      </header>
+      <main id="main" aria-live="polite">正在准备网页版联盟…</main>
+    </div>
+  </div>
+  <dialog id="dialog"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="detail"></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

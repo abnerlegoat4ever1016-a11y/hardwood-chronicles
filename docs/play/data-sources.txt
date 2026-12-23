@@ -1,0 +1,138 @@
+# 数据来源与缺口
+
+## Player portraits
+
+The desktop game requests current library photos by verified player ID. Some photos show a different team or year than the active save. NBA IDs are matched against the public [nba_api player index](https://github.com/swar/nba_api/blob/master/src/nba_api/stats/library/data.py). ESPN fallback IDs use unambiguous exact-name entries in the [SportsDataverse historical crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_crosswalk). The game bundles the ID mapping. Unavailable images and the NBA generic silhouette fall back to initials. The [NBA usage terms](https://www.nba.com/termsofuse) restrict public and commercial reuse of its photos.
+
+## 0.9.12
+
+Calibration reuses the checked-in 2002–03 and era box-score extracts, team wins, pre-draft measurements, listed positions, opening scouting tiers, and documented amateur samples. Shot-location and contact distributions in the review come from simulated possessions. The calibrated engine has no later real career import in its decision path.
+
+## 0.9.11
+
+- The bracket uses the existing simulated standings and era rules. All supported seasons start after first-round best-of-seven was adopted. The Finals use 2–3–2 through 2012–13 and 2–2–1–1–1 beginning in 2013–14. Record-based conference seeding applies from 2015–16. [NBA 2002–03 season review](https://www.nba.com/news/history-season-review-2002-03) · [NBA Finals format decision](https://pr.nba.com/nba-finals-format-change-2014/) · [NBA seeding decision](https://pr.nba.com/nba-playoff-seeding-changes/)
+- Award windows use the simulated regular-season end, with spring dates informed by announcement patterns. The six individual regular-season awards follow the documented post-Finals June ceremonies for 2016–17 through 2018–19. The postseason uses simulation results only. [2004 AP MVP report](https://tfpl.sfo2.digitaloceanspaces.com/Newspapers/Times-News_TN654/PDF/2004_05_03.pdf#page=9) · [2017 NBA release](https://pr.nba.com/drake-host-nba-awards-2017/) · [2018 NBA release](https://www.nba.com/news/kia-nba-awards-winners-release) · [2019 NBA release](https://www.nba.com/news/presenters-2019-nba-awards-show) · [2024–25 NBA All-NBA announcement](https://www.nba.com/news/2024-25-all-nba-teams-announced)
+
+## 0.9.10.1
+
+- `data/finance-options-2004.json` records Carlos Boozer’s $695,046 and DeSagana Diop’s $2,695,164 option amounts. The simulated option decisions come from the save and are preserved. [Cavaliers statement](https://www.nba.com/cavaliers/news/gund_boozer_040714.html) · [Contemporary Boozer report](https://www.sfgate.com/sports/article/Cavs-smart-to-tie-up-Boozer-2799237.php) · [Diop option history](https://www.shamsports.com/players/desagana-diop) · [Diop salary](https://fanspo.com/nba/players/desagana-diop/2205/contract)
+- The 2003–04 and 2004–05 exception opening dates follow the 1999 agreement’s August 1 rule. Teams may retain the salary-cap reservation while the signing route is pending. [1999 CBA, Article VII](https://atlhawksfanatic.github.io/NBA-CBA-1999/basketball-related-income-salary-cap-minimum-team-salary-and-escrow-arrangement.html)
+
+## 0.9.10
+
+Existing opening records supply ownership, verified salary where available, and known expiration. Estimates apply a prior-salary floor and keep later unverified installments labeled as modeled. The Kings transaction record dates Darius Songaila's signing to June 25, 2003, and the contract archive corroborates a guaranteed one-year minimum. [Kings media guide](https://cdn.nba.com/teams/uploads/sites/1610612758/2023/10/2023-24SacramentoKingsMediaGuide.pdf#page=266) · [Songaila contract archive](https://www.shamsports.com/players/darius-songaila)
+
+Dwight Howard's February 2004 scouting evidence contains contemporaneously reported amateur production. A bounded production adjustment combines with position, fit, roster needs, uncertainty and potential estimates. [The Washington Post pre-draft profile](https://www.washingtonpost.com/archive/politics/2004/02/22/humble-grounded-and-ready-for-takeoff/db90cc58-0db1-4268-8e15-1917e5cc0e44/)
+
+## 0.9.9
+
+The existing Sumitro Datta archive now supplies 2016–2025 draft identities. The archived combine source supplies measurements available before draft entry. The runtime pools keep identity, age, listed position, school and available measurements. Their selection still favors documented entrants and combine participants. Listed positions from biographies use an estimated primary classification. [NBA draft history](https://www.nba.com/stats/draft/history) · [Archived statistical dataset](https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats)
+
+The 2026 pack contains all 60 identities from the NBA’s final two-round results. Draft-day age and school or club come from the official prospect profiles. Primary positions are simulator estimates based on the NBA's broader position categories and listed size. The runtime pool is alphabetical and has no real draft order, destination teams, or later NBA results. The pack also records sources for the 2026–27 calendar, cap rules and rookie scale. [2026 NBA Draft results](https://www.nba.com/news/2026-nba-draft-order) · [2026–27 cap release](https://www.nba.com/news/2026-27-salary-cap) · [NBA key dates](https://www.nba.com/news/key-dates) · [RealGM rookie scale](https://basketball.realgm.com/nba/info/rookie_scale/2027)
+
+Annual caps, tax thresholds, aprons, mid-level amounts, minimums and rookie scales are in data/modern-cba.json. Calendar endpoints use published league dates. The 2019–20 pack uses a balanced alternate schedule around the real suspension and resumption and selects play-in clubs from simulated standings. The 2020–21 schedule uses 72 games per club. [NBA/NBPA CBA archive](https://www.nbpa.com/cba) · [NBA 2025–26 cap release](https://www.nba.com/news/nba-salary-cap-set-2025-26-season) · [RealGM cap and scale tables](https://basketball.realgm.com/nba/info/salary_cap/) · [NBA 2020 restart rules](https://www.nba.com/nba-returns-2020-faq) · [NBA 2020–21 format](https://official.nba.com/nba-announces-structure-and-format-for-2020-21-season/) · [2025–26 NBA key dates](https://cdn.nba.com/teams/uploads/sites/1610612766/2025/10/2025-26_CHA_MediaGuide.pdf#page=273)
+
+The calibration extract covers 2002–03, 2006–07, 2012–13, 2018–19, 2022–23 and 2025–26. Player percentiles use 40 games and 900 minutes. Team aggregates pool regular-season totals by team game. Validation loads these historical distributions independently of the simulation. Archive hashes are embedded in both derived extracts. The tax calculation uses the published bracket amounts and phase-in. [NBA CBA 101](https://cms.nba.com/wp-content/uploads/sites/4/2024/11/2024-25-CBA-101.pdf) · [2025–26 tax bracket corroboration](https://www.sec.gov/Archives/edgar/data/1636519/000162828026056812/R12.htm)
+
+## 0.9.6 Analytics and All-Star references
+
+ANALYTICS.md documents the inputs, public formulas and independently designed impact estimates. [Hollinger PER](https://www.basketball-reference.com/about/per.html) · [Four Factors](https://www.basketball-reference.com/about/factors.html) · [NBA statistics glossary](https://www.nba.com/stats/help/glossary)
+
+All-Star dates use historical calendars. Player votes, selections and outcomes come from the simulation. Voting windows and injury replacements are modeled. The 2013 event uses the new two-guard, three-frontcourt ballot. [Historical calendar](https://basketball.realgm.com/nba/allstar/game) · [NBA voting history](https://www.nba.com/all-star-voting-format-explained) · [NBA 2012–13 ballot update](https://pr.nba.com/nba-all-star-ballot-amend-2012-13/)
+
+## 0.9.5 Seeding and shooting inputs
+
+The two-division opening and subsequent realignment use the existing league data. The V0.9.5 seeding and home-court rules follow the documented protected-seed eras and the 2015 switch. The 2007–08 guide documents conference, division, head-to-head, playoff-opponent and cross-conference criteria. [Milwaukee Bucks 2007–08 Media Guide](https://nyc3.digitaloceanspaces.com/sportsarchive-documents/prod/698bdc3c08deb/2008_Media_Guide.pdf#page=260) · [NBA 2015 rule announcement](https://pr.nba.com/nba-playoff-seeding-changes)
+
+`data/prospect-shooting.json` stores four sourced 2002–03 college shooting samples. Each applies only to the matching draft class. The rate is shrunk against a prior and the NCAA-to-NBA role adjustment is an estimate. The engine uses existing combine data and measured or estimated touch where available. Era base rates are model inputs checked against the opening benchmark rather than prescribed results. See the [Creighton season tables](https://gocreighton.com/documents/download/2015/10/28/04-mbb-65-86.pdf#page=2), [Marquette record book](https://gomarquette.com/documents/download/2023/6/26/2023-24_Marquette_MBB_Record_Book.pdf#page=67), [Kansas stats archive](https://kuathletics.com/documents/download/2024/4/10/KU_mbb_career_stats_ALL_PLAYERS.pdf) and [Syracuse season totals](https://cuse.com/documents/download/2015/5/26/2002_03FinalStats.pdf).
+
+## 0.9.3 Playmaking inputs
+
+The existing 2002–03 NBA totals give veterans a weak assist-rate prior. `data/playmaking-prospects.json` includes four verified pre-draft season lines from France and college basketball. Each record links to its source. Only 2002–03 results enter the model. Cross-league translation and resulting tendencies are estimates. Missing prospect records use the same ability-based model with a neutral historical adjustment. See the [French federation record](https://teamfrancebasket.fr/player/81-boris-diaw/career), [Marquette player release](https://gomarquette.com/news/2003/6/2/Dwyane_Wade_Named_2002_03_Marquette_Basketball_MVP), [Kansas stats archive](https://kuathletics.com/documents/download/2024/4/10/KU_mbb_career_stats_ALL_PLAYERS.pdf) and [Syracuse season totals](https://cuse.com/documents/download/2015/5/26/2002_03FinalStats.pdf).
+
+## 0.9.2 Calibration
+
+The existing CC0 stats archive supplies 2002–03 team and player totals. The calibration script uses the 29 teams' regular-season totals, excluding the league-average row. Player rates use listed primary position and minutes, with traded players counted once. The calibration extract is used by tests and reports. Shot-location and play-type histories were unavailable, so tendencies in those dimensions use position and ability priors. [NBA 2002–03 player stats](https://www.nba.com/stats/players/traditional?Season=2002-03)
+
+## 0.9.1 Opening salary audit
+
+The June 25 ledger establishes an existing commitment. Bender supplies the amount. Where teams differ, transaction records cross-check that the existing contract moved. Simulated ownership, later options, signings and releases are unaffected. Ambiguous buyouts and new minimum deals remain unresolved. Annual salary evidence does not establish guarantees or later amounts. [Salary archive](https://www.eskimo.com/~pbender/misc/salaries04.txt) · [Transfer records](https://basketball.realgm.com/nba/transactions/league/2004)
+
+## 0.8 生涯对照
+
+`public/legacy-data.js` 自既有 CC0 归档提取 LeBron James 2003–04 至 2015–16 常规赛累积数据。新秀赛季按既有媒体指南核对场次和得分。现实成绩文件仅在客户端生涯页面使用，会谈和球队决策读取当前宇宙的数据。[NBA 球员统计](https://www.nba.com/stats/player/2544/traditional) · [骑士球员档案](https://cdn.nba.com/teams/uploads/sites/1610612739/2022/10/08-roster.pdf)
+
+## 联盟演化数据版本 2003.7
+
+- 沿用 2003.1 的同一 CC0 来源归档（SHA-256 见下）。2009–14 每年收录 60 位真实已选球员身份，以及共 29 位可用试训和身份交叉核对的落选候选，另补 2004–08 共 48 位候选，并归档 8 条 2003 同期身份记录供查阅。仅保留身份、选秀前年龄、位置和学校。名单取样仍偏向有记录的球员。运行时无现实顺位、球队、获奖或生涯表现字段。[NBA 选秀档案](https://www.nba.com/stats/draft/history?Season=2014) · [数据集](https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats)
+- 试训补充表覆盖 2003–14 共 546 个 ID。按当时姓名及选秀年核对。身体测量源以赛季结束年份表示，减一后与动作测试的选秀年份合并。新秀技能、年龄缺项的模拟成熟度和训练环境为估计。[NBA 试训资料](https://www.nba.com/stats/draft/combine-anthro) · [身体测量文件](https://github.com/ismayc/nba-season-data/blob/main/data/combine/anthro.csv) · [试训测试文件](https://github.com/bahaneku/nba-draft-analysis/blob/main/data/draft_combine_stats.csv)
+- 2009–10 与 2010–11 薪级取 2005 CBA 附件。2011–14 使用 2011 CBA 的附表，包括分档中产和逐年税线。2011 停摆的签约开始和 66 场赛程遵循联盟日历；扩军与迁址是假设投票。2013–14 起采用总决赛 2–2–1–1–1 场地顺序。[2005 CBA](https://atlhawksfanatic.github.io/research/CBA/2005-NBA-NBPA-Collective-Bargaining-Agreement.pdf) · [2011 CBA](https://ipmall.law.unh.edu/sites/default/files/hosted_resources/SportsEntLaw_Institute/2011NBA_NBPA_CBA%28final%20version%29.pdf) · [2011–12 赛程公告](https://pr.nba.com/nba-2011-12-game-broadcast-schedules/) · [2013–14 工资帽](https://pr.nba.com/nba-salary-cap-2013-14-season/) · [2014–15 工资帽](https://pr.nba.com/nba-salary-cap-2014-15-season/) · [总决赛赛制批准](https://pr.nba.com/nba-finals-format-change-2014/)
+- `tools/import-evolution.ps1` 从本地来源档案生成打包 JSON。可选 `-SampleOutput` 生成单独的 2015 赛季包；2015 官方日历及财务公告用于核对示例。导入器校验结构、顺序、身份唯一性及来源字段，资料真实性须从来源核验。[2015 工资帽公告](https://pr.nba.com/nba-salary-cap-2015-16-season/) · [2015–16 赛程公告](https://pr.nba.com/nba-schedule-2015-16-season/)
+
+## 独立人物数据版本 2003.6
+
+复用 2003.5 的同期试训、2003 球探分组，以及位置与年龄先验。未增加实际生涯结果字段。能力分散、发展时序、性格和管理层档案为可复现的模拟参数。管理职位以模拟身份显示，个人特质不是现实人物事实。
+
+## 球员生涯补充数据 2003.5
+
+2003–08 共 202 位候选人与同期联合试训资料匹配。合并时按实际选秀年和标准化姓名匹配，hoopR 表格用首个 NBA 赛季的结束年，故减一后再匹配。只保留同期身体测量、运动测试与可用投篮测试；已有 2003 年的同期球探分组继续作为估计依据。其他参选人使用位置、年龄和宽区间。赛后个人现实成就不进入引擎。年龄曲线和伤病模型参考联盟整体研究，独立模拟每位球员。 [NBA Combine 项目](https://hoopr.sportsdataverse.org/reference/load_nba_stats_draft_combine.html) · [测试数据](https://github.com/bahaneku/nba-draft-analysis/blob/main/data/draft_combine_stats.csv) · [身体测量](https://github.com/ismayc/nba-season-data/blob/main/data/combine/anthro.csv) · [NBA 年龄曲线研究](https://pubmed.ncbi.nlm.nih.gov/30684225/) · [历史伤病研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC3445097/) · [联盟奖项类别](https://www.nba.com/news/history-all-time-awards)
+
+## 多赛季数据包 2003.4
+
+2004–08 共 299 位真实参选人。沿用 Sumitro Datta 数据档案，导入时仅保留身份、年龄、学校及概括位置。实际选秀顺位、球队及后续实际成绩未进入新秀数据。按身份生成初始估值。已知保护签采用实际条款和模拟顺位，未知历史负担的基础签标为模拟名义权属。
+
+薪级由两版劳资协议的 Exhibit B/C 提取。另录入赛季工资帽、税线、关键日期、2004 扩军固定顺位及乐透档位。签约和赛程由本宇宙生成。 [1999 薪级](https://atlhawksfanatic.github.io/NBA-CBA-1999/rookie-scales.html) · [2005 薪级](https://atlhawksfanatic.github.io/NBA-CBA-2005/rookie-scales.html) · [2005 年资底薪](https://atlhawksfanatic.github.io/NBA-CBA-2005/minimum-annual-salary-scale.html) · [工资帽表](https://basketball.realgm.com/nba/info/salary_cap/) · [NBA 乐透沿革](https://www.nba.com/news/nba-draft-lottery-changes-over-the-years)
+
+## 财务补充数据包 2003.3
+
+骑士合同条款与历史死钱、三笔跨队年薪、Peeler 报道估算与保障状态见 [2003.3 增量账本](data/finance-2003.json)。估算薪资不用于交易匹配。2003–04 奢侈税使用当年实际税线做模拟估算，待核验金额不会计作零。 [1999 CBA 第七条](https://atlhawksfanatic.github.io/NBA-CBA-1999/basketball-related-income-salary-cap-minimum-team-salary-and-escrow-arrangement.html) · [历史税线与特例金额](https://basketball.realgm.com/nba/info/salary_cap)
+
+## 开局补充数据包 2003.2
+
+166 笔 2003–04 开局合同年薪和 402 笔 2002–03 年薪附来源。用 3 月合同表和截至 6 月 25 日的交易确认承诺，再匹配 2003–04 年薪。缺金额保留为空。7 月初市场报道用于确认合同到期，资质报价与选项只按截止日前的已知行动处理。部分选项及转队合同仍待核验。未来权利表只纳入目前核对到的 13 项。 [东部合同表](https://www.sportsbusinessjournal.com/Daily/Issues/2003/03/26/Ratings-Research/NBA-EASTERN-CONFERENCE-PLAYER-SALARIES/) · [西部合同表](https://www.sportsbusinessjournal.com/Daily/Issues/2003/03/26/Ratings-Research/NBA-WESTERN-CONFERENCE-PLAYER-SALARIES/) · [逐日交易记录](https://basketball.realgm.com/nba/transactions/league/2003) · [同期自由市场](https://vindyarchives.com/news/2003/jul/05/nba-free-agents-list/) · [数据账本](data/opening-ledger.json) · [未来选秀权](data/future-rights.json)
+
+## 开局数据包 2003.1
+
+历史截止点为 2003-06-25。归档数据集于本项目审计时的公开元数据标为第 58 版、CC0: Public Domain。来源 ZIP 的 SHA-256 是 `609982ccc316ebe60cf98289715aa61e313f64d03da6776d040820aad8dfe8b9`。发行包只保留用于本项目的历史切片。发布方的许可声明与上游站点的访问条件分别适用。导入使用公开数据集下载端点。[Sumitro Datta 数据集](https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats) · [发布元数据](https://www.kaggle.com/api/v1/datasets/view/sumitrodatta/nba-aba-baa-stats)
+
+| 数据 | 历史时点 / 版本 | 处理与核验状态 |
+|---|---|---|
+| 球队、赛区、上一季胜场 | 2002–03 Team Summaries | 29 个球队 ID；东部 15 队含新奥尔良。按当时四赛区映射。Charlotte 尚未入盟 |
+| 老将身份与历史数据 | 2002–03 Player Totals | 合计行提供全季表现，最后球队分段用于估计归属；按 ID 去重。模型剔除已退役的 Jordan、Stockton、David Robinson。历史位置与年龄为赛季字段 |
+| 推定阵容 | 2003-06-25，模型 v1 | 每队按归属推定和历史分钟取 12 人，其余放入待核验档案。10 天合同、裁员、赛季零出场球员与伤病名单仍有覆盖缺口。Jay Williams 的开局伤情按已发生事故标记为不可用 |
+| 选秀签与候选 | 2003 届 Draft Pick History，2003 年 6 月 | 用 58 个顺位的选秀球队重建签位归属；选秀夜后续球员权利交易不回放。已选球员构成部分候选池，另收录实际落选的 Marquis Daniels、Matt Carroll、Jason Gardner。候选记录仅有身份、年龄（可得时）、位置、学校、模型初评分。按稳定 ID 输出，与真实顺位分离。候选池存在事后选择偏差 |
+| 当前技术水平 | 模型 v1 | 老将用投篮、分钟、篮板、助攻、抢断等历史字段估计；新秀用位置、同时代球探分组和固定个体差异估计。所有技术值均为模型量。典型报告用于核对当时讨论的球员，缺少完整历史球探评测 |
+| 工资帽与新秀条款 | 1999 CBA，2002–03 / 2003–04 | 2002–03 工资帽 $40,271,000，2003–04 $43,840,000。Exhibit B 逐顺位记录前三年及选项涨幅；Exhibit C 记录零年资底薪 $366,931。首轮 80%–120%，建模签约窗口 7 月 16 日。工资帽按薪资年度切换 |
+| 老将年薪 | 2003–04 的已知骑士旧约年薪切片 | 8 条金额，手工核对 Patricia Bender 归档；跨队发生的历史交易不导入。只录年薪，旧约全部条款、球队死钱与自由球员占位仍缺失。商业再分发需复核相关资料使用条件 |
+| 比赛与赛程 | 模拟 v1 | 常规赛轮转生成日期与对手，季后赛从模拟成绩生成。所有比分、数据与冠军由引擎计算 |
+| LeBron 现实对照 | 骑士媒体指南，2003–04 新秀季 | 79 场、1,654 分、432 篮板、465 助攻。仅在 Legacy 页面展示 |
+| 校准基准 | 2002–03 完整赛季 | 使用历史联盟场均 95.1 分、80.8 次投篮、14.7 次三分出手及 24.4 次罚球等衡量模型分布 |
+
+## 可追溯资料
+
+- 截止日前后的选秀事实及赛季环境参考联盟档案。选秀前公众预期来自同时代作者。模型分组为本项目判断。[NBA 选秀档案](https://www.nba.com/stats/draft/history?Season=2003) · [2003 年 6 月 19 日选秀前瞻](https://www.thehrr.com/mockdrafts/2003/061903.PDF) · [NBA 2002–03 回顾](https://www.nba.com/news/history-season-review-2002-03)
+- 1999 年协议原文用于读取离散规则与薪级数字。后续 CBA、停摆优先级和税务结算未接入。[NBA–NBPA 1999 协议，UNH 馆藏](https://ipmall.law.unh.edu/sites/default/files/hosted_resources/SportsEntLaw_Institute/1999NBA_NBPA_CBA.pdf) · [Larry Coon 的同期 CBA FAQ](https://www.cbafaq.com/salarycap99.htm)
+- 年薪切片为数字事实，各球员合同期限、选项与保障条款需要另外核对。[Patricia Bender 2003–04 薪资](https://www.eskimo.com/~pbender/misc/salaries04.txt)
+- 开局伤情、退休公告、现实职业对照与联盟基准可以从历史资料复核。[Jay Williams 事故](https://www.nba.com/nets/features/jay_williams.html) · [爵士年鉴](https://ak-static-int.nba.com/wp-content/uploads/sites/3/2016/10/2016-17-Media-Guide-Jazz.pdf) · [骑士球员档案](https://cdn.nba.com/teams/uploads/sites/1610612739/2022/10/08-roster.pdf) · [2002–03 联盟统计](https://www.basketball-reference.com/leagues/NBA_2003.html)
+
+## 重建与更新
+
+从数据集页面下载对应版本 ZIP。在项目中使用 Python 3 标准库运行以下命令，输出到新路径。确认哈希、29 队、无重复球员 ID、签位连续及所有运行测试后再发布新数据包。
+
+```
+python tools/import_2003.py <本地来源.zip> <新输出.json>
+```
+
+变更包内容时同时递增数据版本，变更引擎行为时递增引擎版本并保留原版本。现有存档以原种子、原算法和原数据重放。新赛季导入还需要相应的赛季逻辑、历史制度覆盖及名单验证。最初调查的 Open Source Sports 镜像缺少球员赛季表，未进入打包流程。运行 App 无需数据服务账户或网络。
+
+
+# V0.9.14 targeted foul references
+
+The V0.9.14 audit used the 2003–04 league average of 21.4 personal fouls per team game from [Basketball Reference’s NBA league averages](https://www.basketball-reference.com/leagues/NBA_stats_per_game.html). The [Los Angeles Lakers media guide](https://lalweb.azureedge.net/public/lakers/media-relations/18-19-los-angeles-lakers-media-guide.pdf#page=195) supplies a same-era disqualification cross-check. The 2003–04 regular-season table sums to 13 disqualifications in 863 listed player appearances. This is a one-team sample. The game and playoff engine uses no historical target outcomes.
+
+### V0.9.15 player identity evidence
+
+The opening veterans use 2002–03 NBA box-score evidence. The new college pack joins real entry IDs by exact normalized name, school and season to archived ESPN NCAA totals. It contains 958 verified joins in 22 classes across 23 checked archives, with a minimum of 10 games and 180 minutes. Rounded minutes are labelled when the source supplies only a per-game average. Draft order, NBA performance after entry, and later awards are excluded. The [importer](tools/import_player_identity.py) records source file hashes and ignores ambiguous school or player joins. [College season releases](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_player_season_stats)
+
+Combine measurements and contemporaneous notes supply separate physical and role evidence. Missing measurements stay unavailable. Profiles use positional priors with wider bands where competition and scouting coverage is thin. [Combine documentation](https://hoopr.sportsdataverse.org/reference/load_nba_stats_draft_combine.html) · [Curry scouting](https://www.nba.com/pistons/news/draft_090529.html) · [Rondo college roster](https://storage.googleapis.com/ukathletics-com/2018/04/bc6d8cc4-0506_roster.pdf#page=1) · [Paul college profile](https://godeacs.com/news/2005/3/22/chris_paul_named_first_team_ap_all_american) · [Rose scouting](https://emuss.blogspot.com/2008/06/closer-look-at-point-guards-in-draft.html)
+
