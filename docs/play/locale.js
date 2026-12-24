@@ -1,4 +1,17 @@
 const dictionary=`
+配乐|Soundtrack
+播放配乐|Play music
+暂停配乐|Pause music
+下一首|Next track
+配乐音量|Music volume
+添加本地音乐|Add local music
+清空自选歌单|Clear custom tracks
+自选曲目仅保存在本机。|Custom tracks stay on this device.
+当前没有可播放的音频。|No playable tracks are available.
+浏览器暂停了配乐。请点播放。|The browser paused audio. Press Play to continue.
+已跳过无法播放的曲目。|Skipped an unplayable track.
+歌曲已加入本次歌单，但无法保存到下次。|Tracks were added for this session, but could not be saved.
+自选歌单清空失败。|The custom playlist could not be cleared.
 球员专栏|Player directory
 球员资料|Player profile
 生涯纪录|Career Records

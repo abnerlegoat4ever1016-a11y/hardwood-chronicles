@@ -128,6 +128,20 @@ header{
 }
 header>div{display:flex;align-items:center;gap:9px}
 .status-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 3px #86003833}
+.soundtrack{position:relative}
+.soundtrack summary{cursor:pointer;list-style:none;white-space:nowrap}
+.soundtrack summary::-webkit-details-marker{display:none}
+.soundtrack summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.soundtrack-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(300px,calc(100vw - 24px));padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:0 8px 24px #041e4226}
+.soundtrack-menu p{margin:0 0 8px;font-weight:700;overflow-wrap:anywhere}
+.soundtrack-actions{display:flex;flex-wrap:wrap;gap:6px}
+.soundtrack-volume{display:flex;align-items:center;gap:8px;margin:10px 0}
+.soundtrack-volume input{flex:1;min-width:0;accent-color:var(--wine)}
+@media(max-width:780px){
+  .work>header{position:relative}
+  .soundtrack{position:static}
+  .soundtrack-menu{right:12px;top:calc(100% + 4px)}
+}
 
 .ghost,.btn,.alt{
   border:1px solid #c9b48a;

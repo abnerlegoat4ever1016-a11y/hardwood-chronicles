@@ -10,10 +10,11 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
   <link rel="canonical" href="https://abnerlegoat4ever1016-a11y.github.io/hardwood-chronicles/play/">
   <meta name="description" content="在浏览器里从 2003 年开始经营一支篮球队。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Hardwood Chronicles · 浏览器试玩</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./music.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -32,6 +33,26 @@
         <div>
           <span class="status-dot"></span>
           <span id="branch"></span>
+          <details id="soundtrack" class="soundtrack" hidden>
+            <summary class="ghost">配乐</summary>
+            <div class="soundtrack-menu">
+              <p id="music-track" aria-live="polite" data-raw></p>
+              <div class="soundtrack-actions">
+                <button id="music-toggle" class="ghost" type="button">播放配乐</button>
+                <button id="music-next" class="ghost" type="button">下一首</button>
+              </div>
+              <label class="soundtrack-volume">配乐音量
+                <input id="music-volume" type="range" min="0" max="100" value="25">
+              </label>
+              <div class="soundtrack-actions">
+                <button id="music-import" class="ghost" type="button">添加本地音乐</button>
+                <button id="music-clear" class="ghost" type="button" hidden>清空自选歌单</button>
+              </div>
+              <input id="music-files" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac" multiple hidden>
+              <audio id="music-audio" preload="none" hidden></audio>
+              <small id="music-status" role="status">自选曲目仅保存在本机。</small>
+            </div>
+          </details>
           <button id="language" class="ghost" type="button" data-raw>English</button>
           <button id="save" class="ghost">保存节点</button>
         </div>
