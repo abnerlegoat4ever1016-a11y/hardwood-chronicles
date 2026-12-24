@@ -1,5 +1,5 @@
-import {esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.9';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.9';
+import {esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.10';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.10';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';

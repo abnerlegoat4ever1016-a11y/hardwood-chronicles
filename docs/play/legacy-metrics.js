@@ -1,6 +1,6 @@
-import {historicalSeasons} from './legacy-data.js';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.10';
 
-import {sumFields} from './stat-lines.js';
+import {sumFields} from './stat-lines.js?v=0.9.18.10';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});
