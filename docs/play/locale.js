@@ -192,6 +192,11 @@ NBA 总决赛|NBA Finals
 球队总览|Dashboard
 球队阵容|Roster
 战术与轮换|Coaching
+主攻方向|Primary attack
+副攻方向|Secondary attack
+不指定|None
+主攻优先，有副攻时会穿插使用。方向会影响出手选择，球员职责仍有效。|The primary attack is preferred. A secondary attack varies shot selection while player duties still apply.
+副攻须与主攻方向不同。均衡打法无需副攻。|Choose a different secondary attack. Balanced does not require a secondary attack.
 预计首发|Projected starters
 本场首发|Starting lineup
 下方已填入自动轮换。签约或伤停后会更新，应用后保存为手动方案。|The form shows the automatic rotation, which updates after signings or injuries. Apply to save it as a manual plan.

@@ -1,5 +1,5 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js';
-import {careerLedger} from './legacy-metrics.js';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.9';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.9';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -402,6 +402,10 @@ export function coaching(w,seriesId,scope='regular') {
     [['regular','常规战术'],['playoffs','默认季后赛战术'],...Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>['opponent:'+t.id,t.name])],scope)+'</select></label></div>':'';
   const blocked=integrity&&w.live&&(![w.live.home,w.live.away].includes(w.club)||w.live.steps&&!w.live.subWindow&&
     w.live.clock!==(w.live.period<=4?720:300));
+  const attackOptions=[['inside','攻击篮下'],['outside','外线投射']];
+  const secondary=w.engine==='0.9.17'?'<label>副攻方向<select name="secondaryAttack">'+
+    '<option value="">不指定</option>'+attackOptions.map(([id,label])=>'<option value="'+id+'"'+
+      (p.attack==='balanced'||p.attack===id?' disabled':p.secondaryAttack===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>':'';
   const previewNote=preview?'<p class="note"><strong>'+(preview.tipOff?'本场首发':'预计首发')+'</strong> · '+esc(preview.date)+
     (preview.opponent?' · '+esc(team(preview.opponent)):'')+'<br>'+preview.starters.map((id,i)=>
       court[i]+' '+esc(w.players[id]?.name??id)).join(' · ')+'<br>'+
@@ -412,9 +416,10 @@ export function coaching(w,seriesId,scope='regular') {
    selector+scopes+(series?'':healthControls)+card('教练战术板',previewNote+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
     (integrity&&rival?' data-opponent="'+esc(rival)+'"':'')+(integrity&&scope==='playoffs'&&!series?' data-scope="playoffs"':'')+'><div class="controls">'+
   [['tempo','比赛节奏',[['slow','控制节奏'],['balanced','均衡'],['fast','提速']]],
-   ['attack','进攻侧重',[['inside','攻击篮下'],['balanced','均衡'],['outside','外线投射']]],
+   ['attack',secondary?'主攻方向':'进攻侧重',[attackOptions[0],['balanced','均衡'],attackOptions[1]]],
    ['defense','防守策略',[['paint','保护禁区'],['balanced','均衡'],['pressure','外线施压']]],
-   ['focus','进攻核心',[['','团队进攻'],...available.map(x=>[x.id,x.name])]]].map(([key,label,opts])=>'<label>'+label+'<select name="'+key+'">'+options(opts,p[key]??'')+'</select></label>').join('')+'</div>'+
+   ['focus','进攻核心',[['','团队进攻'],...available.map(x=>[x.id,x.name])]]].map(([key,label,opts])=>'<label>'+label+'<select name="'+key+'">'+options(opts,p[key]??'')+'</select></label>').join('')+secondary+'</div>'+
+   (secondary?'<p class="sub">主攻优先，有副攻时会穿插使用。方向会影响出手选择，球员职责仍有效。</p>':'')+
    tactical+table(['席位','球员','目标分钟',...(coached?['替补位置偏好',...(w.roleCatalog?['进攻职责','防守职责']:['进攻角色'])]:[])],ids.slice(0,12).map((id,i)=>tr([i<5?(coached?court[i]:'首发 '+(i+1)):'替补 '+(i-4),'<select aria-label="席位 '+(i+1)+' 球员" name="slot">'+options([['','不出场'],...available.map(x=>[x.id,x.name+' · '+[x.pos,...(x.secondaryPositions??[])].join('/')])],i<p.rotation.length?id:'')+'</select>','<input aria-label="席位 '+(i+1)+' 分钟" type="number" name="minutes" min="0" max="48" value="'+(p.minutes[i]??0)+'">',...(coached?[
       i<5?court[i]:'<select name="courtPosition" aria-label="替补位置">'+options([['','自动'],...court.map(x=>[x,x])],p.positions?.[id]??'')+'</select>',
       ...(w.roleCatalog?duties(id,i):['<select name="offensiveRole" aria-label="进攻角色">'+options(roles,p.roles?.[id]??'')+'</select>'])
@@ -656,6 +661,7 @@ function possessionReport(w,g){
       table(['计时','球队','发起 / 创造 / 终结','结果','对位 / 犯规','战术依据','在场阵容与换人'],
         entries.map(a=>{
           const factors=[intentNames[a.intent],matches[a.matchupReason],priorities[a.priority],a.designatedScorer?'为第一得分点设计':null,
+            {inside:'攻击篮下',outside:'外线投射'}[a.attackDirection],
             a.double?'遭遇包夹':null,a.edge>30?'可攻击对位':null,a.open?'空位':null,
             a.intentional?'战术犯规':null,a.offensiveFoul?'进攻犯规':null,
             a.contact!=null?'接触风险修正 '+(a.contact/10).toFixed(1)+'%':null,a.injury?'伤退 '+name(a.injury):null].filter(Boolean).join(' · ');
