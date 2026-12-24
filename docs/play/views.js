@@ -655,7 +655,7 @@ function possessionReport(w,g){
     return '<details class="possession-period"><summary>'+(period<=4?'Q'+period:'OT'+(period-4))+' · '+entries.length+' 回合事件</summary>'+
       table(['计时','球队','发起 / 创造 / 终结','结果','对位 / 犯规','战术依据','在场阵容与换人'],
         entries.map(a=>{
-          const factors=[intentNames[a.intent],matches[a.matchupReason],priorities[a.priority],
+          const factors=[intentNames[a.intent],matches[a.matchupReason],priorities[a.priority],a.designatedScorer?'为第一得分点设计':null,
             a.double?'遭遇包夹':null,a.edge>30?'可攻击对位':null,a.open?'空位':null,
             a.intentional?'战术犯规':null,a.offensiveFoul?'进攻犯规':null,
             a.contact!=null?'接触风险修正 '+(a.contact/10).toFixed(1)+'%':null,a.injury?'伤退 '+name(a.injury):null].filter(Boolean).join(' · ');

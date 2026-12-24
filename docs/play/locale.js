@@ -860,6 +860,7 @@ LeBron 生涯|LeBron career
 计时|Clock
 发起 / 创造 / 终结|Initiator / creator / finisher
 战术依据|Decision factors
+为第一得分点设计|Designed for the primary scorer
 在场阵容与换人|Lineups and substitutions
 在场与变动|Players and changes
 耗尽时间|Run out the clock
