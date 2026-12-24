@@ -383,7 +383,10 @@ export function coaching(w,seriesId,scope='regular') {
   const integrity=['0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine);
   const rival=series?.teams.find(code=>code!==w.club)??(integrity&&scope.startsWith('opponent:')?scope.slice(9):null);
   const club=w.teams[w.club],available=roster(w,w.club).filter(x=>!x.unavailable);
-  const plan=(series?w.postseason.plans[series.id]:null)??(rival?club.matchPlans?.[rival]:null)??(series||scope==='playoffs'?club.playoffPlan:null)??club.plan;
+  const preview=scope==='regular'&&!series?w.coachingPreview:null;
+  const suggested=preview&&!club.customPlan&&!preview.scoped;
+  const plan=(series?w.postseason.plans[series.id]:null)??(rival?club.matchPlans?.[rival]:null)??
+    (series||scope==='playoffs'?club.playoffPlan:null)??(suggested?preview.plan:club.plan);
   const p=rival&&w.players[plan.assignment?.target]?.team!==rival?{...plan,assignment:null}:plan;
   const tactical=w.market?'<div class="controls"><label>进攻组织<select name="creation">'+options([['balanced','均衡'],['motion','传切'],['isolation','单打']],p.creation??'balanced')+'</select></label>'+
     (integrity?'':'<label>指定防守人<select name="defender">'+options([['','自动'],...available.map(x=>[x.id,x.name])],p.assignment?.defender??'')+'</select></label><label>对位目标<select name="target">'+options([['','自动'],...Object.values(w.players).filter(x=>x.team && x.team!==w.club && (!rival||x.team===rival) && x.status==='active' && !x.unavailable).map(x=>[x.id,team(x.team)+' · '+x.name])],p.assignment?.target??'')+'</select></label>')+'</div>':'';
@@ -399,9 +402,14 @@ export function coaching(w,seriesId,scope='regular') {
     [['regular','常规战术'],['playoffs','默认季后赛战术'],...Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>['opponent:'+t.id,t.name])],scope)+'</select></label></div>':'';
   const blocked=integrity&&w.live&&(![w.live.home,w.live.away].includes(w.club)||w.live.steps&&!w.live.subWindow&&
     w.live.clock!==(w.live.period<=4?720:300));
+  const previewNote=preview?'<p class="note"><strong>'+(preview.tipOff?'本场首发':'预计首发')+'</strong> · '+esc(preview.date)+
+    (preview.opponent?' · '+esc(team(preview.opponent)):'')+'<br>'+preview.starters.map((id,i)=>
+      court[i]+' '+esc(w.players[id]?.name??id)).join(' · ')+'<br>'+
+    (suggested?'下方已填入自动轮换。签约或伤停后会更新，应用后保存为手动方案。':preview.scoped?'比赛适用对手或季后赛方案。下方是常规方案。':
+      '下方是已保存的手动方案。伤停可能导致临场换人。')+'</p>':'';
   return head(series?'本轮季后赛战术':'战术与轮换',(series?'对手 '+esc(team(rival))+' · 配置仅用于本轮系列赛。':'')+
     (coached?'首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。':'前五个轮换席位担任首发。每场目标合计 240 分钟，比赛中可调整。'))+
-  selector+scopes+(series?'':healthControls)+card('教练战术板','<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
+   selector+scopes+(series?'':healthControls)+card('教练战术板',previewNote+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
     (integrity&&rival?' data-opponent="'+esc(rival)+'"':'')+(integrity&&scope==='playoffs'&&!series?' data-scope="playoffs"':'')+'><div class="controls">'+
   [['tempo','比赛节奏',[['slow','控制节奏'],['balanced','均衡'],['fast','提速']]],
    ['attack','进攻侧重',[['inside','攻击篮下'],['balanced','均衡'],['outside','外线投射']]],

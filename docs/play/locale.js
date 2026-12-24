@@ -192,6 +192,11 @@ NBA 总决赛|NBA Finals
 球队总览|Dashboard
 球队阵容|Roster
 战术与轮换|Coaching
+预计首发|Projected starters
+本场首发|Starting lineup
+下方已填入自动轮换。签约或伤停后会更新，应用后保存为手动方案。|The form shows the automatic rotation, which updates after signings or injuries. Apply to save it as a manual plan.
+比赛适用对手或季后赛方案。下方是常规方案。|This game uses an opponent or playoff plan. The form shows the regular plan.
+下方是已保存的手动方案。伤停可能导致临场换人。|The form shows your saved plan. Injuries can require a lineup change.
 选秀与球探|Draft and scouting
 交易中心|Trade center
 自由市场|Free agency
