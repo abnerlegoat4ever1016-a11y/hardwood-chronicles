@@ -1,5 +1,5 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.10';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.10';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.11';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.11';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -135,18 +135,10 @@ export function rosterPage(w,id,comparison={}) {
   return head('球队阵容','名单随本时间线的交易、签约及裁员更新。点击球员姓名查看技术档案与历史依据。')+'<div class="controls"><label>球队<select id="rosterTeam">'+options(teamOptions(w),id)+'</select></label></div>'+
   card(team(id)+' · '+rows.length+' 名球员',table(['球员','位置','终结','三分','传球','护框','篮板','登记状态'],rows.map(p=>tr([player(p),tag(p.pos),p.skills.inside,p.skills.three,p.skills.pass,p.skills.rim,p.skills.board,(p.health?.injury?.returnOn>w.date?'伤停至 '+esc(p.health.injury.returnOn):status[p.status])]))));
 }
-export const skillNames={vision:'进攻视野',help:'协防',inside:'篮下终结',mid:'中距离',three:'三分',free:'罚球',pass:'传球',handle:'持球',perimeter:'外线防守',rim:'护框',board:'篮板',stamina:'体能',usage:'进攻威胁'};
-const mentalGroups=[
-  ['篮球智商',{
-    offenseIQ:['进攻智商','控制冲撞和非法掩护的风险。'],
-    defenseIQ:['防守智商','减少协防和封堵时不必要的接触。']
-  }],
-  ['精神属性',{
-    composure:['临场冷静','在关键时段受压时，影响控球失误风险。'],
-    concentration:['防守专注','在体能下降时，影响防守接触犯规风险。']
-  }]
-];
-const mentalNames=Object.fromEntries(mentalGroups.flatMap(([,traits])=>Object.entries(traits).map(([key,[name]])=>[key,name])));
+export const skillNames={inside:'篮下终结',mid:'中距离',three:'三分',free:'罚球',pass:'传球',handle:'持球',
+  vision:'进攻视野',offenseIQ:'进攻智商',composure:'临场冷静',usage:'进攻威胁',perimeter:'外线防守',
+  rim:'护框',help:'协防',defenseIQ:'防守智商',concentration:'防守专注',board:'篮板',stamina:'体能'};
+const abilityRatings=p=>({...p.skills,...p.mental});
 export const roleNames={scorer:'第一得分点',secondScorer:'第二得分点',playmaker:'主组织',secondary:'第二组织点',
   spotUp:'定点射手',highPost:'高位策应',rimRunner:'顺下终结者',post:'低位得分手',organizer:'低失误组织者',
   cutter:'无球切入',threeAndD:'3&D',rimProtector:'护筐者',perimeterStopper:'外线领防',switcher:'换防者',rebounder:'篮板手'};
@@ -154,21 +146,20 @@ const tendencyNames={handle:'组织持球',pass:'传球',drive:'突破',mid:'中
   roll:'顺下',pickRoll:'发起挡拆',offBall:'无球移动',shoot:'出手意愿',rebound:'争抢篮板',
   steal:'抢断尝试',block:'封盖尝试',foul:'犯规倾向',aggression:'防守压迫',highPost:'高位策应',switch:'换防',organize:'稳健组织'};
 function compareRoster(w,id,rows,{kind='skills',sort=null,ascending=false}){
-  const catalog=kind==='skills'?skillNames:kind==='mental'?mentalNames:tendencyNames;
+  const catalog=kind==='skills'?skillNames:tendencyNames;
   const cols=Object.entries(catalog);
-  const section=kind==='skills'||kind==='mental'?kind:kind==='effective'?'effective':'behavior';
-  const source=p=>section==='effective'?p.gameBehavior?.effective:p[section];
+  const source=p=>kind==='skills'?abilityRatings(p):kind==='effective'?p.gameBehavior?.effective:p.behavior;
   const ordered=rows.slice().sort((a,b)=>{
     const x=source(a)?.[sort],y=source(b)?.[sort];
     return x==null?y==null?a.name.localeCompare(b.name):1:y==null?-1:(ascending?x-y:y-x)||a.name.localeCompare(b.name);
   });
   const controls='<div class="controls"><label>球队<select id="rosterTeam">'+options(teamOptions(w),id)+'</select></label>'+
-    '<label>比较项目<select id="rosterKind">'+options([['skills','基线能力'],['mental','智商与精神属性'],['behavior','基线倾向'],['effective','预计场上行为']],kind)+'</select></label>'+
+    '<label>比较项目<select id="rosterKind">'+options([['skills','基线能力'],['behavior','基线倾向'],['effective','预计场上行为']],kind)+'</select></label>'+
     '<label>排序<select id="rosterSort">'+options([['','球员'],...cols],sort??'')+'</select></label>'+btn(ascending?'升序':'降序','rosterOrder')+'</div>';
   return head('球队阵容','技术能力与行为权重分别列出。实际场上职责可随战术和换人变化。')+controls+card(team(id),
     table(['球员','登记位置','进攻职责','防守职责',...cols.map(([,n])=>n)],ordered.map(p=>tr([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')),
       esc(p.responsibilities?.off.map(r=>roleNames[r]??r).join(' / ')),esc(p.responsibilities?.def.map(r=>roleNames[r]??r).join(' / ')),
-      ...cols.map(([k])=>source(p)?.[k]==null?'—':Math.round(source(p)[k]*(['skills','mental'].includes(kind)?1:100)))]))));
+      ...cols.map(([k])=>source(p)?.[k]==null?'—':Math.round(source(p)[k]*(kind==='skills'?1:100)))]))));
 }
 function effectiveProfile(w,p){
   const g=w.live?.instructions?.[p.id]??p.gameBehavior;
@@ -290,17 +281,9 @@ function rating(name,value){
     '%"></i></div><b>'+value+'</b></div>';
 }
 
-function mentalProfile(p){
-  if(!p.mental)return '';
-  return '<p class="sub">智商与精神属性为模拟估计。</p><div class="profile-mental">'+mentalGroups.map(([title,traits])=>
-    '<section class="mental-group"><h3>'+title+'</h3>'+Object.entries(traits)
-      .filter(([key])=>Number.isFinite(p.mental[key]))
-      .map(([key,[name,description]])=>rating(name,p.mental[key])+'<p class="sub mental-description">'+description+'</p>').join('')+
-    '</section>').join('')+'</div>';
-}
-
 export function profile(w,p) {
   const s=p.prior,t=w.season[p.id],career=w.career?.season[p.id];
+  const ratings=abilityRatings(p);
   const honors=w.career?.accolades?.[p.id]??[];
   const tally=Object.entries(honors.reduce((out,a)=>(out[a.award]=(out[a.award]??0)+1,out),{}))
     .sort(([,a],[,b])=>b-a);
@@ -333,9 +316,9 @@ export function profile(w,p) {
   (p.relationship?'<p class="sub">态度估计 · 信任 '+({low:'较低',steady:'平稳',high:'较高'}[p.relationship.trust])+
     ' · 满意度 '+({low:'较低',steady:'平稳',high:'较高'}[p.relationship.satisfaction])+
     (p.relationship.request==='trade'?' · 请求探索交易':p.relationship.request==='role'?' · 要求调整角色':'')+'</p>':'')+
-  mentalProfile(p)+'<h3>'+(['0.9.15','0.9.16','0.9.17'].includes(w.engine)&&['prospect','rights','held','developing'].includes(p.status)?'当前能力 · 球探估计':['0.9.15','0.9.16','0.9.17'].includes(w.engine)?'当前模拟能力':'当前能力 · 模型估计')+'</h3>'+
-  Object.entries(p.skills).filter(([key,value])=>Object.hasOwn(skillNames,key)&&Number.isFinite(value))
-    .map(([key,value])=>rating(skillNames[key],value)).join('')+
+  '<h3>'+(['0.9.15','0.9.16','0.9.17'].includes(w.engine)&&['prospect','rights','held','developing'].includes(p.status)?'当前能力 · 球探估计':['0.9.15','0.9.16','0.9.17'].includes(w.engine)?'当前模拟能力':'当前能力 · 模型估计')+'</h3>'+
+  Object.entries(skillNames).map(([key,label])=>[label,ratings[key]])
+    .filter(([,value])=>Number.isFinite(value)).map(([label,value])=>rating(label,value)).join('')+
   (w.roleCatalog?effectiveProfile(w,p):tendencies)+development+'<h3>历史依据</h3><p class="sub">'+
   (s?(p.priorSeason??'2002–03')+' 常规赛 · '+s.g+' 场 / '+s.pts+' 分 / '+s.ast+' 助攻 / '+s.trb+' 篮板。资料来源为 Sumitro Datta 赛季统计。':
     (p.draftYear??2003)+' 年真实球员 · '+esc(p.school??'学校未收录')+'。')+'</p><h3>本宇宙常规赛</h3>'+
