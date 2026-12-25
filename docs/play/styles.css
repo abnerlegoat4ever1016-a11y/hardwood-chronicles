@@ -507,5 +507,17 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
   .player-search input{width:100%;min-width:0}
   .hero-team-mark{display:none}
 }
+.shot-layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(398px,1fr);gap:24px;align-items:start;margin-top:14px}
+.shot-layout h4{margin:0 0 8px;font-size:17px}
+.shot-layout table td,.shot-layout table th{padding:6px 8px;font-variant-numeric:tabular-nums}
+.shot-layout table td:not(:first-child),.shot-layout table th:not(:first-child){text-align:right}
+.shot-layout .sub{font-size:13px;line-height:1.6;margin:0 0 14px}
+.shot-court{overflow:auto}
+.shot-map{display:block;width:100%;min-width:545px;height:auto;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.shot-map path[data-shot-cell]:is(:focus,:hover){outline:none;filter:brightness(.93);stroke:#10233c;stroke-width:3}
+.shot-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
+.shot-legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.shot-legend i{width:14px;height:14px;border-radius:2px}
+@media(max-width:1270px){.shot-layout{grid-template-columns:minmax(0,1fr)}.shot-map{max-width:820px}}
 
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}

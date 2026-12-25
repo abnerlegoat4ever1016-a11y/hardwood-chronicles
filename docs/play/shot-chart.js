@@ -1,3 +1,4 @@
+import {shotMap} from './shot-map.js?v=0.9.18.25';
 export const shotOrigins=[['catch','接球直接终结','Catch finish'],['backdown','接球背打创造空间','Catch and back down'],
     ['roll','掩护顺下','Roll finish'],['pop','掩护外弹','Pick and pop'],['putback','补篮','Putback'],['onBall','持球自主出手','On-ball creation']];
 
@@ -10,7 +11,8 @@ const areas=[
   ['aboveBreak','弧顶及两翼三分','Above the break 3']
 ];
 
-export function shotChart(rows,english){
+export function shotChart(rows,english,benchmarks){
+  const court=shotMap(rows,benchmarks,(zh,en)=>english?en:zh);
   const t=(zh,en)=>english?en:zh;
   const current={},legacy={},origins={};
   let covered=0,old=0,total=0,classified=0,oldSelf=0;
@@ -40,21 +42,30 @@ export function shotChart(rows,english){
     const area=areas.find(([k])=>k===key),z=current[key];
     return '<path fill="'+color(key)+'" d="'+d+'"><title>'+t(area[1],area[2])+' · '+(z?.made??0)+' / '+(z?.attempts??0)+' · '+pct(z)+'</title></path>';
   };
-  const svg='<svg viewBox="0 0 500 470" width="340" style="max-width:100%;height:auto" role="img" aria-label="'+t('分区投篮半场图','Shooting zones')+'"><g stroke="#59534b" stroke-width="2">'+
+  const label=(k,x,y,size=15)=>{
+    const z=current[k];
+    return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#09203b" font-weight="700">'+pct(z)+
+      '<tspan x="'+x+'" dy="1.3em" font-size=".85em">'+(z?.made??0)+'/'+(z?.attempts??0)+'</tspan></text>';
+  };
+  const svg='<svg viewBox="0 0 500 470" width="590" style="max-width:100%;height:auto" role="img" aria-label="'+t('分区投篮半场图','Shooting zones')+'"><g stroke="#59534b" stroke-width="2">'+
     path('aboveBreak','M0 0H500V470H0Z')+
     path('mid','M30 0V142A237.5 237.5 0 0 0 470 142V0Z')+
     path('leftCorner','M0 0H30V142H0Z')+path('rightCorner','M470 0H500V142H470Z')+
     path('paintOther','M170 0H330V190H170Z')+
     path('restricted','M210 40V52.5A40 40 0 0 0 290 52.5V40Z')+
-    '<path fill="none" d="M220 40h60"/><circle cx="250" cy="52.5" r="7.5" fill="none"/></g></svg>';
+    '<path fill="none" d="M220 40h60"/><circle cx="250" cy="52.5" r="7.5" fill="none"/></g>'+
+    label('restricted',250,71,11)+label('paintOther',250,139)+label('mid',250,232)+
+    label('leftCorner',15,67,9)+label('rightCorner',485,67,9)+label('aboveBreak',250,370)+'</svg>';
   const row=([k,zh,en],map)=>{const z=map[k];return '<tr><td>'+t(zh,en)+'</td><td>'+(z?.made??0)+' / '+(z?.attempts??0)+'</td><td>'+pct(z)+'</td>'+(map===current?'<td>'+(z?.attempts?(100*z.expected/z.attempts).toFixed(1)+'%':'—')+'</td><td>'+(z?.classified?z.self:'—')+'</td>':'')+'</tr>';};
   const table=(regions,map)=>'<table><thead><tr><th>'+t('区域','Zone')+'</th><th>FGM / FGA</th><th>FG%</th>'+(map===current?'<th>'+t('预期命中率','Expected FG%')+'</th><th>'+t('自主出手（新分类）','Self-created FGA (classified)')+'</th>':'')+'</tr></thead><tbody>'+regions.map(a=>row(a,map)).join('')+'</tbody></table>';
   const breakdown=classified?'<h4>'+t('出手方式','Shot origins')+'</h4><p>'+t('已分类出手','Classified attempts')+' '+classified+' / '+total+
     '</p><table><thead><tr><th>'+t('方式','Origin')+'</th><th>FGA</th></tr></thead><tbody>'+
     shotOrigins.map(([key,zh,en])=>'<tr><td>'+t(zh,en)+'</td><td>'+(origins[key]??0)+'</td></tr>').join('')+'</tbody></table>':'';
   const oldNote=covered>classified?'<p>'+t('旧六区记录的自主出手（旧口径）','Self-created attempts in older six-zone records')+' '+oldSelf+' / '+(covered-classified)+'</p>':'';
-  return '<section class="card"><h3>'+t('投篮热区','Shot chart')+'</h3><p>'+t('有六区记录的出手','Attempts with six-zone coverage')+' '+covered+' / '+total+'</p>'+
-    (covered?svg+'<p class="sub">'+t('颜色为本球员命中率。蓝色低于 40%，浅黄 40–49.9%，橙色 50–59.9%，红色 60% 及以上，灰色无出手。','Colors show raw FG%: blue below 40%, yellow 40–49.9%, orange 50–59.9%, red 60% or more, gray no attempts.')+'</p>'+table(areas,current):'')+breakdown+oldNote+
+  const totals=Object.values(current).reduce((a,z)=>[a[0]+z.made,a[1]+z.expected],[0,0]);
+  const summary=covered?' · FG '+(100*totals[0]/covered).toFixed(1)+'% · '+t('预期','Expected')+' '+(100*totals[1]/covered).toFixed(1)+'%':'';
+  return '<section class="card"><h3>'+t('投篮热区','Shot chart')+'</h3>'+court+'<p>'+t('有六区记录的出手','Attempts with six-zone coverage')+' '+covered+' / '+total+summary+'</p>'+
+    (covered?(court?'':svg+'<p class="sub">'+t('颜色为本球员命中率。蓝色低于 40%，浅黄 40–49.9%，橙色 50–59.9%，红色 60% 及以上，灰色无出手。','Colors show raw FG%: blue below 40%, yellow 40–49.9%, orange 50–59.9%, red 60% or more, gray no attempts.')+'</p>')+table(areas,current):'')+breakdown+oldNote+
     (old?'<h4>'+t('旧档投篮区域','Legacy shooting zones')+'</h4>'+table([['paint','漆区合计','All paint'],areas[2],['three','三分合计','All threes']],legacy):'')+
     (total>covered+old?'<p>'+t('缺少区域记录的出手','Attempts without location data')+' '+(total-covered-old)+'</p>':'')+'</section>';
 }

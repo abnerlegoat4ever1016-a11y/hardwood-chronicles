@@ -1,4 +1,4 @@
-import {btn,esc,player} from './views.js?v=0.9.18.24';
+import {btn,esc,player} from './views.js?v=0.9.18.25';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};

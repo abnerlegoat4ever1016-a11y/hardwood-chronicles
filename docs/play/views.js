@@ -1,10 +1,10 @@
-import {isEnglish} from './locale.js?v=0.9.18.24';
-import {detailedScouting} from './detailed-scouting.js?v=0.9.18.24';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.24';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.24';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.24';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.24';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.24';
+import {isEnglish} from './locale.js?v=0.9.18.25';
+import {detailedScouting} from './detailed-scouting.js?v=0.9.18.25';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.25';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.25';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.25';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.25';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.25';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -215,8 +215,9 @@ export function playerDirectory(w,state,english=false,milestones=''){
   const phase=state.phase==='playoffs'?'playoffs':'regular';
   const archivedRows=state.data?.rows??[];
   const years=[...new Set([w.year??2003,...(w.history??[]).map(h=>h.year)])].sort((a,b)=>b-a);
+  const allYears=(state.year??'all')==='all';
   const selectedYear=state.year==='current'?(w.year??2003):Number(state.year);
-  const seasonRows=playerSeasonRows(w,p.id,phase,archivedRows).filter(row=>state.year==='all'||row.year===selectedYear);
+  const seasonRows=playerSeasonRows(w,p.id,phase,archivedRows).filter(row=>allYears||row.year===selectedYear);
   const findTeam=(code,year)=>{
     const teams=w.history?.find(row=>row.year===year)?.teams;
     return (teams?Object.values(teams).find(row=>row.id===code)?.name:null)??w.teams[code]?.name??code;
@@ -273,7 +274,7 @@ export function playerDirectory(w,state,english=false,milestones=''){
     '<p class="sub">'+tr('Per game except GP and shooting percentages. DNPs are excluded. Percentages use totals. A dash means unavailable or no attempts.',
       '除出场数和命中率外均为场均。未出场不计入分母，命中率用命中和出手总数计算。— 表示缺数据或无出手。')+'</p>'+
     (state.data?error:'<p class="sub" role="status">'+tr('Reading completed-game archives…','正在读取已完成的比赛档案…')+'</p>')+
-    statsTable+real+'</section>'+(state.data&&!state.data.error?shotChart(archivedRows.filter(r=>r.phase===phase&&(state.year==='all'||r.year===selectedYear)),english):'')+milestones;
+    statsTable+real+'</section>'+(state.data&&!state.data.error?shotChart(archivedRows.filter(r=>r.phase===phase&&(allYears||r.year===selectedYear)),english,state.data.shotBenchmarks):'')+milestones;
 }
 
 function rating(name,value){
@@ -301,6 +302,10 @@ export function profile(w,p) {
   const development=growth.length?'<h3>发展记录</h3>'+table(['赛季','训练与战术','比赛经历','主要变化'],growth.slice().reverse().map(c=>{
     const changes=Object.entries(c.skills).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4)
       .map(([k,delta])=>(skillNames[k]??k)+' '+(delta>0?'+':'')+delta);
+    if(c.shotLearning){
+      const l=c.shotLearning;
+      changes.push('每36分钟 '+l.shots36+' 次出手 / '+l.assists36+' 助攻 · 稳定性经验 +'+l.stabilityGain);
+    }
     const position=c.position?' · '+c.position.from+' → '+c.position.to+'（'+c.position.seasons+' 季，最近 '+c.position.minutes+' 分钟）':'';
     const placement=Object.entries(c.positions??{}).sort((a,b)=>b[1]-a[1]).slice(0,2)
       .map(([slot,seconds])=>slot+' '+Math.round(seconds/60)+' 分钟').join(' / ');
@@ -321,7 +326,11 @@ export function profile(w,p) {
   Object.entries(skillNames).map(([key,label])=>[label,ratings[key]])
     .filter(([,value])=>Number.isFinite(value)).map(([label,value])=>rating(label,value)).join('')+
   (p.shooting?rating('投篮创造',p.shooting.shotCreation)+rating('投篮稳定性',p.shooting.shotStability)+
-    '<p class="sub">投篮创造影响低位要球和自主出手受压时的质量。稳定性越高，每场手感对命中概率的波动越小。</p>':'')+
+    (p.shooting.tools?'<p class="sub">创造影响持球摆脱和低位出手。稳定性影响单场手感波动和受压时的动作质量，疲劳与对位会改变效果。</p>'+
+      '<h3>对抗与终结</h3>'+Object.entries({speed:'速度',agility:'敏捷',strength:'力量',jump:'弹跳',dribbleSpeed:'带球速度',layup:'突破上篮',drivingDunk:'突破扣篮',standingDunk:'原地扣篮',postControl:'低位控制',close:'近距离投篮',touch:'手感',drawFoul:'制造犯规',shotIQ:'投篮意识',insideDefense:'内线防守'})
+      .map(([key,label])=>rating(label,p.shooting.tools[key])).join('')+
+      '<p class="sub">'+(p.shooting.tools.listed?'体型基于生涯登记资料和模拟变化。':p.shooting.tools.sizeKnown?'使用当前身高和体重。':'缺失的身高或体重按位置估计。')+'速度、敏捷、力量、弹跳有 '+p.shooting.tools.measured.length+' / 4 项参考体测，其余按体型、年龄和技术估算。扣篮分项参与篮下判定，不代表扣篮统计。</p>':
+    '<p class="sub">投篮创造影响低位要球和自主出手受压时的质量。稳定性越高，每场手感对命中概率的波动越小。</p>'):'')+
   (p.simBody?'<p class="sub">本宇宙当前体型 · '+[p.simBody.height??p.simBody.listedHeight,p.simBody.weight].map((v,i)=>v==null?'—':v+(i?' 磅':' 英寸')).join(' / ')+'</p>':'')+
   (conditioningRows(p).length?table(['身体能力','当前模拟值'],conditioningRows(p).map(row=>tr(row)))+
     '<p class="sub">体能决定场内疲劳的累积速度。抗伤耐久越高，相同暴露下越不容易受伤。恢复率是每天消退的剩余负荷比例，伤停仍按预计复出日执行。</p>':'')+
