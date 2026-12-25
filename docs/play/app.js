@@ -1,11 +1,11 @@
-import {browserRequest} from './client.js?v=0.9.18.16';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.16';
-import * as A from './analytics.js?v=0.9.18.16';
-import * as F from './frontoffice.js?v=0.9.18.16';
-import * as V from './views.js?v=0.9.18.16';
-import * as I from './interaction.js?v=0.9.18.16';
-import * as P from './playoffs.js?v=0.9.18.16';
-import * as D from './draft-room.js?v=0.9.18.16';
+import {browserRequest} from './client.js?v=0.9.18.17';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.17';
+import * as A from './analytics.js?v=0.9.18.17';
+import * as F from './frontoffice.js?v=0.9.18.17';
+import * as V from './views.js?v=0.9.18.17';
+import * as I from './interaction.js?v=0.9.18.17';
+import * as P from './playoffs.js?v=0.9.18.17';
+import * as D from './draft-room.js?v=0.9.18.17';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['coaching','⌖','战术与轮换'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
  ['联盟中心',[['game','▶','比赛中心'],['playoffs','◇','季后赛'],['standings','≡','联盟排名'],['stats','▥','深度数据'],['analytics','∿','进阶数据'],['ecosystem','★','联盟生态'],['inbox','▣','联盟消息'],['dialogue','◌','管理层对话']]],
@@ -54,7 +54,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.16').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.17').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -245,7 +245,7 @@ function render(){
     archive:renderHistory,history:()=>V.history(w,historyClub,historyYear),trade:()=>w.market?F.exchange(w,tradeTeam,finder??{filters:preference('tradeFilters',{})},draftTradeAsset):V.trade(w,tradeTeam),
     legacy:()=>V.legacy(w)+(u.careerArchives?V.btn('查看生涯档案','careerArchive','jamesle01'):'')+A.milestoneLeaders(w,legacyRecords.query,legacyRecords.data,{formId:'legacyCareerForm',fixedPlayer:'jamesle01'}),inbox:()=>I.briefing(w,u.briefing)+V.inbox(w)+V.btn('查看联盟新闻','nav','ecosystem'),dialogue:()=>I.dialogue(w,conversation),universes:()=>V.universes(w,u,all,
       window.chrome?.webview&&!u.standaloneDesktop?location.port==='2004'?'打开正式存档':'打开试玩存档':null)};
-  $('#main').innerHTML=I.voteBanner(w)+V.interruptBanner(w)+views[page]()+'<footer>HARDWOOD CHRONICLES '+V.esc(u.release)+' &nbsp; / &nbsp; ENGINE '+V.esc(w.engine)+' &nbsp; / &nbsp; DATA '+V.esc(w.dataset)+'</footer>';
+  $('#main').innerHTML=I.voteBanner(w)+V.interruptBanner(w)+V.medicalSummary(w)+views[page]()+'<footer>HARDWOOD CHRONICLES '+V.esc(u.release)+' &nbsp; / &nbsp; ENGINE '+V.esc(w.engine)+' &nbsp; / &nbsp; DATA '+V.esc(w.dataset)+'</footer>';
   const brand=V.clubDisplay(w);
   document.body.dataset.club=w.club;
   document.documentElement.style.setProperty('--club-primary',brand.colors[0]);
@@ -327,6 +327,12 @@ async function action(data,message) {
   }else await api('action',request);
   if(dialog.open)dialog.close();
   await load(u.id);
+  if(background||['advance','postseason'].includes(data.type)){
+    const event=w.league?.paused?.[0];
+    if(w.rotationRules&&event?.kind==='injury'&&w.live?.medical?.out[event.key]){
+      show(V.interruptBanner(w),'medical');return;
+    }
+  }
   if(w.postseason&&w.phase==='playoffs'&&phase==='regular'){bracketYear='';navigate('playoffs');}
   if(data.type==='postseason'&&data.mode==='next'&&w.live)navigate('game');
   else if(w.postseason&&w.postseason.stop?.kind==='review'&&phase==='playoffs'&&w.cursor>before&&page==='game')navigate('playoffs');
@@ -721,6 +727,7 @@ document.addEventListener('submit',e=>{
     const slots=f.getAll('slot'),mins=f.getAll('minutes').map(Number);
     const rotation=slots.filter(Boolean),minutes=mins.filter((_,i)=>slots[i]);
     if(slots.some((id,i)=>!id && mins[i]!==0))throw new Error('未出场席位的目标分钟须为 0');
+    const copyRegular=e.submitter?.name==='copyRegular';
     const defender=f.get('defender'),target=f.get('target');
     if(Boolean(defender)!==Boolean(target))throw Error('请选择对位双方，或同时清空');
     const coached=['0.9.4','0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine);
@@ -739,12 +746,12 @@ document.addEventListener('submit',e=>{
       clutch:{...Object.fromEntries(['primary','secondary','playmaker'].map(key=>[key,f.get('clutch-'+key)||null])),
         shot:f.get('clutch-shot'),plays:f.getAll('clutch-plays').filter(Boolean),lineup:f.getAll('clutch-lineup').filter(Boolean)}
     }:{};
-    await action({type:'coach',...(form.dataset.series?{series:Number(form.dataset.series)}:{}),
-      ...(form.dataset.opponent?{opponent:form.dataset.opponent}:{}),...(form.dataset.scope?{scope:form.dataset.scope}:{}),
-      plan:{...(duties?{duties}:{}),...(coached?{positions:selected(f.getAll('courtPosition'),slots.slice(5)),roles:selected(f.getAll('offensiveRole'),slots)}:{}),...extras,
-        creation:f.get('creation')||'balanced',assignment:defender?{defender,target}:null,tempo:f.get('tempo'),attack:f.get('attack'),
+    await action({type:'coach',...(w.rotationRules&&w.league?.paused[0]?.kind==='injury'&&w.live?.medical?.out[w.league.paused[0].key]?{injuryOnly:true}:{}),...(!copyRegular&&form.dataset.series?{series:Number(form.dataset.series)}:{}),
+      ...(!copyRegular&&form.dataset.opponent?{opponent:form.dataset.opponent}:{}),...(!copyRegular&&form.dataset.scope?{scope:form.dataset.scope}:{}),
+      plan:{...(duties?{duties}:{}),...(coached?{positions:selected(f.getAll('courtPosition'),slots.slice(5)),roles:selected(f.getAll('offensiveRole'),slots)}:{}),...extras,...(copyRegular?{matchups:[]}:{}),
+        creation:f.get('creation')||'balanced',assignment:!copyRegular&&defender?{defender,target}:null,tempo:f.get('tempo'),attack:f.get('attack'),
         ...(f.get('secondaryAttack')?{secondaryAttack:f.get('secondaryAttack')}:{}),
-        defense:f.get('defense'),focus:f.get('focus')||null,rotation,minutes}},'战术与轮换已保存');
+        defense:f.get('defense'),focus:f.get('focus')||null,rotation,minutes}},copyRegular?'已保存为常规方案':form.dataset.opponent?'已保存对手专属轮换 · '+form.dataset.opponent:'战术与轮换已保存');
   });
 });
 document.addEventListener('change',e=>{
