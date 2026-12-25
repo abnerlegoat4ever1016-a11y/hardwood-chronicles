@@ -1,11 +1,11 @@
-import {browserRequest} from './client.js?v=0.9.18.11';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.11';
-import * as A from './analytics.js?v=0.9.18.11';
-import * as F from './frontoffice.js?v=0.9.18.11';
-import * as V from './views.js?v=0.9.18.11';
-import * as I from './interaction.js?v=0.9.18.11';
-import * as P from './playoffs.js?v=0.9.18.11';
-import * as D from './draft-room.js?v=0.9.18.11';
+import {browserRequest} from './client.js?v=0.9.18.12';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.12';
+import * as A from './analytics.js?v=0.9.18.12';
+import * as F from './frontoffice.js?v=0.9.18.12';
+import * as V from './views.js?v=0.9.18.12';
+import * as I from './interaction.js?v=0.9.18.12';
+import * as P from './playoffs.js?v=0.9.18.12';
+import * as D from './draft-room.js?v=0.9.18.12';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['coaching','⌖','战术与轮换'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
  ['联盟中心',[['game','▶','比赛中心'],['playoffs','◇','季后赛'],['standings','≡','联盟排名'],['stats','▥','深度数据'],['milestone-leaders','◇','表现里程碑'],['analytics','∿','进阶数据'],['ecosystem','★','联盟生态'],['inbox','▣','联盟消息'],['dialogue','◌','管理层对话']]],
@@ -53,7 +53,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.11').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.12').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -233,6 +233,7 @@ function render(){
   $('#ownerBadge').innerHTML='<span aria-hidden="true">'+V.esc(brand.code)+'</span><strong>'+V.esc(brand.nickname)+'</strong>';
   $('#crumb').textContent=brand.short+'管理中心　 /　 '+titles[page];
   $('#branch').textContent=u.name+' · 引擎 '+w.engine+(w.contractMode==='estimated'?' · 估算合同测试':'');
+  $('#releaseBadge').textContent='应用版本 '+u.release;
   if(u.latestEngine&&u.latestEngine!==w.engine)$('#branch').append(' ',Object.assign(document.createElement('a'),{href:'#universes',textContent:'新版 '+u.latestEngine}));
   $('#nav').innerHTML=navGroups.map(([group,items])=>'<div class="nav-title">'+group+'</div>'+items.filter(([id])=>id!=='archive'||u.historyArchives).map(([id,icon,name])=>'<button class="nav '+(id===page?'active':'')+'" '+(id===page?'aria-current="page"':'')+' data-action="nav" data-value="'+id+'"><span class="icon" aria-hidden="true">'+icon+'</span>'+name+'</button>').join('')).join('');
 }

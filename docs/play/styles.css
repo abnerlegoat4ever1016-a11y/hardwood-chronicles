@@ -127,6 +127,8 @@ header{
   box-shadow:0 1px 0 #fdbb3066;
 }
 header>div{display:flex;align-items:center;gap:9px}
+.release-badge{flex:none;white-space:nowrap;color:var(--wine-deep)}
+#branch{min-width:0;overflow-wrap:anywhere}
 .status-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 3px #86003833}
 .soundtrack{position:relative}
 .soundtrack summary{cursor:pointer;list-style:none;white-space:nowrap}
