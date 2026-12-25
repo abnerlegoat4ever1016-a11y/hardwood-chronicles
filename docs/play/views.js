@@ -1,7 +1,7 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.18';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.18';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.18';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.18';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.19';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.19';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.19';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.19';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -135,7 +135,7 @@ export function rosterPage(w,id,comparison={}) {
   const rows=roster(w,id).sort((a,b)=>(b.mpg??0)-(a.mpg??0));
   if(w.roleCatalog)return compareRoster(w,id,rows,comparison);
   return head('球队阵容','名单随本时间线的交易、签约及裁员更新。点击球员姓名查看技术档案与历史依据。')+'<div class="controls"><label>球队<select id="rosterTeam">'+options(teamOptions(w),id)+'</select></label></div>'+
-  card(team(id)+' · '+rows.length+' 名球员',table(['球员','位置','终结','三分','传球','护框','篮板','登记状态'],rows.map(p=>tr([player(p),tag(p.pos),p.skills.inside,p.skills.three,p.skills.pass,p.skills.rim,p.skills.board,(p.health?.injury?.returnOn>w.date?'伤停至 '+esc(p.health.injury.returnOn):status[p.status])]))));
+  card(team(id)+' · '+rows.length+' 名球员',table(['球员','位置','终结','三分','传球','护框','篮板','登记状态'],rows.map(p=>tr([player(p),tag(p.pos),p.skills.inside,p.skills.three,p.skills.pass,p.skills.rim,p.skills.board,(p.health?.injury?.returnOn>w.date?(unavailableUntil(w,p)?'伤停至 '+esc(p.health.injury.returnOn):'带伤可出场'):status[p.status])]))));
 }
 export const skillNames={inside:'篮下终结',mid:'中距离',three:'三分',free:'罚球',pass:'传球',handle:'持球',
   vision:'进攻视野',offenseIQ:'进攻智商',composure:'临场冷静',usage:'进攻威胁',perimeter:'外线防守',
@@ -309,7 +309,7 @@ export function profile(w,p) {
   return '<div class="directory-heading">'+playerAvatar(p)+'<div><div class="eyebrow">球员档案</div><h2>'+
     esc(p.name)+'</h2>'+tag(playerPositions(p))+' &nbsp; '+esc(team(p.team)??'未签约')+' · '+status[p.status]+'</div></div>'+
   (p.health?'<p class="sub">年龄 '+(p.age??'待核验')+' · 近期负荷 '+p.health.load+' / 145'+
-    (p.health.injury?.returnOn>w.date?' · 预计 '+esc(p.health.injury.returnOn)+' 复出'+(p.health.injury.openingEstimate?'（开局伤情的模拟估计）':''):'')+'</p>':'')+
+    (p.health.injury?.returnOn>w.date?' · '+(unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+esc(p.health.injury.returnOn)+(p.health.injury.openingEstimate?'（开局伤情的模拟估计）':''):'')+'</p>':'')+
   (p.relationship?'<p class="sub">态度估计 · 信任 '+({low:'较低',steady:'平稳',high:'较高'}[p.relationship.trust])+
     ' · 满意度 '+({low:'较低',steady:'平稳',high:'较高'}[p.relationship.satisfaction])+
     (p.relationship.request==='trade'?' · 请求探索交易':p.relationship.request==='role'?' · 要求调整角色':'')+'</p>':'')+
@@ -347,7 +347,7 @@ function tacticalDirectives(w,plan,available,rival){
   const assignment=targets.length?'<h3>对手名单与防守对位</h3><p class="sub">对位优先级 1 最高。不可用的首选会交给备用或自动防守人。</p>'+
     table(['对手球员','位置','首选防守人','备用防守人','优先等级'],targets.map(p=>{
       const row=plan.matchups?.find(m=>m.target===p.id)??(plan.assignment?.target===p.id?{primary:plan.assignment.defender}:null);
-      return '<tr data-match-target="'+esc(p.id)+'"><td>'+player(p)+(p.health?.injury?.returnOn>w.date?small('预计复出 '+p.health.injury.returnOn):'')+
+      return '<tr data-match-target="'+esc(p.id)+'"><td>'+player(p)+(p.health?.injury?.returnOn>w.date?small((unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+p.health.injury.returnOn):'')+
         '</td><td>'+esc(p.pos)+'</td><td>'+fields('matchPrimary','',teamRows,row?.primary)+'</td><td>'+fields('matchSecondary','',teamRows,row?.secondary)+'</td>'+
         '<td>'+fields('matchPriority','',[1,2,3,4,5].map(n=>[String(n),n]),String(row?.priority??3))+'</td></tr>';
     }))+btn('恢复自动对位','clearMatchups'):'';
@@ -426,7 +426,7 @@ export function coaching(w,seriesId,scope='regular',minutesReview={}) {
 }
 export function rotationMinutesPanel(w,{playerId,data}){
   const club=w.teams[w.club],players=roster(w,w.club).filter(p=>!p.unavailable);
-  const labels={'recovery-limit':'复出限时',injuredBeforeGame:'赛前伤停',unavailable:'无法出场','foul-out':'犯满',fouls:'犯规风险',score:'大比分','closing-offense':'收官进攻',
+  const labels={'position-fit':'位置调整','recovery-limit':'医疗限时',injuredBeforeGame:'赛前伤停',unavailable:'无法出场','foul-out':'犯满',fouls:'犯规风险',score:'大比分','closing-offense':'收官进攻',
     'closing-defense':'收官防守','preferred-close':'优先收官阵容',closing:'收官换人',rotation:'常规换人',injury:'伤退'};
   const selected=w.players[playerId];
   const index=club.plan.rotation.indexOf(playerId),planned=club.customPlan&&index>=0?club.plan.minutes[index]:'自动';
@@ -468,7 +468,7 @@ function trainingPanel(w){
     '<details><summary>训练选项怎么影响球员</summary>'+table(['训练计划','在模拟中的作用'],Object.values(trainingGuide).map(row=>tr(row)))+
     table(['负荷管理','对轮换的影响'],Object.values(workloadGuide).map(row=>tr(row)))+
     '<p class="sub">训练通过长期成长、疲劳和伤停间接影响场均数据。复出保护独立生效。</p></details>'+
-    (injured.length?injured.map(p=>'<div class="listrow">'+player(p)+small('预计复出 '+p.health.injury.returnOn)+'</div>').join(''):''));
+    (injured.length?injured.map(p=>'<div class="listrow">'+player(p)+small((unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+p.health.injury.returnOn)+'</div>').join(''):''));
 }
 export function standings(w) {
   const r=w.rankings;
@@ -577,7 +577,7 @@ const interruptionNames={injury:'本队伤退时暂停',trade:'对手交易报�
   staff:'管理层变动',league:'联盟球队变迁投票',allStar:'全明星投票与阵容',award:'奖项公布',careerMilestone:'本队球员生涯里程碑',playoffMilestone:'本队季后赛里程碑'};
 function unavailableUntil(w,p){
   const injury=w.live?.medical?.injuries?.find(item=>item.id===p.id)??p.health?.injury;
-  return injury?.returnOn>w.date?injury.returnOn:null;
+  return injury?.returnOn>w.date&&!['limited','continue'].includes(injury.decision)?injury.returnOn:null;
 }
 export function injuryCenter(w){
   const today=w.live?.date??w.date;
@@ -587,25 +587,38 @@ export function injuryCenter(w){
   const grades={minor:'轻度',moderate:'中度',major:'重度'};
   const rows=Object.values(w.players).filter(p=>w.teams[p.team]&&p.status!=='retired').map(p=>({p,injury:live.get(p.id)??p.health?.injury}))
     .filter(({injury})=>injury?.returnOn>today).sort((a,b)=>a.injury.returnOn.localeCompare(b.injury.returnOn)||a.p.name.localeCompare(b.p.name));
-  function panel(label,items){
+  function panel(label,items,own=false){
     const lines=items.map(({p,injury})=>{
       const remaining=Math.ceil((Date.parse(injury.returnOn)-Date.parse(today))/86400000);
       return tr([player(p),esc(team(p.team)),esc(names[injury.kind]??'伤处未记录'),esc(grades[injury.grade]??'—'),
-        esc(injury.date??'—'),esc(injury.days??'—'),remaining,esc(injury.returnOn)]);
+        esc(injury.date??'—'),esc(injury.days??'—'),remaining,esc(injury.returnOn),
+        ...(w.medicalRotationRules?[esc(({continue:'带伤出场',limited:'带伤限时',rest:'休战'})[injury.decision]??'休战')+
+          (own&&!w.live&&injury.grade==='minor'?' '+medicalChoices(p.id):'')]:[])]);
     });
-    return card(label+' · '+items.length,lines.length?table(['球员','球队','伤情','程度','受伤日','预计缺阵天数','距复出天数','预计复出日'],lines):empty('当前没有伤停球员'));
+    return card(label+' · '+items.length,lines.length?table(['球员','球队','伤情','程度','受伤日','预计伤程（天）','剩余天数','预计恢复日',...(w.medicalRotationRules?['出场决定']:[])],lines):empty('当前没有伤停球员'));
   }
-  return head('伤病中心',esc(today))+panel('我方伤病',rows.filter(({p})=>p.team===w.club))+panel('联盟伤病',rows);
+  return head('伤病中心',esc(today))+panel('我方伤病',rows.filter(({p})=>p.team===w.club),true)+panel('联盟伤病',rows);
 }
 export function medicalSummary(w){
   const rows=Object.values(w.players).filter(p=>p.team===w.club&&unavailableUntil(w,p));
   return rows.length?'<section class="medical-notice" aria-label="本队伤停"><strong>本队伤停 · '+rows.length+' 人</strong>　'+
     rows.map(p=>player(p)+'（预计 '+esc(unavailableUntil(w,p))+' 复出）').join('、')+'</section>':'';
 }
+function medicalChoices(id){
+  return [['continue','继续打'],['limited','限时打'],['rest','休战']].map(([choice,label])=>btn(label,'injuryChoice',id+'|'+choice)).join(' ');
+}
 export function interruptBanner(w){
   const next=w.league?.paused[0];
   if(!next)return '';
   if(w.rotationRules&&next.kind==='injury'&&w.live?.medical?.out[next.key]){
+    if(w.injuryPreview){
+      const {key,before,after,limit}=w.injuryPreview,hit=w.live.medical.injuries.findLast(h=>h.id===key);
+      const changes=after.map((id,i)=>before[i]===id?'':['PG','SG','SF','PF','C'][i]+'：'+esc(w.players[before[i]].name)+' → '+esc(w.players[id].name)).filter(Boolean);
+      return '<section class="medical-notice" role="alert"><h2>本队球员受伤 · 模拟已暂停</h2><p>'+esc(w.players[key].name)+
+        ' · '+esc(({minor:'轻伤',moderate:'中度伤病',major:'重伤'})[hit.grade])+' · 预计恢复日 '+esc(hit.returnOn)+'</p><p>休战时预计补位：'+changes.join('，')+'</p>'+
+        (hit.grade==='minor'?'<p>带伤上场会增加消耗。选择限时打，本场累计 '+limit+' 分钟后在回合交界换下。可在两场之间到伤病中心调整。</p>'+medicalChoices(key):btn('休战并按预告补位','injuryChoice',key+'|rest'))+
+        ' '+btn('自行调整本场轮换','nav','coaching','btn')+'</section>';
+    }
     return '<section class="medical-notice" role="alert"><h2>本队球员伤退 · 模拟已暂停</h2><p>'+esc(next.detail)+
       ' 当前回合已结束。可自行替换伤员并仅对本场应用，或让教练临时补位。确认后由你继续模拟。</p>'+
       btn('保持暂停，调整轮换','nav','coaching','btn')+' '+btn('确认本场轮换，缺员自动补位','acknowledge')+'</section>';

@@ -1,4 +1,4 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.18';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.19';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -250,17 +250,33 @@ export function scouting(w,p){
   const sources={combine:'选秀前联合试训',scouting:'同期球探资料',role:'年龄与位置先验',limited:'年龄与位置先验',
     amateur:'选秀前比赛数据',priorNBA:'开局前 NBA 统计'};
   const measured=s.projection?.measurements??{};
+  let forecast='';
+  if(w.medicalRotationRules&&s.projection?.basis){
+    const q=s.projection,b=q.basis,prev=w.scoutReferences?.[p.id],factors=[];
+    if(prev){
+      if(b.age!==prev.age)factors.push('年龄 '+prev.age+' → '+b.age+' 岁（预测会重新计算剩余成长年限）');
+      if(b.visits!==prev.visits)factors.push('考察 '+prev.visits+' → '+b.visits+' 次');
+      if(b.minutes!==prev.minutes||b.source!==prev.source)factors.push('比赛样本 '+prev.source+' '+prev.minutes+' → '+b.source+' '+b.minutes+' 分钟');
+      if(b.width!==prev.width)factors.push((b.width<prev.width?'估计范围收窄':'估计范围扩大')+'，半宽 '+prev.width+' → '+b.width);
+    }
+    forecast='<h4>能力与潜力</h4><p>'+(p.currentOverall==null?'当前总评（球探估计） '+s.estimate:'当前总评 '+p.currentOverall)+
+      '　球探中位数 '+q.potentialMedian+'　乐观上沿 '+q.potential[1]+'</p>'+
+      (prev?'<p>与 '+esc(prev.date)+' 记录相比：中位数 '+prev.median+' → '+q.potentialMedian+'，上沿 '+prev.high+' → '+q.potential[1]+'。'+
+        (factors.length?'评估依据变化：'+esc(factors.join('；'))+'。':'年龄、样本与考察次数均无变化。')+'</p>':
+        '<p>首次记录前没有可比较的报告。年龄 '+b.age+' 岁，'+b.source+'样本 '+b.minutes+' 分钟，考察 '+b.visits+' 次。</p>')+
+      '<p class="sub">中位数是球探的中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>';
+  }
   const measurements=Object.entries({height:[s.projection?.measurementBasis?.height==='combine'?'体测身高（裸足）':'身高',' 英寸'],
     listedHeight:['名单身高',' 英寸'],weight:['体重',' 磅'],wingspan:['臂展',' 英寸'],reach:['站立摸高',' 英寸'],
     vertical:['垂直弹跳',' 英寸'],agility:['敏捷测试',' 秒'],sprint:['冲刺',' 秒'],bench:['卧推',' 次']})
     .filter(([key])=>Number.isFinite(measured[key])).map(([key,[name,unit]])=>name+' '+measured[key]+unit);
   const notes=s.projection?.scoutingReport;
-  return '<h3>球探观察</h3><p>当前贡献评估区间 '+s.low+'–'+s.high+' · 观察 '+s.visits+' / 3 次</p><p class="sub">区间越宽，估计越不确定。新增观察会收窄区间。'+
+  return forecast+'<h3>球探观察</h3><p>当前贡献评估区间 '+s.low+'–'+s.high+' · 观察 '+s.visits+' / 3 次</p><p class="sub">区间越宽，估计越不确定。新增观察会收窄区间。'+
     (p.estimate||s.projection?.provenance?'依据 '+esc(sources[s.projection?.provenance??p.estimate.kind]??'估计')+' · ':'')+
     '专长 '+s.strengths.map(k=>skillNames[k]??esc(k)).join('、')+
     (s.weaknesses?.length?' · 薄弱项 '+s.weaknesses.map(k=>skillNames[k]??esc(k)).join('、'):'')+
     (p.tendencies?.three!=null?' · 三分出手基础倾向 '+Math.round(p.tendencies.three*100)+'%':'')+
-    ' · '+(p.unavailable||p.health?.injury?.returnOn>w.date?'伤停':'可参加评估')+'。</p>'+
+    ' · '+(p.unavailable?'伤停':p.health?.injury?.returnOn>w.date?(['continue','limited'].includes(p.health.injury.decision)?'带伤可出场':'伤停'):'可参加评估')+'。</p>'+
     (s.projection?'<p>潜力估计 '+s.projection.potential.join('–')+' · '+esc(s.projection.confidence)+' · '+esc(s.projection.risk)+'</p>'+
       (s.projection.roles?'<p class="sub">当前准备度 '+s.projection.readiness+' · '+esc(s.projection.positions.join(' / '))+
         ' · '+esc(({creator:'组织',spacer:'空间投射',interior:'内线终结',scorer:'得分'})[s.projection.roles.offense])+
