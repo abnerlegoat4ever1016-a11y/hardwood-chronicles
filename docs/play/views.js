@@ -1,8 +1,8 @@
-import {shotChart} from './shot-chart.js?v=0.9.18.21';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.21';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.21';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.21';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.21';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.22';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.22';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.22';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.22';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.22';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -708,7 +708,8 @@ function possessionReport(w,g){
   const time=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   if(!report)return '<details><summary>归档回合记录</summary><p class="sub">完整回合与关键时段数据未归档。下方仅显示存档中保留的事件。</p>'+
     (g.log??[]).map(e=>list('Q'+e.period+' '+time(e.clock),e.text,e.score.join('–'))).join('')+'</details>';
-  const playNames={drive:'突破',driveKick:'突破分球',swing:'转移球',pickRoll:'挡拆',post:'低位',pullUp:'运球投篮',highPost:'高位策应'};
+  const originLabels=Object.fromEntries(shotOrigins.map(([id,zh])=>[id,zh]));
+  const playNames={putback:'补篮',drive:'突破',driveKick:'突破分球',swing:'转移球',pickRoll:'挡拆',post:'低位',pullUp:'运球投篮',highPost:'高位策应'};
   const intentNames={drain:'耗尽时间',protect:'保护球权',chaseThree:'追三分',quickTwo:'快速两分',lastShot:'保留最后一攻',create:'组织进攻'};
   const outcomes={made:'命中',missed:'未中',turnover:'失误',foul:'犯规',clock:'时间耗尽'};
   const matches={manualPrimary:'首选对位',manualSecondary:'备用对位',manualFallback:'自动补位',automatic:'自动对位',switch:'换防'};
@@ -733,7 +734,7 @@ function possessionReport(w,g){
     return '<details class="possession-period"><summary>'+(period<=4?'Q'+period:'OT'+(period-4))+' · '+entries.length+' 回合事件</summary>'+
       table(['计时','球队','发起 / 创造 / 终结','结果','对位 / 犯规','战术依据','在场阵容与换人'],
         entries.map(a=>{
-          const factors=[intentNames[a.intent],matches[a.matchupReason],priorities[a.priority],a.designatedScorer?'为第一得分点设计':null,
+          const factors=[originLabels[a.shotOrigin],a.backdownSeconds?'背打 '+a.backdownSeconds+' 秒':null,intentNames[a.intent],matches[a.matchupReason],priorities[a.priority],a.designatedScorer?'为第一得分点设计':null,
             {inside:'攻击篮下',outside:'外线投射'}[a.attackDirection],
             a.double?'遭遇包夹':null,a.edge>30?'可攻击对位':null,a.open?'空位':null,
             a.intentional?'战术犯规':null,a.offensiveFoul?'进攻犯规':null,
