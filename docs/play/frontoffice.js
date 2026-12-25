@@ -1,4 +1,4 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.20';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.21';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -278,13 +278,14 @@ export function scouting(w,p){
     (p.tendencies?.three!=null?' · 三分出手基础倾向 '+Math.round(p.tendencies.three*100)+'%':'')+
     ' · '+(p.unavailable?'伤停':p.health?.injury?.returnOn>w.date?(['continue','limited'].includes(p.health.injury.decision)?'带伤可出场':'伤停'):'可参加评估')+'。</p>'+
     (s.projection?'<p>潜力估计 '+s.projection.potential.join('–')+' · '+esc(s.projection.confidence)+' · '+esc(s.projection.risk)+'</p>'+
-      (s.projection.roles?'<p class="sub">当前准备度 '+s.projection.readiness+' · '+esc(s.projection.positions.join(' / '))+
+      (s.projection.roles?'<p class="sub">球探即战力估计 '+s.projection.readiness+'（依据已观察的分项能力）'+' · '+esc(s.projection.positions.join(' / '))+
         ' · '+esc(({creator:'组织',spacer:'空间投射',interior:'内线终结',scorer:'得分'})[s.projection.roles.offense])+
         ' / '+esc(({perimeter:'外线防守',rim:'护筐',rebounding:'篮板'})[s.projection.roles.defense])+'</p>':'')+
-      (s.projection.provenance?'<p class="sub">球探潜力中位估计 '+s.projection.potentialMedian+
+      (s.projection.provenance?'<p class="sub">球探潜力中位估计 '+s.projection.potentialMedian+' · 入行时记录'+
         (measurements.length?' · '+measurements.join(' · '):' · 无可核实的同期体测')+
         (s.projection.evidence?.combine?' · <a href="'+esc(s.projection.evidence.combine)+'" target="_blank" rel="noopener">体测资料</a>':'')+
         (s.projection.evidence?.roster?' · <a href="'+esc(s.projection.evidence.roster)+'" target="_blank" rel="noopener">同期名单测量</a>':'')+'</p>':'')+
+      (p.simBody?'<p class="sub">本宇宙当前体型 · 身高 '+(p.simBody.height??p.simBody.listedHeight??'—')+' 英寸 · 体重 '+(p.simBody.weight??'—')+' 磅</p>':'')+
       (s.projection.evidence?.source?'<p><a href="'+esc(s.projection.evidence.source)+'" target="_blank" rel="noopener">比赛资料</a>'+
       [['games','场'],['points','分'],['assists','助攻'],['rebounds','篮板'],['blocks','盖帽']].filter(([key])=>Number.isFinite(s.projection.evidence[key]))
         .map(([key,label])=>' · '+s.projection.evidence[key]+' '+label).join('')+

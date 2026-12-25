@@ -1,6 +1,6 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.20';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.20';
-import {isEnglish} from './locale.js?v=0.9.18.20';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.21';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.21';
+import {isEnglish} from './locale.js?v=0.9.18.21';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -8,7 +8,7 @@ const opt=(items,key)=>items.map(([value,label])=>'<option value="'+esc(value)+'
 const select=(name,label,items,key)=>'<label>'+label+'<select name="'+name+'">'+opt(items,key)+'</select></label>';
 const labelPlayer=(w,id)=>w.players[id]?player(w.players[id]):esc(id);
 const name=(w,id)=>esc(w.players[id]?.name??id);
-const leagueFields=[['per','PER'],['bpm','BPM est.'],['obpm','OBPM est.'],['dbpm','DBPM est.'],['vorp','VORP est.'],['ws','WS est.'],['ws48','WS/48 est.'],
+const leagueFields=[['plusMinus','累计正负值'],['plusMinusPerGame','场均正负值'],['per','PER'],['bpm','BPM est.'],['obpm','OBPM est.'],['dbpm','DBPM est.'],['vorp','VORP est.'],['ws','WS est.'],['ws48','WS/48 est.'],
   ['usg','USG%'],['ast','AST%'],['reb','REB%'],['tov','TOV%']];
 const teamFields=[['ortg','ORTG'],['drtg','DRTG'],['net','Net'],['pace','Pace'],['efg','eFG%'],['tov','TOV%'],['orb','ORB%'],['ftr','FTM/FGA %']];
 const sorted=(entries,key,dir,read)=>entries.sort(([a,x],[b,y])=>{
@@ -52,7 +52,7 @@ export function dashboard(w,state){
   }else{
     const people=Object.entries(advanced.players).filter(([,r])=>!state.team||r.teams.includes(state.team));
     const value=(r,key)=>r[key];
-    content='<p class="sub">BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。</p>'+
+    content='<p class="sub">正负值累计球员在场时本队与对手的得分差，缺少完整在场记录时显示 —。BPM、OBPM、DBPM、VORP 和 WS 为模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。</p>'+
       table(['球员','球队','场次','分钟','样本',...leagueFields.map(([,l])=>l)],sorted(people,state.sort,state.dir,value).map(([id,r])=>
         row([labelPlayer(w,id),r.teams.map(t=>esc(team(t))).join(' / '),r.gp,n(r.minutes,1),r.smallSample?'样本少':'—',...leagueFields.map(([k])=>n(r[k]))])));
   }

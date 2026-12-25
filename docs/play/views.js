@@ -1,7 +1,8 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.20';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.20';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.20';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.20';
+import {shotChart} from './shot-chart.js?v=0.9.18.21';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.21';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.21';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.21';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.21';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -270,7 +271,7 @@ export function playerDirectory(w,state,english=false,milestones=''){
     '<p class="sub">'+tr('Per game except GP and shooting percentages. DNPs are excluded. Percentages use totals. A dash means unavailable or no attempts.',
       '除出场数和命中率外均为场均。未出场不计入分母，命中率用命中和出手总数计算。— 表示缺数据或无出手。')+'</p>'+
     (state.data?error:'<p class="sub" role="status">'+tr('Reading completed-game archives…','正在读取已完成的比赛档案…')+'</p>')+
-    statsTable+real+'</section>'+milestones;
+    statsTable+real+'</section>'+(state.data&&!state.data.error?shotChart(archivedRows.filter(r=>r.phase===phase&&(state.year==='all'||r.year===selectedYear)),english):'')+milestones;
 }
 
 function rating(name,value){
@@ -316,6 +317,9 @@ export function profile(w,p) {
   '<h3>'+(['0.9.15','0.9.16','0.9.17'].includes(w.engine)&&['prospect','rights','held','developing'].includes(p.status)?'当前能力 · 球探估计':['0.9.15','0.9.16','0.9.17'].includes(w.engine)?'当前模拟能力':'当前能力 · 模型估计')+'</h3>'+
   Object.entries(skillNames).map(([key,label])=>[label,ratings[key]])
     .filter(([,value])=>Number.isFinite(value)).map(([label,value])=>rating(label,value)).join('')+
+  (p.shooting?rating('投篮创造',p.shooting.shotCreation)+rating('投篮稳定性',p.shooting.shotStability)+
+    '<p class="sub">投篮创造影响低位要球和自主出手受压时的质量。稳定性越高，每场手感对命中概率的波动越小。</p>':'')+
+  (p.simBody?'<p class="sub">本宇宙当前体型 · '+[p.simBody.height??p.simBody.listedHeight,p.simBody.weight].map((v,i)=>v==null?'—':v+(i?' 磅':' 英寸')).join(' / ')+'</p>':'')+
   (conditioningRows(p).length?table(['身体能力','当前模拟值'],conditioningRows(p).map(row=>tr(row)))+
     '<p class="sub">体能决定场内疲劳的累积速度。抗伤耐久越高，相同暴露下越不容易受伤。恢复率是每天消退的剩余负荷比例，伤停仍按预计复出日执行。</p>':'')+
   (w.roleCatalog?effectiveProfile(w,p):tendencies)+development+'<h3>历史依据</h3><p class="sub">'+
