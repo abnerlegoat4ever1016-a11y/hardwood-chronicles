@@ -1,4 +1,4 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.22';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.23';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -71,6 +71,7 @@ export function negotiationView(side){
   const line=(label,value)=>row([label,value.toFixed(1)]);
   return '<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>'+
     table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),line('薪资影响',side.finances),line('新增名额成本',-side.slotCost),
+      ...(side.rosterDepth==null?[]:[line('补强位置与轮换深度',side.rosterDepth)]),
       line('核心球员整合成本',-side.consolidation),line('谈判成本',-side.friction),line('净收益',side.margin)]);
 }
 export function tradeReview(w,offer,preview){

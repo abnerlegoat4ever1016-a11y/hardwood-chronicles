@@ -1,11 +1,11 @@
-import {browserRequest} from './client.js?v=0.9.18.22';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.22';
-import * as A from './analytics.js?v=0.9.18.22';
-import * as F from './frontoffice.js?v=0.9.18.22';
-import * as V from './views.js?v=0.9.18.22';
-import * as I from './interaction.js?v=0.9.18.22';
-import * as P from './playoffs.js?v=0.9.18.22';
-import * as D from './draft-room.js?v=0.9.18.22';
+import {browserRequest} from './client.js?v=0.9.18.23';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.23';
+import * as A from './analytics.js?v=0.9.18.23';
+import * as F from './frontoffice.js?v=0.9.18.23';
+import * as V from './views.js?v=0.9.18.23';
+import * as I from './interaction.js?v=0.9.18.23';
+import * as P from './playoffs.js?v=0.9.18.23';
+import * as D from './draft-room.js?v=0.9.18.23';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
  ['联盟中心',[['game','▶','比赛中心'],['playoffs','◇','季后赛'],['standings','≡','联盟排名'],['stats','▥','深度数据'],['analytics','∿','进阶数据'],['ecosystem','★','联盟生态'],['inbox','▣','联盟消息'],['dialogue','◌','管理层对话']]],
@@ -54,7 +54,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.22').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.23').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -270,7 +270,7 @@ window.addEventListener('hashchange',()=>{
   if(Object.hasOwn(titles,dest)){page=dest;render();}
 });
 function show(content,kind='') {dialog.dataset.kind=kind;$('#detail').innerHTML=content;dialog.scrollTop=0;if(!dialog.open)dialog.showModal();}
-function showPlayer(id){
+async function showPlayer(id){
   const p=w.players[id];
   if(!p)return;
   const canPlayer=I.availablePlayers(w,'player').some(x=>x.id===id),canAgent=I.availablePlayers(w,'agent').some(x=>x.id===id);
@@ -282,6 +282,14 @@ function showPlayer(id){
     (w.office?.free?.[id]?V.btn('谈合同','freeOffer',id):'')+
     (p.team===w.club?V.btn('球队合同','nav','finance'):'')+(p.status==='prospect'?V.btn('选秀与球探','nav','draft'):'')+
     '</div>'+V.profile(w,p)+F.scouting(w,p),'game');
+  if(w.engine!==u.latestEngine)return;
+  const container=$('#detail [data-scouting-profile]');
+  try{
+    const data=await api('scouting-attributes?'+new URLSearchParams({id:u.id,player:id}));
+    if(container.isConnected)container.innerHTML=V.scoutingBreakdown(data);
+  }catch{
+    if(container.isConnected)container.textContent='细项评分暂时无法读取';
+  }
 }
 function keepTeamStats(){
   const {club,scope,average,sort,descending}=clubStats;

@@ -1,8 +1,10 @@
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.22';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.22';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.22';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.22';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.22';
+import {isEnglish} from './locale.js?v=0.9.18.23';
+import {detailedScouting} from './detailed-scouting.js?v=0.9.18.23';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.23';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.23';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.23';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.23';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.23';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -279,6 +281,7 @@ function rating(name,value){
     '%"></i></div><b>'+value+'</b></div>';
 }
 
+export const scoutingBreakdown=data=>detailedScouting(data,{esc,table,tr,t:(zh,en)=>isEnglish()?en:zh});
 export function profile(w,p) {
   const s=p.prior,t=w.season[p.id],career=w.career?.season[p.id];
   const ratings=abilityRatings(p);
@@ -322,6 +325,7 @@ export function profile(w,p) {
   (p.simBody?'<p class="sub">本宇宙当前体型 · '+[p.simBody.height??p.simBody.listedHeight,p.simBody.weight].map((v,i)=>v==null?'—':v+(i?' 磅':' 英寸')).join(' / ')+'</p>':'')+
   (conditioningRows(p).length?table(['身体能力','当前模拟值'],conditioningRows(p).map(row=>tr(row)))+
     '<p class="sub">体能决定场内疲劳的累积速度。抗伤耐久越高，相同暴露下越不容易受伤。恢复率是每天消退的剩余负荷比例，伤停仍按预计复出日执行。</p>':'')+
+  '<div data-scouting-profile></div>'+
   (w.roleCatalog?effectiveProfile(w,p):tendencies)+development+'<h3>历史依据</h3><p class="sub">'+
   (s?(p.priorSeason??'2002–03')+' 常规赛 · '+s.g+' 场 / '+s.pts+' 分 / '+s.ast+' 助攻 / '+s.trb+' 篮板。资料来源为 Sumitro Datta 赛季统计。':
     (p.draftYear??2003)+' 年真实球员 · '+esc(p.school??'学校未收录')+'。')+'</p><h3>本宇宙常规赛</h3>'+
