@@ -1,7 +1,7 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.17';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.17';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.17';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.17';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.18';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.18';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.18';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.18';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -408,7 +408,7 @@ export function coaching(w,seriesId,scope='regular',minutesReview={}) {
     (sharedRoles?'<ul>'+sharedRoles+'</ul>':'')+'<p>保存教练授权时会切到自动轮换，教练也可在定期复盘中调整主攻、组织、防守和节奏。球员职责保留。赛中换人仍会考虑犯规、伤病、疲劳和比分。</p></details>':'';
   return head(series?'本轮季后赛战术':'战术与轮换',(series?'对手 '+esc(team(rival))+' · 配置仅用于本轮系列赛。':'')+
     (coached?'首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。':'前五个轮换席位担任首发。每场目标合计 240 分钟，比赛中可调整。'))+
-   selector+scopes+(series?'':healthControls)+card('教练战术板 · '+esc(scopeLabel),previewNote+minuteChanges+overlap+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
+   selector+scopes+(series?'':healthControls)+card('教练战术板 · '+esc(scopeLabel),previewNote+minuteChanges+'<p class="sub">主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。</p>'+overlap+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
     (integrity&&rival?' data-opponent="'+esc(rival)+'"':'')+(integrity&&scope==='playoffs'&&!series?' data-scope="playoffs"':'')+'><div class="controls">'+
   [['tempo','比赛节奏',[['slow','控制节奏'],['balanced','均衡'],['fast','提速']]],
    ['attack',secondary?'主攻方向':'进攻侧重',[attackOptions[0],['balanced','均衡'],attackOptions[1]]],
@@ -547,7 +547,13 @@ export function teamStats(w,{club,scope,average,sort,descending,data},milestones
     '<label>排序<select id="clubStatsSort">'+options(order,sort)+'</select></label>'+btn(descending?'降序':'升序','clubStatsDirection')+'</div>';
   const note=data?.error?'<p>'+esc(data.error)+'</p>':!data?'<p>正在读取球队技术统计…</p>':
     '<p class="sub">已归档 '+data.totals.gp+' 场'+(data.unassigned?' · 部分旧比赛缺少当时的球队归属':'')+'。失误率使用 FGA + 0.44 FTA + TOV。</p>';
-  return card('球队技术统计',controls+board.controls+note+(rows.length?table(['球员','场次',...statColumns,...extra.map(([,label])=>label),...board.options.map(([,label])=>label)],rows.map(([id,line])=>
+  const attempts=rows.slice().sort(([,a],[,b])=>b.fga-a.fga);
+  const distribution=attempts.length?'<details><summary>球队出手分布</summary>'+table(
+    ['球员','场次','场均出手','每36分钟出手','全队出手占比','场均罚球出手'],attempts.map(([id,s])=>tr([
+      w.players[id]?player(w.players[id]):esc(id),s.gp,s.gp?(s.fga/s.gp).toFixed(1):'—',s.sec?(2160*s.fga/s.sec).toFixed(1):'—',
+      data.totals.fga?(100*s.fga/data.totals.fga).toFixed(1)+'%':'—',s.gp?(s.fta/s.gp).toFixed(1):'—'
+    ])))+'</details>':'';
+  return card('球队技术统计',controls+board.controls+note+distribution+(rows.length?table(['球员','场次',...statColumns,...extra.map(([,label])=>label),...board.options.map(([,label])=>label)],rows.map(([id,line])=>
     tr([w.players[id]?player(w.players[id]):esc(id),line.gp,...statCells(line,average),...extra.map(([key])=>stat(line[key],key)),...board.cells(id)]))):''));
 }
 export function stats(w,post=false,scope='current',key='pts',averages=false,descending=true,milestones) {
@@ -572,6 +578,24 @@ const interruptionNames={injury:'本队伤退时暂停',trade:'对手交易报�
 function unavailableUntil(w,p){
   const injury=w.live?.medical?.injuries?.find(item=>item.id===p.id)??p.health?.injury;
   return injury?.returnOn>w.date?injury.returnOn:null;
+}
+export function injuryCenter(w){
+  const today=w.live?.date??w.date;
+  const live=new Map((w.live?.medical?.injuries??[]).map(injury=>[injury.id,injury]));
+  const names={contusion:'身体挫伤',jammedFinger:'手指挫伤',mildAnkleSprain:'脚踝轻度扭伤',ankleSprain:'脚踝扭伤',
+    calfStrain:'小腿拉伤',wristSprain:'手腕扭伤',kneeSprain:'膝关节扭伤',highAnkleSprain:'高位踝扭伤',hamstringStrain:'大腿后侧拉伤'};
+  const grades={minor:'轻度',moderate:'中度',major:'重度'};
+  const rows=Object.values(w.players).filter(p=>w.teams[p.team]&&p.status!=='retired').map(p=>({p,injury:live.get(p.id)??p.health?.injury}))
+    .filter(({injury})=>injury?.returnOn>today).sort((a,b)=>a.injury.returnOn.localeCompare(b.injury.returnOn)||a.p.name.localeCompare(b.p.name));
+  function panel(label,items){
+    const lines=items.map(({p,injury})=>{
+      const remaining=Math.ceil((Date.parse(injury.returnOn)-Date.parse(today))/86400000);
+      return tr([player(p),esc(team(p.team)),esc(names[injury.kind]??'伤处未记录'),esc(grades[injury.grade]??'—'),
+        esc(injury.date??'—'),esc(injury.days??'—'),remaining,esc(injury.returnOn)]);
+    });
+    return card(label+' · '+items.length,lines.length?table(['球员','球队','伤情','程度','受伤日','预计缺阵天数','距复出天数','预计复出日'],lines):empty('当前没有伤停球员'));
+  }
+  return head('伤病中心',esc(today))+panel('我方伤病',rows.filter(({p})=>p.team===w.club))+panel('联盟伤病',rows);
 }
 export function medicalSummary(w){
   const rows=Object.values(w.players).filter(p=>p.team===w.club&&unavailableUntil(w,p));

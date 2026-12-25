@@ -1,4 +1,33 @@
 const dictionary=`
+伤病中心|Injury Center
+球队出手分布|Team shot distribution
+场均出手|FGA per game
+每36分钟出手|FGA per 36 minutes
+全队出手占比|Share of team FGA
+场均罚球出手|FTA per game
+我方伤病|Our Injuries
+联盟伤病|League Injuries
+伤处未记录|Injury site unrecorded
+预计缺阵天数|Estimated days out
+距复出天数|Days until return
+预计复出日|Expected return
+受伤日|Injury date
+伤情|Injury
+程度|Severity
+当前没有伤停球员|No players currently out
+轻度|Minor
+中度|Moderate
+重度|Major
+身体挫伤|Body contusion
+手指挫伤|Jammed finger
+脚踝轻度扭伤|Mild ankle sprain
+脚踝扭伤|Ankle sprain
+小腿拉伤|Calf strain
+手腕扭伤|Wrist sprain
+膝关节扭伤|Knee sprain
+高位踝扭伤|High ankle sprain
+大腿后侧拉伤|Hamstring strain
+主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。|The playmaker starts possessions. A first scoring option who is also the offensive focus gets more designed shots and can pass out of double teams.
 配乐|Soundtrack
 播放配乐|Play music
 暂停配乐|Pause music
