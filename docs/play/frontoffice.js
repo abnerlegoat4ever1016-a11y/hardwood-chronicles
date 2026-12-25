@@ -1,4 +1,4 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.19';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.20';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};

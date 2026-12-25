@@ -1,6 +1,6 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.19';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.19';
-import {isEnglish} from './locale.js?v=0.9.18.19';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.20';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.20';
+import {isEnglish} from './locale.js?v=0.9.18.20';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);

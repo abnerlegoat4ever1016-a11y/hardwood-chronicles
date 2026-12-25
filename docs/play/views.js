@@ -1,7 +1,7 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.19';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.19';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.19';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.19';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.20';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.20';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.20';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.20';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -399,6 +399,9 @@ export function coaching(w,seriesId,scope='regular',minutesReview={}) {
     const expected=preview.plan.minutes[preview.plan.rotation.indexOf(id)]??0;
     return expected!==club.plan.minutes[i]?tr([player(w.players[id]),club.plan.minutes[i],expected]):'';
   }).filter(Boolean):[];
+  const activePlan=w.coachingPreview;
+  const appliedMinutes=activePlan?.source?'<p class="note"><strong>'+ (activePlan.tipOff?'本场开球轮换':'下场预计轮换')+
+    ' · '+esc(activePlan.source)+'</strong><br>'+activePlan.plan.rotation.map((id,i)=>esc(w.players[id]?.name??id)+' '+activePlan.plan.minutes[i]+' 分钟').join(' · ')+'</p>':'';
   const minuteChanges=targetChanges.length?'<details><summary>下场目标与常规手动方案的差异</summary>'+table(['球员','战术板设定','下场目标'],targetChanges)+'</details>':'';
   const sharedRoles=['secondScorer','secondary'].map(role=>{
     const members=p.rotation.filter(id=>p.duties?.[id]?.off?.includes(role));
@@ -408,7 +411,7 @@ export function coaching(w,seriesId,scope='regular',minutesReview={}) {
     (sharedRoles?'<ul>'+sharedRoles+'</ul>':'')+'<p>保存教练授权时会切到自动轮换，教练也可在定期复盘中调整主攻、组织、防守和节奏。球员职责保留。赛中换人仍会考虑犯规、伤病、疲劳和比分。</p></details>':'';
   return head(series?'本轮季后赛战术':'战术与轮换',(series?'对手 '+esc(team(rival))+' · 配置仅用于本轮系列赛。':'')+
     (coached?'首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。':'前五个轮换席位担任首发。每场目标合计 240 分钟，比赛中可调整。'))+
-   selector+scopes+(series?'':healthControls)+card('教练战术板 · '+esc(scopeLabel),previewNote+minuteChanges+'<p class="sub">主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。</p>'+overlap+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
+   selector+scopes+(series?'':healthControls)+card('教练战术板 · '+esc(scopeLabel),previewNote+appliedMinutes+minuteChanges+'<p class="sub">主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。</p>'+overlap+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
     (integrity&&rival?' data-opponent="'+esc(rival)+'"':'')+(integrity&&scope==='playoffs'&&!series?' data-scope="playoffs"':'')+'><div class="controls">'+
   [['tempo','比赛节奏',[['slow','控制节奏'],['balanced','均衡'],['fast','提速']]],
    ['attack',secondary?'主攻方向':'进攻侧重',[attackOptions[0],['balanced','均衡'],attackOptions[1]]],
@@ -426,7 +429,7 @@ export function coaching(w,seriesId,scope='regular',minutesReview={}) {
 }
 export function rotationMinutesPanel(w,{playerId,data}){
   const club=w.teams[w.club],players=roster(w,w.club).filter(p=>!p.unavailable);
-  const labels={'position-fit':'位置调整','recovery-limit':'医疗限时',injuredBeforeGame:'赛前伤停',unavailable:'无法出场','foul-out':'犯满',fouls:'犯规风险',score:'大比分','closing-offense':'收官进攻',
+  const labels={'minutes-fit':'按目标分钟换人','position-fit':'位置调整','recovery-limit':'医疗限时',injuredBeforeGame:'赛前伤停',unavailable:'无法出场','foul-out':'犯满',fouls:'犯规风险',score:'大比分','closing-offense':'收官进攻',
     'closing-defense':'收官防守','preferred-close':'优先收官阵容',closing:'收官换人',rotation:'常规换人',injury:'伤退'};
   const selected=w.players[playerId];
   const index=club.plan.rotation.indexOf(playerId),planned=club.customPlan&&index>=0?club.plan.minutes[index]:'自动';
