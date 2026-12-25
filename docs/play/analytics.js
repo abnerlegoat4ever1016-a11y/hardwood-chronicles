@@ -1,6 +1,6 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.12';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.12';
-import {isEnglish} from './locale.js?v=0.9.18.12';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.14';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.14';
+import {isEnglish} from './locale.js?v=0.9.18.14';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -65,11 +65,10 @@ export function milestoneScope(w,query){
   const {sort,dir,playerSearch,...filters}=query;
   return {...filters,year:query.year==='current'?w.year??2003:query.year};
 }
-export function milestoneLeaders(w,query,data,{formId='milestoneForm',fixedPlayer=null}={}){
+export function milestoneLeaders(w,query,data,{formId='milestoneForm',fixedPlayer=null,heading=fixedPlayer?'生涯纪录':'表现里程碑'}={}){
   const years=[...new Set([w.year??2003,...(w.history??[]).map(x=>x.year)])].sort((a,b)=>b-a);
   const clubs=w.statisticsTeams??Object.entries(w.teams).map(([id,t])=>[id,t.name]);
   const players=fixedPlayer?[]:Object.values(w.players).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
-  const heading=fixedPlayer?'生涯纪录':'表现里程碑';
   const search=(query.playerSearch??'').toLowerCase();
   const playerOptions=players.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===query.player?'selected':p.name.toLowerCase().includes(search)?'':'hidden')+'>'+esc(p.name)+'</option>').join('');
   const controls='<form id="'+formId+'"><div class="controls">'+

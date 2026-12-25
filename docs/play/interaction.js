@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.12';
-import {terms} from './frontoffice.js?v=0.9.18.12';
+import {btn,card,esc} from './views.js?v=0.9.18.14';
+import {terms} from './frontoffice.js?v=0.9.18.14';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -60,6 +60,8 @@ export function dialogue(w,state){
       (t.date?' · '+esc(t.date):'')+'</small>':'')+'</div></div>').join('');
   const form='<form id="dialogueForm"><div class="controls"><label>对话对象<select id="speakerRole" name="role">'+
     Object.entries(labels).map(([id,label])=>option(id,label,id===state.role)).join('')+'</select></label>'+
+    '<label>对话方式<select name="mode" id="dialogueMode">'+option('offline','本地规则（无需模型）',state.mode!=='configured')+
+    option('configured','使用已配置的模型',state.mode==='configured')+'</select></label>'+
     (pick?'<label>球员<select id="speakerPerson" name="person">'+people.map(p=>option(p.id,p.name,p.id===state.person)).join('')+'</select></label>':'')+
     '</div><label class="field">消息<textarea name="message" maxlength="650" rows="2" required></textarea></label>'+
     '<button class="btn" '+(pick&&!people.length?'disabled':'')+'>发送</button></form>';
@@ -73,9 +75,12 @@ export function dialogue(w,state){
       c.games?'<small>已评估 '+c.games+' 场'+(c.observed?' · '+c.observed.count+' / '+c.observed.total+' 次相关回合':'')+'</small>':'')+'</div></div>').join('')):'';
   const examples={gm:'Draft LeBron James · Scout Chris Bosh · 进入下一季',coach:'Run motion offense · 节奏 慢 · 训练 恢复',
     player:w.engine==='0.9.9'?'你对当前上场角色满意吗？ · Keep this role long term':'你对当前上场角色满意吗？',agent:'一年合同的报价要求是多少？',league:'理事会正在审议什么？ · Vote yes'};
-  return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub">离线可用。决定须经核对与确认。</div></div>'+
-    card('会谈',providerStatus(state.provider)+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
-      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<p class="sub">'+esc(examples[state.role])+'</p>')+proposal+commitments;
+  const prompts={coach:[['训练设置','训练和负荷有什么区别？'],['职责重叠','两个第二组织点会冲突吗？'],['恢复训练','训练 恢复']],
+    gm:[['看阵容','我们目前阵容有多少人？'],['看薪资','现在有多少帽下空间？']],
+    player:[['谈上场时间','你对现在的上场时间满意吗？']],agent:[['问合同','你对合同有什么要求？']],league:[['查议案','理事会正在审议什么？']]};
+  return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub">本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
+    card('会谈',(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
+      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub">'+esc(examples[state.role])+'</p>')+proposal+commitments;
 }
 export function providerForm(s){
   const list=[['offline','离线'],['openai','OpenAI'],['anthropic','Anthropic'],['local','本地兼容模型']];

@@ -1,4 +1,4 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames} from './views.js?v=0.9.18.12';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.14';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -7,7 +7,7 @@ export function exchange(w,rival,finder=null,selected=null) {
   const assets=(code,side)=>w.office.assets[code].map(a=>'<div class="listrow"><label class="trade-option"><input type="checkbox" name="'+side+'" value="'+esc(a.id)+'" '+(a.reason?'disabled':selected?.code===code&&selected.id===a.id?'checked':'')+'><div>'+
     tradeAsset(w,code,a.id)+(a.player?.ability!=null?'<small>能力 '+a.player.ability+'</small>':'')+
     (a.reason?'<small>'+esc(a.restriction?(a.reason+' · '+(a.restriction.after?'最早 '+a.restriction.after+' · ':'')+a.restriction.hint):a.reason)+'</small>':'')+'</div></label>'+
-    (negotiation&&side==='receive'?btn('询问要价','askingPrice',JSON.stringify([code,a.id]),'link'):'')+'</div>').join('');
+    '<div>'+tradeRatings(w,a.id)+(negotiation&&side==='receive'?btn('询问要价','askingPrice',JSON.stringify([code,a.id]),'link'):'')+'</div></div>').join('');
   const open=!w.live && !['leagueVote','offseason','complete','playoffs'].includes(w.phase) && w.date<=(w.calendar?.deadline??'2004-02-19');
   const counter=w.market.counter;
   const inquiries=w.agency?.inquiries??[];
@@ -31,7 +31,7 @@ function tradeFinder(w,search){
   const value=(key,defaultValue='')=>search?.filters?.[key]??defaultValue;
   const option=(values,key)=>values.map(([id,name])=>'<option value="'+esc(id)+'" '+(value(key)===id?'selected':'')+'>'+esc(name)+'</option>').join('');
   const number=(key,label,max)=>'<label>'+label+'<input name="'+key+'" type="number" min="0" max="'+max+'" value="'+esc(value(key))+'"></label>';
-  const fields='<form id="tradeFinderForm"><div class="controls"><label>目标球队<select name="rival">'+option([['','全联盟'],...Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>[t.id,t.name])],'rival')+'</select></label>'+
+  const fields='<form id="tradeFinderForm"><div class="controls"><label>目标球员<input name="playerName" type="search" maxlength="100" placeholder="例如 科比 或 Bryant" value="'+esc(value('playerName'))+'"></label><label>目标球队<select name="rival">'+option([['','全联盟'],...Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>[t.id,t.name])],'rival')+'</select></label>'+
     '<label>目标位置<select name="position">'+option([['','不限'],...['PG','SG','SF','PF','C'].map(x=>[x,x])],'position')+'</select></label>'+
     '<label>球员类型<select name="archetype">'+option([['','不限'],['creator','组织者'],['shooter','射手'],['interior','内线终结者'],['defender','防守者'],['rebounder','篮板手'],...([...new Set(Object.values(w.roleCatalog??{}).flat())].filter(k=>!['rebounder','creator','shooter'].includes(k)).map(k=>[k,roleNames[k]??k]))],'archetype')+'</select></label>'+
     number('maxAge','年龄上限',60)+number('maxYears','剩余年限上限',10)+number('maxSalary','年薪上限',100000000)+
@@ -43,10 +43,10 @@ function tradeFinder(w,search){
         a.recommended===true?'<small>双方估值均支持</small>':'')+'</div>'+
       btn('审阅报价','finderOffer',JSON.stringify({type,team,give,receive}))+'</div>'+
       (a.alternatives?.length?'<details><summary>相近替代报价 · '+a.alternatives.length+'</summary>'+a.alternatives.map(receive=>
-        '<div class="listrow">'+receive.map(id=>tradeAsset(w,team,id)).join(' / ')+btn('审阅报价','finderOffer',JSON.stringify({type,team,give,receive}))+'</div>').join('')+'</details>':'');
-  }).join('')||'<p>没有找到符合条件且通过交易规则的报价。</p>':'';
+        '<div class="listrow"><div>'+receive.map(id=>tradeAsset(w,team,id)+tradeRatings(w,id)).join('')+'</div>'+btn('审阅报价','finderOffer',JSON.stringify({type,team,give,receive}))+'</div>').join('')+'</details>':'');
+  }).join('')||(search.diagnostics?.matchedPlayers===0?'<p>筛选范围内没有可交易的同名球员。</p>':'<p>没有找到符合条件且通过交易规则的报价。</p>'):'';
   const d=search?.diagnostics;
-  const explanation=d?'<p class="sub">搜索 '+d.teams+' 支球队、'+d.packages+' 个组合。对手估值拒绝 '+d.unwilling+
+  const explanation=d?'<p class="sub">'+(d.matchedPlayers!=null?'符合筛选的目标球员 '+d.matchedPlayers+' 人。':'')+'搜索 '+d.teams+' 支球队、'+d.packages+' 个组合。对手估值拒绝 '+d.unwilling+
     ' 个；通过对手估值后被交易规则或球员同意要求挡下 '+d.blocked+' 个。双方估值支持 '+d.mutual+
     ' 个；'+d.ownerReview+' 个可审阅但己方总经理不建议。</p>'+
     (d.reasons.length?'<details><summary>规则限制明细</summary><ul>'+d.reasons.map(([reason,count])=>
@@ -78,11 +78,22 @@ export function tradeReview(w,offer,preview){
     (preview.reason?'<p class="note">'+esc(preview.reason)+'</p>':'')+negotiationView(preview.recipient)+negotiationView(preview.initiator):'');
 }
 export function askingPriceView(w,code,result){
-  return '<h2>询问要价</h2>'+tradeAsset(w,code,result.asset.id)+(result.available?
+  return '<h2>询问要价</h2>'+tradeAsset(w,code,result.asset.id)+tradeRatings(w,result.asset.id)+(result.available?
     '<p>'+esc(team(code))+' · '+esc(modeLabel[result.mode]??result.mode)+' · 参考要价 '+result.estimate.toFixed(1)+' <span>价值分</span></p>'+
     (result.price.slot?'<p>预计轮内顺位 '+result.price.slot.toFixed(1)+(result.price.uncertainty?' · 不确定区间 ±'+result.price.uncertainty:'')+'</p>':'')+
     (result.comparable.length?'<p>模型估值相近的己方资产</p><ul>'+result.comparable.map(a=>'<li>'+esc(a.label)+'</li>').join('')+'</ul>':'')+
     '<p class="sub">此为参考要价。实际报价仍需核验资产、薪资和双方意愿。</p>':'<p class="note">'+esc(result.reason)+'</p>');
+}
+function tradeRatings(w,id){
+  if(!/^[pr]:/.test(id))return '';
+  const p=w.players[id.slice(2)];
+  if(!p)return '';
+  const skills={...p.skills,...p.mental};
+  const rows=Object.entries(skillNames).filter(([key])=>Number.isFinite(skills[key]));
+  if(!rows.length)return '';
+  const estimate=['prospect','rights','held','developing'].includes(p.status);
+  return '<details class="trade-ratings"><summary>'+(estimate?'查看球探能力估计':'查看具体能力')+'</summary><dl>'+
+      [...rows.map(([key,name])=>[name,skills[key]]),...conditioningRows(p)].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></details>';
 }
 function tradeAsset(w,code,id,date=null,assessed=null){
   const listed=w.office?.assets?.[code]?.find(asset=>asset.id===id);
@@ -130,7 +141,7 @@ function contractSummary(c){
 export function terms(w,a,{archived=false}={}){
   const club=a.club??w.club;
   const side=(code,ids,assessed)=>'<div class="trade-side"><b>'+esc(team(code))+' 送出</b>'+
-    ids.map(id=>'<div class="trade-asset">'+tradeAsset(w,code,id,archived?a.date:null,assessed?.find(x=>x.id===id))+'</div>').join('')+'</div>';
+    ids.map(id=>'<div class="trade-asset">'+tradeAsset(w,code,id,archived?a.date:null,assessed?.find(x=>x.id===id))+(archived?'':tradeRatings(w,id))+'</div>').join('')+'</div>';
   return '<div class="trade-terms">'+side(club,a.give,a.assessed?.give)+side(a.team,a.receive,a.assessed?.receive)+'</div>';
 }
 function tradeHistory(w){

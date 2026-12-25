@@ -1,17 +1,18 @@
-import {browserRequest} from './client.js?v=0.9.18.12';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.12';
-import * as A from './analytics.js?v=0.9.18.12';
-import * as F from './frontoffice.js?v=0.9.18.12';
-import * as V from './views.js?v=0.9.18.12';
-import * as I from './interaction.js?v=0.9.18.12';
-import * as P from './playoffs.js?v=0.9.18.12';
-import * as D from './draft-room.js?v=0.9.18.12';
+import {browserRequest} from './client.js?v=0.9.18.14';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.14';
+import * as A from './analytics.js?v=0.9.18.14';
+import * as F from './frontoffice.js?v=0.9.18.14';
+import * as V from './views.js?v=0.9.18.14';
+import * as I from './interaction.js?v=0.9.18.14';
+import * as P from './playoffs.js?v=0.9.18.14';
+import * as D from './draft-room.js?v=0.9.18.14';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['coaching','⌖','战术与轮换'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
- ['联盟中心',[['game','▶','比赛中心'],['playoffs','◇','季后赛'],['standings','≡','联盟排名'],['stats','▥','深度数据'],['milestone-leaders','◇','表现里程碑'],['analytics','∿','进阶数据'],['ecosystem','★','联盟生态'],['inbox','▣','联盟消息'],['dialogue','◌','管理层对话']]],
+ ['联盟中心',[['game','▶','比赛中心'],['playoffs','◇','季后赛'],['standings','≡','联盟排名'],['stats','▥','深度数据'],['analytics','∿','进阶数据'],['ecosystem','★','联盟生态'],['inbox','▣','联盟消息'],['dialogue','◌','管理层对话']]],
  ['档案室',[['archive','◷','联盟历史'],['history','◷','赛季档案'],['legacy','☆','LeBron 生涯'],['universes','⑂','平行宇宙']]]
 ];
 const titles=Object.fromEntries(navGroups.flatMap(([,items])=>items.map(([id,,name])=>[id,name])));
+titles['milestone-leaders']='全联盟表现里程碑';
 const $=s=>document.querySelector(s);
 const careerPath=()=>location.hash.match(/^#archive\/career\/([a-z0-9_-]+)$/i)?.[1];
 let page=careerPath()?'archive':Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'dashboard';
@@ -53,7 +54,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.12').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.14').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -64,8 +65,9 @@ const defaultMilestones={year:'current',phase:'regular',team:'',player:'',catego
 const milestones={query:{...defaultMilestones},data:null,key:null};
 const careerQuery=player=>({...defaultMilestones,year:'all',player});
 const legacyRecords={query:careerQuery('jamesle01'),data:null,key:null};
-let profileRecords=careerQuery('');
-const playerDirectory={query:'',player:'',phase:'regular',data:null,key:null};
+const playerDirectory={query:'',player:'',year:'all',phase:'regular',custom:false,data:null,key:null};
+const directoryMilestones={query:{...defaultMilestones},data:null,key:null};
+const minutesReview={playerId:'',data:null,key:null};
 const teamColumns={columns:[],data:null,key:null};
 const leagueColumns={columns:[],data:null,key:null,descending:true};
 const rosterComparison={kind:'skills',sort:null,ascending:false};
@@ -74,7 +76,7 @@ let clubStatsKey=null;
 const dialog=$('#dialog');
 let conversation={role:'gm',person:null,room:null,turns:[],proposal:null};
 function restoreSpeaker(id,role='gm',person=null){
-  const saved={role,person,room:null,turns:[],proposal:null};
+  const saved={role,person,room:null,turns:[],proposal:null,mode:localStorage.getItem('hardwood.dialogue.mode')??'offline'};
   try{const raw=JSON.parse(localStorage.getItem('hardwood.talk.'+[id,role,person].join('.')));if(raw){saved.room=raw.room;saved.turns=raw.turns;}}catch{}
   return saved;
 }
@@ -100,11 +102,13 @@ async function load(id) {
   id=all.some(x=>x.id===id)?id:all[0].id;
   const prior=u;
   if(u?.id!==id){
+    Object.assign(minutesReview,{playerId:'',data:null,key:null});
     Object.assign(archive,{tab:'season',filters:{},data:null,key:null});
     bracketYear='';tacticsSeries=null;coachScope='regular';draftTradeAsset=null;
     milestones.query={...defaultMilestones};
-    legacyRecords.query=careerQuery('jamesle01');profileRecords=careerQuery('');
-    Object.assign(playerDirectory,{query:'',player:'',phase:'regular',data:null,key:null});
+    legacyRecords.query=careerQuery('jamesle01');
+    Object.assign(playerDirectory,{query:'',player:'',year:'all',phase:'regular',custom:false,data:null,key:null});
+    Object.assign(directoryMilestones,{query:{...defaultMilestones},data:null,key:null});
     let previous={};try{previous=JSON.parse(localStorage.getItem('hardwood.speaker.'+id))??{};}catch{}
     conversation=restoreSpeaker(id,previous.role,previous.person);
   }
@@ -152,7 +156,16 @@ function archiveQuery(kind,filters,state,ownerPage=kind){
     if(state.key!==key)return;
     state.data=data;
     if(page!==ownerPage)return;
-    if(page==='stats')refreshStatistics();else render();
+    if(page==='stats')refreshStatistics();
+    else if(kind==='rotation-minutes'&&$('#rotationMinutesPanel'))$('#rotationMinutesPanel').innerHTML=V.rotationMinutesPanel(w,minutesReview);
+    else if(page==='players'&&$('#directoryMilestoneForm')){
+      // Archive reads can finish between typing a threshold and clicking Apply.
+      const form=$('#directoryMilestoneForm'),focused=form.contains(document.activeElement)?document.activeElement:null;
+      render();
+      $('#directoryMilestoneForm')?.replaceWith(form);
+      focused?.focus({preventScroll:true});
+    }
+    else render();
   });
 }
 const analyticFilters=()=>({year:analytics.year??w.year??2003,phase:analytics.phase,team:analytics.team});
@@ -163,12 +176,16 @@ async function showMilestoneGames(query){
   const result=await api('milestone-leaders?'+new URLSearchParams({id:u.id,...query,details:'true'}));
   show(A.milestoneGames(w,query,result.games),'game');
 }
-async function loadProfileRecords(container){
-  const query=profileRecords,options={formId:'profileCareerForm',fixedPlayer:query.player};
-  container.innerHTML=A.milestoneLeaders(w,query,null,options);
-  const params=new URLSearchParams({id:u.id,...A.milestoneScope(w,query)});
-  const data=await api('milestone-leaders?'+params).catch(error=>({error:error.message}));
-  if(container.isConnected&&query===profileRecords)container.innerHTML=A.milestoneLeaders(w,query,data,options);
+const directoryMilestoneScope=()=>({...directoryMilestones.query,player:playerDirectory.player,year:playerDirectory.year,phase:playerDirectory.phase});
+function showDirectoryPlayer(id,custom=false){
+  if(!w.players[id])return;
+  if(dialog.open)dialog.close();
+  const previous=playerDirectory.player;
+  playerDirectory.query=w.players[id].name;
+  playerDirectory.player=id;
+  playerDirectory.custom=custom;
+  if(previous!==id)Object.assign(directoryMilestones,{query:{...defaultMilestones},data:null,key:null});
+  navigate('players');
 }
 async function reviewTrade(offer,title,label){
   const preview=['0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?await api('trade-preview',{id:u.id,revision:u.revision,offer}):null;
@@ -205,9 +222,12 @@ function loadCharacterThread(){
   }).catch(e=>notice(e.message));
 }
 function render(){
-  if(page==='players'&&w.players[playerDirectory.player])
+  if(page==='players'&&w.players[playerDirectory.player]){
     archiveQuery('player-log',{player:playerDirectory.player},playerDirectory,'players');
+    if(playerDirectory.custom)archiveQuery('milestone-leaders',A.milestoneScope(w,directoryMilestoneScope()),directoryMilestones,'players');
+  }
   if(page==='dialogue')loadCharacterThread();
+  if(page==='coaching'&&minutesReview.playerId)archiveQuery('rotation-minutes',{player:minutesReview.playerId},minutesReview,'coaching');
   if(page==='analytics')archiveQuery('analytics',analyticFilters(),analytics);
   if(page==='milestone-leaders')archiveQuery('milestone-leaders',A.milestoneScope(w,milestones.query),milestones);
   if(page==='legacy')archiveQuery('milestone-leaders',A.milestoneScope(w,legacyRecords.query),legacyRecords,'legacy');
@@ -218,8 +238,9 @@ function render(){
     if(leagueColumns.columns.length)archiveQuery('milestone-leaders',{...leagueMilestoneScope(),metrics:leagueColumns.columns.join(',')},leagueColumns,'stats');
   }
   const views={dashboard:()=>V.dashboard(w)+I.briefing(w,u.briefing),draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
-    players:()=>V.playerDirectory(w,playerDirectory,isEnglish()),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
-    analytics:()=>A.dashboard(w,analytics),'milestone-leaders':()=>A.milestoneLeaders(w,milestones.query,milestones.data),ecosystem:()=>A.ecosystem(w,ecosystem.data,ecosystem.edition?.key===ecosystem.key?ecosystem.edition:null),game:()=>V.game(w),playoffs:()=>P.bracket(w,bracketYear),coaching:()=>V.coaching(w,tacticsSeries,coachScope),
+    players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
+      A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):''),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
+    analytics:()=>A.dashboard(w,analytics),'milestone-leaders':()=>A.milestoneLeaders(w,milestones.query,milestones.data),ecosystem:()=>A.ecosystem(w,ecosystem.data,ecosystem.edition?.key===ecosystem.key?ecosystem.edition:null),game:()=>V.game(w),playoffs:()=>P.bracket(w,bracketYear),coaching:()=>V.coaching(w,tacticsSeries,coachScope,minutesReview),
     stats:()=>V.teamStats(w,clubStats,{...teamColumns,query:teamMilestoneScope()})+V.stats(w,statPost,statScope,statKey,statAverage,leagueColumns.descending,{...leagueColumns,query:leagueMilestoneScope()}),standings:()=>V.standings(w),
     archive:renderHistory,history:()=>V.history(w,historyClub,historyYear),trade:()=>w.market?F.exchange(w,tradeTeam,finder??{filters:preference('tradeFilters',{})},draftTradeAsset):V.trade(w,tradeTeam),
     legacy:()=>V.legacy(w)+(u.careerArchives?V.btn('查看生涯档案','careerArchive','jamesle01'):'')+A.milestoneLeaders(w,legacyRecords.query,legacyRecords.data,{formId:'legacyCareerForm',fixedPlayer:'jamesle01'}),inbox:()=>I.briefing(w,u.briefing)+V.inbox(w)+V.btn('查看联盟新闻','nav','ecosystem'),dialogue:()=>I.dialogue(w,conversation),universes:()=>V.universes(w,u,all,
@@ -260,9 +281,7 @@ function showPlayer(id){
     (u.careerArchives&&canPlayer&&p.status==='active'?V.btn('讨论退役计划','talkRetirement',id):'')+
     (w.office?.free?.[id]?V.btn('谈合同','freeOffer',id):'')+
     (p.team===w.club?V.btn('球队合同','nav','finance'):'')+(p.status==='prospect'?V.btn('选秀与球探','nav','draft'):'')+
-    '</div>'+V.profile(w,p)+F.scouting(w,p)+'<div id="profileCareerRecords" class="section"></div>','game');
-  if(profileRecords.player!==id)profileRecords=careerQuery(id);
-  void loadProfileRecords($('#profileCareerRecords'));
+    '</div>'+V.profile(w,p)+F.scouting(w,p),'game');
 }
 function keepTeamStats(){
   const {club,scope,average,sort,descending}=clubStats;
@@ -455,7 +474,12 @@ async function handle(button){
     }
     case 'declineDraftTrade':await action({...JSON.parse(id),type:'declineDraftTrade'},'已拒绝选秀报价');break;
     case 'playerLog':logPlayer=id;logFilters={};await showLog();break;
-    case 'playerMilestones':milestones.query={...defaultMilestones,year:'all',player:id};navigate('milestone-leaders');break;
+    case 'dialoguePrompt':{
+      const field=$('#dialogueForm textarea');
+      field.value=id;field.focus();break;
+    }
+    case 'playerMilestones':showDirectoryPlayer(id,true);break;
+    case 'directoryCustomize':showDirectoryPlayer(id,!playerDirectory.custom);break;
     case 'milestoneGames':await showMilestoneGames(JSON.parse(id));break;
     case 'milestoneBox':{
       const {query,game}=JSON.parse(id),box=await api('game?'+new URLSearchParams({id:u.id,game}));
@@ -472,11 +496,7 @@ async function handle(button){
       setTimeout(()=>URL.revokeObjectURL(url),1000);break;
     }
     case 'player':showPlayer(id);break;
-    case 'directoryPlayer':if(w.players[id]){
-      playerDirectory.query=w.players[id].name;
-      playerDirectory.player=id;
-      navigate('players');
-    }break;
+    case 'directoryPlayer':showDirectoryPlayer(id);break;
     case 'retryDirectoryArchive':playerDirectory.key=null;render();break;
     case 'historyTab':if(careerPath())history.replaceState(null,'','#archive');archive.tab=id;archive.key=null;archive.data=null;render();break;
     case 'careerArchive':openCareer(id);break;
@@ -580,6 +600,7 @@ document.addEventListener('submit',e=>{
     const query=String(new FormData(e.target).get('query')??'').trim();
     const matches=V.findDirectoryPlayers(w.players,query);
     playerDirectory.query=query;
+    if(playerDirectory.player!==matches[0]?.id){playerDirectory.custom=false;directoryMilestones.query={...defaultMilestones};}
     playerDirectory.player=matches.length===1?matches[0].id:'';
     if(!playerDirectory.player){playerDirectory.key=null;playerDirectory.data=null;}
     render();return;
@@ -604,7 +625,7 @@ document.addEventListener('submit',e=>{
     if(archive.tab==='career'&&careerPath())history.replaceState(null,'','#archive');
     archive.filters[archive.tab]=filters;archive.key=null;archive.data=null;render();return;
   }
-  const form=e.target;if(!['coachForm','nodeForm','offerForm','freeForm','faFilters','trainingForm','governanceForm','interruptForm','dialogueForm','providerForm','tradeFinderForm','analyticsForm','milestoneForm','profileCareerForm','legacyCareerForm','teamMilestoneColumns','leagueMilestoneColumns','logsForm','starBallot','playoffPauses','draftFilters'].includes(form.id))return;
+  const form=e.target;if(!['coachForm','nodeForm','offerForm','freeForm','faFilters','trainingForm','governanceForm','interruptForm','dialogueForm','providerForm','tradeFinderForm','analyticsForm','milestoneForm','directoryMilestoneForm','legacyCareerForm','teamMilestoneColumns','leagueMilestoneColumns','logsForm','starBallot','playoffPauses','draftFilters'].includes(form.id))return;
   e.preventDefault();
   run(async()=>{
     const f=new FormData(form);
@@ -619,7 +640,11 @@ document.addEventListener('submit',e=>{
     if(form.id==='logsForm'){logFilters=Object.fromEntries(f);await showLog();return;}
     if(form.id==='milestoneForm'){milestones.query=Object.fromEntries(f);render();return;}
     if(form.id==='legacyCareerForm'){legacyRecords.query=Object.fromEntries(f);render();return;}
-    if(form.id==='profileCareerForm'){profileRecords=Object.fromEntries(f);await loadProfileRecords($('#profileCareerRecords'));return;}
+    if(form.id==='directoryMilestoneForm'){
+      const {year,phase,...filters}=Object.fromEntries(f);
+      Object.assign(playerDirectory,{year,phase});
+      directoryMilestones.query={...defaultMilestones,...filters};render();return;
+    }
     if(form.id==='teamMilestoneColumns'||form.id==='leagueMilestoneColumns'){
       const isTeam=form.id==='teamMilestoneColumns',board=isTeam?teamColumns:leagueColumns,next=f.getAll('metric');
       if(isTeam&&board.columns.includes(clubStats.sort)&&!next.includes(clubStats.sort))clubStats.sort='pts';
@@ -632,7 +657,7 @@ document.addEventListener('submit',e=>{
     if(form.id==='draftFilters'){remember('draftFilters',Object.fromEntries(f));render();return;}
     if(form.id==='tradeFinderForm'){
       const give=[...document.querySelectorAll('input[name="give"]:checked')].map(x=>x.value);
-      const filters={give,rival:f.get('rival'),position:f.get('position'),archetype:f.get('archetype')};
+      const filters={give,rival:f.get('rival'),position:f.get('position'),archetype:f.get('archetype'),playerName:String(f.get('playerName')??'').trim()};
       for(const key of ['maxAge','maxYears','maxSalary'])if(f.get(key)!=='')filters[key]=Number(f.get(key));
       const {offers,diagnostics,counters,conditions,rejections}=await api('trade-finder',{id:u.id,revision:u.revision,filters:{...filters,diagnostics:true}});
       finder={filters,results:offers,diagnostics,counters,conditions,rejections};const {give:unused,...preferences}=filters;remember('tradeFilters',preferences);render();
@@ -642,7 +667,8 @@ document.addEventListener('submit',e=>{
     if(form.id==='dialogueForm'){
       const message=String(f.get('message')).trim(),person=f.get('person')??null;
       if(conversation.proposal)await api('discard',{id:u.id,token:conversation.proposal.token});
-      const reply=await api('dialogue',{id:u.id,revision:u.revision,role:f.get('role'),person,room:conversation.room,message,language:isEnglish()?'en':'zh'});
+      const reply=await api('dialogue',{id:u.id,revision:u.revision,role:f.get('role'),person,room:conversation.room,message,
+        offline:f.get('mode')!=='configured',language:isEnglish()?'en':'zh'});
       conversation.room=reply.room;conversation.proposal=reply.proposal??null;
       conversation.transient=reply.delivery?.reason==='informationBoundary'?reply.reply:null;
       if(['0.9.7','0.9.8','0.9.9','0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)){
@@ -731,10 +757,19 @@ document.addEventListener('change',e=>{
     }
   }
   if(target.id==='playerDirectoryPhase'){playerDirectory.phase=target.value;render();return;}
+  if(target.id==='playerDirectoryYear'){playerDirectory.year=target.value;render();return;}
   if(target.id==='coachScope'){coachScope=target.value;tacticsSeries=null;render();}
+  if(target.id==='rotationMinutesPlayer'){
+    Object.assign(minutesReview,{playerId:target.value,data:null,key:null});
+    if(target.value)archiveQuery('rotation-minutes',{player:target.value},minutesReview,'coaching');
+    $('#rotationMinutesPanel').innerHTML=V.rotationMinutesPanel(w,minutesReview);return;
+  }
   if(target.id==='bracketYear'){bracketYear=target.value;render();}
   if(target.id==='speakerRole'||target.id==='speakerPerson'){
     selectSpeaker($('#speakerRole').value,target.id==='speakerPerson'?target.value:null);render();return;
+  }
+  if(target.id==='dialogueMode'){
+    conversation.mode=target.value;localStorage.setItem('hardwood.dialogue.mode',target.value);
   }
   if(target.id==='rosterKind'){rosterComparison.kind=target.value;rosterComparison.sort=null;render();}
   if(target.id==='rosterSort'){rosterComparison.sort=target.value;render();}
