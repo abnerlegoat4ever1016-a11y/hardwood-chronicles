@@ -1,7 +1,7 @@
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.14';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.14';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.14';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.14';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.15';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.15';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.15';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.15';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};

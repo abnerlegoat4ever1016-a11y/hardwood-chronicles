@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.14';
-import {terms} from './frontoffice.js?v=0.9.18.14';
+import {btn,card,esc} from './views.js?v=0.9.18.15';
+import {terms} from './frontoffice.js?v=0.9.18.15';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
