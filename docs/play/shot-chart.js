@@ -1,4 +1,4 @@
-import {shotMap} from './shot-map.js?v=0.9.18.25';
+import {shotMap} from './shot-map.js?v=0.9.18.26';
 export const shotOrigins=[['catch','接球直接终结','Catch finish'],['backdown','接球背打创造空间','Catch and back down'],
     ['roll','掩护顺下','Roll finish'],['pop','掩护外弹','Pick and pop'],['putback','补篮','Putback'],['onBall','持球自主出手','On-ball creation']];
 
