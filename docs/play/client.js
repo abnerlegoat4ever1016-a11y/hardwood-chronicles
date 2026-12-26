@@ -1,4 +1,4 @@
-const engine = new Worker(new URL('./game-worker.js?v=0.9.18.26', import.meta.url), { type: 'module' });
+const engine = new Worker(new URL('./game-worker.js?v=0.9.18.27', import.meta.url), { type: 'module' });
 const pending = new Map();
 let requestId = 0;
 let failed;

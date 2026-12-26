@@ -1,5 +1,5 @@
 // Deliberately keep coarse historical attempts out of this court.
-export function shotMap(rows,benchmarks,t){
+export function shotMap(rows,benchmarks,t,ledger=0){
   const zones={},league={},seen=new Set();
   let detailed=0,total=0;
   function merge(map,key,data){
@@ -53,7 +53,7 @@ export function shotMap(rows,benchmarks,t){
     paths.push('<path data-shot-cell="'+key+'" tabindex="0" aria-label="'+info+'" fill="'+colors[index]+'" d="'+path+'"><title>'+info+'</title></path>');
     labels.push('<text x="'+x+'" y="'+y+'" font-size="'+(key.endsWith('Corner')?15:19)+'">'+fg+
       '<tspan x="'+x+'" dy="21" font-size="'+(key.endsWith('Corner')?13:15)+'" font-weight="500">'+count+'</tspan></text>');
-    items.push('<tr><td>'+title+'</td><td>'+count+'</td><td>'+fg+'</td><td>'+expected+'</td><td>'+avg+'</td></tr>');
+    items.push('<tr><td>'+title+'</td><td>'+count+'</td><td>'+pct(n,detailed)+'</td><td>'+fg+'</td><td>'+expected+'</td><td>'+avg+'</td></tr>');
   }
   const svg='<svg class="shot-map" viewBox="0 0 800 650" role="group" aria-label="'+t('十四区模拟投篮热图','14-region shot chart')+'">'+
     '<g stroke="#fff" stroke-width="2" fill="none">'+paths.join('')+'</g>'+
@@ -63,8 +63,8 @@ export function shotMap(rows,benchmarks,t){
   const legend=keys.map((k,i)=>i<4||Object.keys(zones).some(k=>!league[k]?.attempts)?
     '<span><i style="background:'+colors[i]+'"></i>'+k+'</span>':'').join('');
   return '<div class="shot-layout"><div><div class="shot-court">'+svg+'</div><div class="shot-legend">'+legend+'</div></div>'+
-    '<div><h4>'+t('细分落点','Shot locations')+' · '+detailed+' / '+total+'</h4><p class="sub">'+
-    t('按所选赛季与赛事的联盟同区命中率着色，差距在 3 个百分点内为接近平均。图中显示实际命中率与命中/出手。分区为模拟示意，早期比赛不补造落点。','Compared to the same zone, seasons and competition. Within 3 percentage points is near average. Labels show FG% and FGM/FGA. Simulated locations only, no retroactive estimates.')+
-    '</p><div class="tablewrap"><table><thead><tr><th>'+t('区域','Region')+'</th><th>FGM/A</th><th>FG%</th><th>'+t('预期','xFG%')+'</th><th>'+t('联盟','League')+'</th></tr></thead><tbody>'+
+    '<div><h4>'+t('细分落点','Shot locations')+' · '+detailed+' / '+Math.max(total,ledger)+'</h4><p class="sub">'+
+    t('出手占比以有十四区落点的出手为分母。按所选赛季与赛事的联盟同区命中率着色，差距在 3 个百分点内为接近平均。图中显示实际命中率与命中/出手。分区为模拟示意，早期比赛不补造落点。','Compared to the same zone, seasons and competition. Within 3 percentage points is near average. Labels show FG% and FGM/FGA. Simulated locations only, no retroactive estimates.')+
+    '</p><div class="tablewrap"><table><thead><tr><th>'+t('区域','Region')+'</th><th>FGM/A</th><th>'+t('出手占比','Share')+'</th><th>FG%</th><th>'+t('预期','xFG%')+'</th><th>'+t('联盟','League')+'</th></tr></thead><tbody>'+
     items.join('')+'</tbody></table></div></div></div>';
 }

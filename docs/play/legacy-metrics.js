@@ -1,6 +1,6 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.26';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.27';
 
-import {sumFields} from './stat-lines.js?v=0.9.18.26';
+import {sumFields} from './stat-lines.js?v=0.9.18.27';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});
@@ -9,7 +9,7 @@ const total=lines=>lines.reduce((sum,line)=>{
   return sum;
 },numbers());
 const gameFields=w=>({year:w.year??2003,season:w.season,post:w.post});
-export function careerLedger(w,id){
+export function careerLedger(w,id,summaryOnly=false){
   const history=w.history??[];
   const current=gameFields(w);
   const archived=w.phase==='leagueVote'||history.some(h=>h.year===current.year);
@@ -18,6 +18,7 @@ export function careerLedger(w,id){
     year:s.year,current:!!s.current,season:numbers(s.season?.[id]),post:numbers(s.post?.[id])
   }));
   const totals={season:total(rows.map(r=>r.season)),post:total(rows.map(r=>r.post))};
+  if(summaryOnly)return {rows,totals,accolades:w.career?.accolades?.[id]??[]};
   const completed=new Map(seasons.filter(row=>!row.current).map(row=>[row.year,numbers(row.season?.[id])]));
   const comparison=historicalSeasons.filter(h=>completed.has(h.year)).map(h=>({actual:h,sim:completed.get(h.year)}));
   const ids=Object.keys(w.career?.season??{});

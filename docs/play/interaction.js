@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.26';
-import {terms} from './frontoffice.js?v=0.9.18.26';
+import {btn,card,esc} from './views.js?v=0.9.18.27';
+import {terms} from './frontoffice.js?v=0.9.18.27';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -63,7 +63,7 @@ export function dialogue(w,state){
     '<label>对话方式<select name="mode" id="dialogueMode">'+option('offline','本地规则（无需模型）',state.mode!=='configured')+
     option('configured','使用已配置的模型',state.mode==='configured')+'</select></label>'+
     (pick?'<label>球员<select id="speakerPerson" name="person">'+people.map(p=>option(p.id,p.name,p.id===state.person)).join('')+'</select></label>':'')+
-    '</div><label class="field">消息<textarea name="message" maxlength="650" rows="2" required></textarea></label>'+
+    '</div><label class="field">消息<textarea placeholder="输入消息，回车发送，Shift + 回车换行" name="message" maxlength="650" rows="2" required></textarea></label>'+
     '<button class="btn" '+(pick&&!people.length?'disabled':'')+'>发送</button></form>';
   const v=state.proposal;
   const proposal=v?card('待确认决定','<strong>'+esc(v.title)+'</strong><p>'+esc(v.detail)+'</p><div class="controls">'+
@@ -78,6 +78,12 @@ export function dialogue(w,state){
   const prompts={coach:[['训练设置','训练和负荷有什么区别？'],['职责重叠','两个第二组织点会冲突吗？'],['恢复训练','训练 恢复']],
     gm:[['看阵容','我们目前阵容有多少人？'],['看薪资','现在有多少帽下空间？']],
     player:[['谈上场时间','你对现在的上场时间满意吗？']],agent:[['问合同','你对合同有什么要求？']],league:[['查议案','理事会正在审议什么？']]};
+  if(state.mode!=='configured'&&['coach','player','gm'].includes(state.role)){
+    const personal=state.role==='player',first=Object.values(w.players).find(p=>p.team===w.club&&p.status==='active');
+    prompts[state.role].push(['近况',(personal?'你':first?.name??'')+'最近表现怎么样？'],['追问','为什么？'],
+      ['专项训练',personal?'你觉得自己该练什么？':'那他该练什么？'],personal?['鼓励','我相信你，加油！']:['补强','我们现在缺什么？']);
+    examples[state.role]='本地会谈无需模型或外部接口。支持点名、追问近况、体力和训练。执行决定仍需确认。';
+  }
   return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub">本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
     card('会谈',(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
       '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub">'+esc(examples[state.role])+'</p>')+proposal+commitments;

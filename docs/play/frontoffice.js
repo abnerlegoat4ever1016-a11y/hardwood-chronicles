@@ -1,4 +1,4 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.26';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.27';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -72,7 +72,7 @@ export function negotiationView(side){
   return '<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>'+
     table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),line('薪资影响',side.finances),line('新增名额成本',-side.slotCost),
       ...(side.rosterDepth==null?[]:[line('补强位置与轮换深度',side.rosterDepth)]),
-      line('核心球员整合成本',-side.consolidation),line('谈判成本',-side.friction),line('净收益',side.margin)]);
+      line('核心球员整合成本',-side.consolidation),line('元勋留队成本',-(side.retention??0)),line('谈判成本',-side.friction),line('净收益',side.margin)]);
 }
 export function tradeReview(w,offer,preview){
   return terms(w,offer)+(preview?'<p>'+ (preview.legal?'通过交易规则检查':'未通过交易规则检查')+'</p>'+
@@ -260,12 +260,12 @@ export function scouting(w,p){
       if(b.minutes!==prev.minutes||b.source!==prev.source)factors.push('比赛样本 '+prev.source+' '+prev.minutes+' → '+b.source+' '+b.minutes+' 分钟');
       if(b.width!==prev.width)factors.push((b.width<prev.width?'估计范围收窄':'估计范围扩大')+'，半宽 '+prev.width+' → '+b.width);
     }
-    forecast='<h4>能力与潜力</h4><p>'+(p.currentOverall==null?'当前总评（球探估计） '+s.estimate:'当前总评 '+p.currentOverall)+
+    forecast='<h4>潜力预测</h4><p>'+
       '　球探中位数 '+q.potentialMedian+'　乐观上沿 '+q.potential[1]+'</p>'+
       (prev?'<p>与 '+esc(prev.date)+' 记录相比：中位数 '+prev.median+' → '+q.potentialMedian+'，上沿 '+prev.high+' → '+q.potential[1]+'。'+
         (factors.length?'评估依据变化：'+esc(factors.join('；'))+'。':'年龄、样本与考察次数均无变化。')+'</p>':
         '<p>首次记录前没有可比较的报告。年龄 '+b.age+' 岁，'+b.source+'样本 '+b.minutes+' 分钟，考察 '+b.visits+' 次。</p>')+
-      '<p class="sub">中位数是球探的中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>';
+      '<p class="sub">球探沿用潜力预测口径，与位置总评分开计算。中位数是中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>';
   }
   const measurements=Object.entries({height:[s.projection?.measurementBasis?.height==='combine'?'体测身高（裸足）':'身高',' 英寸'],
     listedHeight:['名单身高',' 英寸'],weight:['体重',' 磅'],wingspan:['臂展',' 英寸'],reach:['站立摸高',' 英寸'],
