@@ -1,4 +1,54 @@
 const dictionary=`
+最高护框|Best rim protection
+已过日期，仅查看赛程|Past date · Schedule only
+出手质量与实际命中|Shot quality vs. results
+预期命中率取每次出手判定前的命中概率均值。命中差为实际命中数减去预期命中数。分区显示命中数和出手数。|Expected FG% averages the make probabilities before each shot. The differential is actual makes minus expected makes. Splits show makes and attempts.
+命中差|Makes vs. expected
+预期命中率|Expected FG%
+禁区其他|Non-RA paint
+自主出手占比|Self-created FGA share
+攻防战术|Playbook
+专门战术|Offensive set
+战术指定球员|Featured player
+防守阵型|Defensive scheme
+按场上阵容自动选择|Auto by lineup
+常规进攻|Freelance
+持球突破分球|Drive and kick
+高位挡拆|High pick-and-roll
+无球掩护接投|Off-screen jumper
+低位内外联动|Post-up and kick-out
+一对一盯人|Man-to-man
+2–3 联防|2–3 zone
+3–2 联防|3–2 zone
+首发阵容 · 进攻|Starting five · Offense
+首发阵容 · 防守|Starting five · Defense
+依照主副攻与个人职责分配机会。|Let team priorities and player roles dictate touches.
+由突破手发起，利用速度和终结威胁吸引协防，收缩时分给外围射手。|Attack the rim and kick out to shooters when the defense collapses.
+由持球人借掩护发起，结合传球、视野和中投能力，在自己出手与顺下间选择。|The ball handler reads the screen and chooses between a pull-up and a pass to the roller.
+优先给内线得分手低位触球，遇协防可向外传球，适合搭配射手。|Feed the post and find open shooters when help comes.
+为射手安排无球跑动与接球跳投，需要队友传球，接球点更偏外线。|Run the shooter off screens for catch-and-shoot looks on the perimeter.
+以个人对位为主，按既有换防和协防指令处理掩护。|Stay with individual assignments and follow the screen and help coverage rules.
+后线三人收缩，增加篮下协防。需要护框和协防能力，外围更容易漏人。|Three defenders pack the paint. Rim protection and help defense matter, but shooters can get open outside.
+前线三人压迫弧顶和两翼，依赖外线防守与轮转，底角和篮下更容易暴露。|Pressure the top and wings with three defenders. Slow rotations leave the corners and rim exposed.
+自动模式按适配度混用战术，以上为首发优先方案。指定球员下场时恢复常规进攻。关键回合优先执行终场指令。|Auto mixes sets by lineup fit. The top option for the starters is shown above. The offense goes freelance when the featured player sits. Clutch instructions take priority.
+战术使用次数|Play calls
+按战术发起次数统计，包含投篮前被打断的战术。补篮和故意犯规单独处理。|Counts include disrupted plays. Putbacks and intentional fouls are excluded.
+战术指定球员必须在轮换内|The featured player must be in the rotation.
+今天|Today
+查看全联盟|Show all teams
+只看本队|My team only
+本队比赛|Team games
+联盟比赛|League games
+交易截止日|Trade deadline
+周日|Sun
+周一|Mon
+周二|Tue
+周三|Wed
+周四|Thu
+周五|Fri
+周六|Sat
+打开试玩存档|Open demo saves
+打开正式存档|Open main saves
 审阅本场防守对位|Review defensive matchups
 对手名单与防守对位|Opponent roster & defensive matchups
 对位优先级 1 最高。不可用的首选会交给备用或自动防守人。|Priority 1 comes first. If the primary defender is out, the backup or an automatic assignment takes over.
@@ -1833,3 +1883,4 @@ export function setupLanguage(){
     }
   }).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});
 }
+

@@ -700,4 +700,30 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .inj-totals+.card{margin-bottom:18px}
 .duel-grades summary{cursor:pointer}
 
+
+.playbook,.season-grid{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:#faf5e9}
+.playbook{border-top:4px solid var(--wine)}
+.playbook h3{margin-top:0}
+.set-fit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.8rem;margin:.85rem 0}
+.set-fit>div{background:#fffdf8;border-left:4px solid var(--gold);padding:.85rem 1rem}
+.set-fit small{display:block;letter-spacing:.07em;margin-bottom:.4rem}
+.set-fit strong{font-size:1.08rem}
+.set-fit b{color:var(--wine-deep);margin-left:.4em}
+.set-fit p,.playbook small{font-size:.91rem;line-height:1.5;margin:.4rem 0 0;color:#44526b}
+.season-grid{padding:clamp(.4rem,1.2vw,1rem);background:#fffaf1}
+.season-grid .controls{gap:.4rem;align-items:center;flex-wrap:wrap}
+.season-grid .alt{font-size:.85rem;padding:.3rem .6rem}
+.cal-key,.cal-detail{display:flex;gap:.5em 1.2em;flex-wrap:wrap;font-size:.84rem;margin:.7rem 0}
+.cal-key span{display:inline-flex;gap:.35em;align-items:center}
+.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cal-days small{padding:.35em 0;color:#596277}
+.cal-days button{border:1px solid transparent;background:#f5efe3;color:var(--navy);padding:.35rem 0 .25rem;font-weight:600;font-size:.95rem;line-height:1.1;cursor:pointer;border-radius:5px}
+.cal-days button[aria-current]{border-color:var(--wine);font-weight:900}
+.cal-days button:hover,.cal-days button[aria-pressed=true]{background:var(--navy);color:white}
+.cal-days span{display:flex;justify-content:center;gap:3px;min-height:9px;margin-top:4px}
+.cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px #0001}
+.cal-dot.fixture{background:#e33742}.cal-dot.allstar{background:#ffcb05;box-shadow:0 0 0 1px #bf9300}.cal-dot.deadline{background:#2379eb}
+.cal-detail:empty{display:none}
+.cal-detail span:first-child{font-weight:bold}
+
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}
