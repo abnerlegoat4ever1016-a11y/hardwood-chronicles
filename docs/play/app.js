@@ -1,11 +1,11 @@
-import {browserRequest} from './client.js?v=0.9.18.31';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.31';
-import * as A from './analytics.js?v=0.9.18.31';
-import * as F from './frontoffice.js?v=0.9.18.31';
-import * as V from './views.js?v=0.9.18.31';
-import * as I from './interaction.js?v=0.9.18.31';
-import * as P from './playoffs.js?v=0.9.18.31';
-import * as D from './draft-room.js?v=0.9.18.31';
+import {browserRequest} from './client.js?v=0.9.18.32';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.32';
+import * as A from './analytics.js?v=0.9.18.32';
+import * as F from './frontoffice.js?v=0.9.18.32';
+import * as V from './views.js?v=0.9.18.32';
+import * as I from './interaction.js?v=0.9.18.32';
+import * as P from './playoffs.js?v=0.9.18.32';
+import * as D from './draft-room.js?v=0.9.18.32';
 let traineeId,injurySort='grade';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['compare','⇆','球员对比'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['training','↗','训练场'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
@@ -67,7 +67,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.31').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.32').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();

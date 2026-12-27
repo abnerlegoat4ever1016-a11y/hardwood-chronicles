@@ -1,11 +1,11 @@
-import {portraits} from './portrait-credits.js?v=0.9.18.31';
-import {isEnglish} from './locale.js?v=0.9.18.31';
-import {detailedScouting,groups as gradeGroups,fields as gradeFields} from './detailed-scouting.js?v=0.9.18.31';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.31';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.31';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.31';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.31';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.31';
+import {portraits} from './portrait-credits.js?v=0.9.18.32';
+import {isEnglish} from './locale.js?v=0.9.18.32';
+import {detailedScouting,groups as gradeGroups,fields as gradeFields} from './detailed-scouting.js?v=0.9.18.32';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.32';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.32';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.32';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.32';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.32';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -764,6 +764,9 @@ function developmentCard(p){
     dual('模拟属性，影响休赛期训练出勤。','Simulated trait affecting offseason attendance.')+
     (work?'<p>'+work.year+' '+dual('休赛期','Offseason')+' · '+labels[work.level]+' · '+dual('总评','OVR')+' '+work.start.toFixed(2)+' → '+work.end.toFixed(2)+
       ' · '+dual('模拟体重变化','Weight change')+' '+work.weightPct+'% · '+dual('体脂变化','Body fat change')+' '+work.fatPoints+' pp</p>':'')+
+    (work?.ratingAfter!=null?'<p>'+dual('训练前后自律','Discipline before and after camp')+' '+work.rating+' → '+work.ratingAfter+
+      ' · '+dual('连续完成','Full camps in a row')+' '+work.streak+' · '+dual('习惯变化','Habit change')+' '+(work.habitDelta>0?'+':'')+work.habitDelta+
+      ' · '+dual('其中奖金激励','From incentives')+' +'+work.incentiveGain+' · '+dual('缺训风险','Risk of missing training')+' '+work.riskPct+'%</p>':'')+
     (b?'<p>'+dual('年度奖金 · 体型保持','Annual incentives · Conditioning')+' $'+b.fitness.toLocaleString('en-US')+' · 20 PPG $'+b.scoring.toLocaleString('en-US')+' · 40% 3PT $'+b.shooting.toLocaleString('en-US')+'</p>':'')+
     (p.incentiveHistory??[]).map(r=>'<p>'+r.year+' · '+esc(r.team)+' · '+dual('实发奖金','Bonus paid')+' $'+r.paid.toLocaleString('en-US')+' · '+[dual('体型','Conditioning'),'20 PPG','40% 3PT'].map((label,i)=>label+(r.hit[['fitness','scoring','shooting'][i]]?' ✓':' ×')).join(' · ')+'</p>').join('')+'</div>';
 }
@@ -1132,7 +1135,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,recommend} from './playbook.js?v=0.9.18.31';
+import {sets,shells,recommend} from './playbook.js?v=0.9.18.32';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',
