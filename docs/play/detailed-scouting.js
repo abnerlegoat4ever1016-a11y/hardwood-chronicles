@@ -1,4 +1,4 @@
-const groups=[
+export const groups=[
   ['终结','Finishing','close layup drivingDunk standingDunk postControl hook fade drawFoul touch'],
   ['投篮','Shooting','mid three free shotIQ offStability'],
   ['组织','Playmaking','pass handle dribbleSpeed passIQ vision'],
@@ -7,7 +7,7 @@ const groups=[
   ['身体','Physical','speed agility strength jump stamina motor'],
   ['心理','Mental','intangibles durability']
 ];
-const fields={
+export const fields={
   close:['近距离投篮','Close shot'],layup:['突破上篮','Driving layup'],drivingDunk:['突破扣篮','Driving dunk'],
   standingDunk:['原地扣篮','Standing dunk'],postControl:['低位控制','Post control'],hook:['低位勾手','Post hook'],fade:['低位后仰','Post fade'],
   drawFoul:['制造犯规','Draw foul'],touch:['手感','Finishing touch'],mid:['中距离','Mid-range shot'],three:['三分球','Three-point shot'],

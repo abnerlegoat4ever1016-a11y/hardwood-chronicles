@@ -1,11 +1,11 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.27';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.28';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
 export function exchange(w,rival,finder=null,selected=null) {
   const negotiation=['0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine);
   const assets=(code,side)=>w.office.assets[code].map(a=>'<div class="listrow"><label class="trade-option"><input type="checkbox" name="'+side+'" value="'+esc(a.id)+'" '+(a.reason?'disabled':selected?.code===code&&selected.id===a.id?'checked':'')+'><div>'+
-    tradeAsset(w,code,a.id)+(a.player?.ability!=null?'<small>能力 '+a.player.ability+'</small>':'')+
+    tradeAsset(w,code,a.id)+(a.player?.ability!=null?'<small>总评 '+(w.players[a.id.slice(2)]?.currentOverall??a.player.ability)+'</small>':'')+
     (a.reason?'<small>'+esc(a.restriction?(a.reason+' · '+(a.restriction.after?'最早 '+a.restriction.after+' · ':'')+a.restriction.hint):a.reason)+'</small>':'')+'</div></label>'+
     '<div>'+tradeRatings(w,a.id)+(negotiation&&side==='receive'?btn('询问要价','askingPrice',JSON.stringify([code,a.id]),'link'):'')+'</div></div>').join('');
   const open=!w.live && !['leagueVote','offseason','complete','playoffs'].includes(w.phase) && w.date<=(w.calendar?.deadline??'2004-02-19');
@@ -94,7 +94,7 @@ function tradeRatings(w,id){
   if(!rows.length)return '';
   const estimate=['prospect','rights','held','developing'].includes(p.status);
   return '<details class="trade-ratings"><summary>'+(estimate?'查看球探能力估计':'查看具体能力')+'</summary><dl>'+
-      [...rows.map(([key,name])=>[name,skills[key]]),...conditioningRows(p)].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></details>';
+      [...rows.map(([key,name])=>[name,skills[key]]),...(p.shooting?.tools?[['力量',p.shooting.tools.strength],['投篮创造',p.shooting.shotCreation],['投篮稳定性',p.shooting.shotStability]]:[]),...conditioningRows(p)].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></details>';
 }
 function tradeAsset(w,code,id,date=null,assessed=null){
   const listed=w.office?.assets?.[code]?.find(asset=>asset.id===id);

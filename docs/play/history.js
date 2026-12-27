@@ -1,4 +1,4 @@
-import {btn,esc,player} from './views.js?v=0.9.18.27';
+import {btn,esc,player} from './views.js?v=0.9.18.28';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -12,7 +12,7 @@ const table=(headers,rows)=>'<div class="table-wrap"><table><thead><tr>'+headers
 export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
   const tr=(en,zh)=>english?en:zh;
   const label=pair=>pair?.[english?0:1]??'—';
-  const title={season:tr('Season awards','赛季奖项'),games:tr('Game archive','比赛档案'),rivalry:tr('Head to head','球员交锋'),records:tr('Historical records','历史纪录')};
+  const title={drafts:tr('Draft classes','历届选秀名单'),season:tr('Season awards','赛季奖项'),games:tr('Game archive','比赛档案'),rivalry:tr('Head to head','球员交锋'),records:tr('Historical records','历史纪录')};
   if(careerEnabled)title.career=tr('Career archives','球员生涯档案');
   const seasons=[...new Set([w.year??2003,...(w.history??[]).map(s=>s.year)])].sort((a,b)=>b-a).map(y=>[y,edition(y)]);
   const historicalTeams=Object.fromEntries([...Object.values(w.teams),...(w.history??[]).flatMap(s=>Object.values(s.teams??{}))].map(t=>[t.id,t.name]));
@@ -37,7 +37,7 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
   const phaseSelect=select('phase',tr('Competition','赛事'),[...(tab==='records'?[]:[['',all]]),...Object.entries(phases).filter(([key])=>key!=='playIn'||tab==='games').map(([key,n])=>[key,label(n)])]);
   const order=select('order',tr('Order','排序'),[['desc',tr('Descending','降序')],['asc',tr('Ascending','升序')]]);
   const recordMetric=select('metric',tr('Statistic','统计项'),Object.entries({...stats,...honors}).map(([key,n])=>[key,label(n)]));
-  const filters={season:yearSelect,games:yearSelect+phaseSelect+input('from',tr('From','起始'),'date')+input('to',tr('Through','结束'),'date')+
+  const filters={drafts:select('year',tr('Draft year','选秀年份'),[['',tr('Latest','最近一届')],...seasons.map(([y])=>[y,y])]),season:yearSelect,games:yearSelect+phaseSelect+input('from',tr('From','起始'),'date')+input('to',tr('Through','结束'),'date')+
     teamSelect('team',tr('Team','球队'))+teamSelect('opponent',tr('Opponent','对手'))+playerInput('player',tr('Player','球员'))+
     select('site',tr('Venue','场地'),[['',all],['home',tr('Home','主场')],['away',tr('Away','客场')]])+
     select('result',tr('Result','赛果'),[['',all],['win',tr('Win','胜')],['loss',tr('Loss','负')]])+
@@ -64,24 +64,34 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
       return [esc(label(honors[a.key])),value,esc(a.date??(a.status==='pending'?a.scheduled:null)??'—')];
     }));
   };
+  const defended=(g,i)=>g.matchups?.[i]==null?'—':g.matchups[i]===0?tr('No attempts','无出手'):
+    (g.matchupMakes?.[i]??'—')+' / '+g.matchups[i];
+  const pairLabel=(a,b)=>(w.players[a]?.name??a)+tr(' guarding ',' 防守 ')+(w.players[b]?.name??b);
   const games=(r,head=false)=>{
     const rows=r.rows.map(g=>[edition(g.year),esc(g.date),esc(label(phases[g.phase]))+(g.round?' · '+fmt(g.round):''),team(g.away,g.year),team(g.home,g.year),
-      btn(g.ascore+'–'+g.hscore,'box',g.game,'name'),...(head?[g.overlap==null?'—':fmt(g.overlap/60,1),g.matchups?.join(' / ')??'—']:[])]);
+      btn(g.ascore+'–'+g.hscore,'box',g.game,'name'),...(head?[g.overlap==null?'—':fmt(g.overlap/60,1),defended(g,0),defended(g,1)]:[])]);
     return (rows.length?table([tr('Season','赛季'),tr('Date','日期'),tr('Phase','赛事'),tr('Away','客场'),tr('Home','主场'),tr('Score and box score','比分与技术统计'),
-      ...(head?[tr('Shared court MIN','同场分钟'),tr('Direct shot matchups A / B','直接防守投篮 A / B')]:[])],rows):'<p>'+esc(none)+'</p>')+pager(r);
+      ...(head?[tr('Shared court MIN','同场分钟'),pairLabel(q.rival,q.player),pairLabel(q.player,q.rival)]:[])],rows):'<p>'+esc(none)+'</p>')+pager(r);
   };
   const rivalry=r=>{
-    const splits=[['',r.totals],...['regular','playoffs'].map(key=>[key,r.byPhase[key]])];
+    const played=Object.keys(r.byPhase).filter(k=>r.byPhase[k]?.gp);
+    const splits=[...(played.length>1?[['',r.totals]]:[]),...played.map(k=>[k,r.byPhase[k]])];
+    if(!splits.length)return '<p>'+none+'</p>';
     const lines=splits.flatMap(([key,group])=>['a','b'].map((side,i)=>{
       const line=group?.[side];
-      const rate=k=>fmt(line?.average[k],1);
+      const other=group[i?'a':'b'];
+      const rate=k=>{
+        const show=x=>Number.isFinite(x)?fmt(x/(k==='sec'?60:1),1):'—';
+        const a=show(line?.average[k]),b=show(other?.average[k]);
+        return Number(a)<Number(b)?'<span class="lower-average">'+a+'</span>':a;
+      };
       return [esc(key?label(phases[key]):all),person(i?q.rival:q.player),fmt(group?.gp??0),fmt((i?group?.losses:group?.wins)??0),fmt((i?group?.wins:group?.losses)??0),
         group?.gp?fmt(100*(i?1-group.winPct:group.winPct),1)+'%':'—',...['pts','reb','ast','stl','blk','tov','sec'].map(k=>line?
-          (k==='sec'?fmt(line[k]==null?null:line[k]/60,1)+' / '+fmt(line.average.sec==null?null:line.average.sec/60,1):fmt(line[k])+' / '+rate(k)):'—'),...['fg','threePct','ft','ts'].map(k=>statValue(k,line?.[k]))];
+          rate(k):'—'),...['fg','threePct','ft','ts'].map(k=>statValue(k,line?.[k]))];
     }));
-    return '<p>'+tr('Counting statistics show totals / per game. Direct shot matchups and shared court time appear only when archived evidence exists. A dash means unavailable.','计数统计为总计 / 场均。直接防守投篮与同场时间仅在存在归档证据时显示。横线表示数据不可用。')+'</p>'+
+    return '<p class="sub">'+tr('Per game. Red indicates the lower average, including turnovers. Direct matchups show makes / attempts by the guarded player. A dash means unavailable.','计数项按场均显示，红色表示数值较低（含失误）。下方按防守人列出对方投中 / 出手，仅统计有明确对位的投篮。— 表示缺少记录。')+'</p>'+
       table([tr('Phase','赛事'),tr('Player','球员'),'GP','W','L','W%',...['pts','reb','ast','stl','blk','tov','sec','fg','threePct','ft','ts'].map(k=>label(stats[k]))],lines)+
-      '<h3>'+tr('Playoff series','季后赛系列赛')+'</h3>'+series(r.series)+'<h3>'+tr('Qualifying games','交锋比赛')+'</h3>'+games(r,true);
+      (r.series.length?'<h3>'+tr('Playoff series','季后赛系列赛')+'</h3>'+series(r.series):'')+'<h3>'+tr('Qualifying games','交锋比赛')+'</h3>'+games(r,true);
   };
   const records=r=>{
     const metric=q.metric,award=Object.hasOwn(honors,metric);
@@ -131,7 +141,15 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
       '<h3>'+tr('Former teammates','前队友')+'</h3>'+shared(r.formerTeammates)+
       '<h3>'+tr('Most frequent opponents','交锋最多的对手')+'</h3>'+shared(r.rivals,true);
   };
-  const pages={season:s=>'<h3>'+tr('Champion and runner-up','冠军与亚军')+'</h3><p>'+team(s.champion,s.year)+' / '+team(s.runnerUp,s.year)+'</p>'+series(s.bracket)+
+  const drafts=()=>{
+    const y=Number(q.year)||w.year,rows=y===w.year?w.draft:w.history?.find(h=>h.year===y)?.draft;
+    const paths=w.draftPaths?.filter(x=>x.year===y)??[];
+    const extra=paths.filter(x=>['undrafted','deferred'].includes(x.path)&&!rows?.some(d=>d.id===x.id));
+    return '<h3>'+y+tr(' draft · ',' 年选秀 · ')+(rows?.length??0)+tr(' picks',' 人入选')+'</h3>'+
+      (rows?.length?table([tr('Pick','顺位'),tr('Drafting team','选中球队'),tr('Player','球员'),tr('Current position','现位置')],rows.map(d=>[d.pick,team(d.team,y),person(d.id),esc(w.players[d.id]?.pos??'—')])):'<p>'+none+'</p>')+
+      (extra.length?'<h3>'+tr('Other entries','其他参选记录')+'</h3>'+table([tr('Player','球员'),tr('Status','参选结果')],extra.map(x=>[person(x.id),x.path==='undrafted'?tr('Undrafted','落选'):tr('Deferred','延后参选')])):'');
+  };
+  const pages={drafts,season:s=>'<h3>'+tr('Champion and runner-up','冠军与亚军')+'</h3><p>'+team(s.champion,s.year)+' / '+team(s.runnerUp,s.year)+'</p>'+series(s.bracket)+
     '<h3>'+tr('Awards','奖项')+'</h3>'+awards(s)+'<h3>'+tr('Regular season leaders','常规赛统计领先者')+'</h3>'+
     table([tr('Statistic','统计项'),tr('Archived per-game leader','归档场均领先者'),tr('Season totals','赛季总计')],Object.entries(s.leaders).map(([k,rows])=>{
       const published=s.archivedLeaders?.find(row=>row.stat===k);

@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.27';
-import {terms} from './frontoffice.js?v=0.9.18.27';
+import {btn,card,esc} from './views.js?v=0.9.18.28';
+import {terms} from './frontoffice.js?v=0.9.18.28';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -76,11 +76,11 @@ export function dialogue(w,state){
   const examples={gm:'Draft LeBron James · Scout Chris Bosh · 进入下一季',coach:'Run motion offense · 节奏 慢 · 训练 恢复',
     player:w.engine==='0.9.9'?'你对当前上场角色满意吗？ · Keep this role long term':'你对当前上场角色满意吗？',agent:'一年合同的报价要求是多少？',league:'理事会正在审议什么？ · Vote yes'};
   const prompts={coach:[['训练设置','训练和负荷有什么区别？'],['职责重叠','两个第二组织点会冲突吗？'],['恢复训练','训练 恢复']],
-    gm:[['看阵容','我们目前阵容有多少人？'],['看薪资','现在有多少帽下空间？']],
+    gm:[['看阵容','我们目前阵容有多少人？'],['看薪资','现在有多少帽下空间？'],['查占位','谁占了帽下空间？'],['看税线','我们超税线多少？'],['签人办法','还能怎么签人？'],['球探预算','能签什么级别的球探？']],
     player:[['谈上场时间','你对现在的上场时间满意吗？']],agent:[['问合同','你对合同有什么要求？']],league:[['查议案','理事会正在审议什么？']]};
   if(state.mode!=='configured'&&['coach','player','gm'].includes(state.role)){
     const personal=state.role==='player',first=Object.values(w.players).find(p=>p.team===w.club&&p.status==='active');
-    prompts[state.role].push(['近况',(personal?'你':first?.name??'')+'最近表现怎么样？'],['追问','为什么？'],
+    prompts[state.role].push(['近况',(personal?'你':first?.name??'')+'最近表现怎么样？'],['追问','为什么？'],['出手效率',personal?'我的三分占比和效率呢？':'他的三分占比和效率呢？'],
       ['专项训练',personal?'你觉得自己该练什么？':'那他该练什么？'],personal?['鼓励','我相信你，加油！']:['补强','我们现在缺什么？']);
     examples[state.role]='本地会谈无需模型或外部接口。支持点名、追问近况、体力和训练。执行决定仍需确认。';
   }
