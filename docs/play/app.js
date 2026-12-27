@@ -1,11 +1,11 @@
-import {browserRequest} from './client.js?v=0.9.18.30';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.30';
-import * as A from './analytics.js?v=0.9.18.30';
-import * as F from './frontoffice.js?v=0.9.18.30';
-import * as V from './views.js?v=0.9.18.30';
-import * as I from './interaction.js?v=0.9.18.30';
-import * as P from './playoffs.js?v=0.9.18.30';
-import * as D from './draft-room.js?v=0.9.18.30';
+import {browserRequest} from './client.js?v=0.9.18.31';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.31';
+import * as A from './analytics.js?v=0.9.18.31';
+import * as F from './frontoffice.js?v=0.9.18.31';
+import * as V from './views.js?v=0.9.18.31';
+import * as I from './interaction.js?v=0.9.18.31';
+import * as P from './playoffs.js?v=0.9.18.31';
+import * as D from './draft-room.js?v=0.9.18.31';
 let traineeId,injurySort='grade';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['compare','⇆','球员对比'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['training','↗','训练场'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
@@ -67,7 +67,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.30').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.31').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -80,6 +80,29 @@ const playerDirectory={query:'',player:'',year:'all',phase:'regular',custom:fals
 const directoryMilestones={query:{...defaultMilestones},data:null,key:null};
 const minutesReview={playerId:'',data:null,key:null};
 const teamColumns={columns:[],data:null,key:null};
+let legacyAverage=false;
+const pmState={};
+async function fetchMargins(){
+  const {year,phase}=leagueMilestoneScope();
+  const id=u.id,key=[id,u.revision,year,phase].join('/');
+  if(pmState.key===key)return;
+  Object.assign(pmState,{key,data:null});
+  const totals={};
+  try{
+    const years=year==='all'?new Set([w.year??2003,...(w.history??[]).map(h=>h.year)]):[year];
+    for(const y of years){
+      const result=await api('analytics?'+new URLSearchParams({id,year:y,phase}));
+      if(pmState.key!==key)return;
+      for(const [player,line] of Object.entries(result.players)){
+        const t=totals[player]??={gp:0,total:0};
+        t.gp+=line.gp;
+        t.total=t.total==null||!Number.isFinite(line.plusMinus)?null:t.total+line.plusMinus;
+      }
+    }
+    pmState.data=totals;
+    if(page==='stats')refreshStatistics();
+  }catch(e){if(key===pmState.key)console.warn('Plus/minus',e.message);}
+}
 const leagueColumns={columns:[],data:null,key:null,descending:true};
 const rosterComparison={kind:'skills',sort:null,ascending:false};
 const clubStats={club:'CLE',scope:'regular',average:true,sort:'pts',descending:true,data:null};
@@ -247,15 +270,16 @@ function render(){
   if(page==='stats'){
     loadClubStats();
     if(teamColumns.columns.length)archiveQuery('milestone-leaders',{...teamMilestoneScope(),metrics:teamColumns.columns.join(',')},teamColumns,'stats');
+    fetchMargins();
     if(leagueColumns.columns.length)archiveQuery('milestone-leaders',{...leagueMilestoneScope(),metrics:leagueColumns.columns.join(',')},leagueColumns,'stats');
   }
   const views={compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:()=>V.dashboard(w)+I.briefing(w,u.briefing),draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
     players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
       A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):''),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
     analytics:()=>A.dashboard(w,analytics),'milestone-leaders':()=>A.milestoneLeaders(w,milestones.query,milestones.data),ecosystem:()=>A.ecosystem(w,ecosystem.data,ecosystem.edition?.key===ecosystem.key?ecosystem.edition:null),game:()=>V.game(w),playoffs:()=>P.bracket(w,bracketYear),training:()=>V.trainingGround(w,traineeId),coaching:()=>V.coaching(w,tacticsSeries,coachScope,minutesReview),
-    stats:()=>V.teamStats(w,clubStats,{...teamColumns,query:teamMilestoneScope()})+V.stats(w,statPost,statScope,statKey,statAverage,leagueColumns.descending,{...leagueColumns,query:leagueMilestoneScope()}),standings:()=>V.standings(w),
+    stats:()=>V.teamStats(w,clubStats,{...teamColumns,query:teamMilestoneScope()})+V.stats(w,statPost,statScope,statKey,statAverage,leagueColumns.descending,{...leagueColumns,pm:pmState.data,query:leagueMilestoneScope()}),standings:()=>V.standings(w),
     archive:renderHistory,history:()=>V.history(w,historyClub,historyYear),trade:()=>w.market?F.exchange(w,tradeTeam,finder??{filters:preference('tradeFilters',{})},draftTradeAsset):V.trade(w,tradeTeam),
-    legacy:()=>V.legacy(w)+(u.careerArchives?V.btn('查看生涯档案','careerArchive','jamesle01'):''),inbox:()=>I.briefing(w,u.briefing)+V.inbox(w)+V.btn('查看联盟新闻','nav','ecosystem'),dialogue:()=>I.dialogue(w,conversation),universes:()=>V.universes(w,u,all,
+    legacy:()=>V.legacy(w,legacyAverage)+(u.careerArchives?V.btn('查看生涯档案','careerArchive','jamesle01'):''),inbox:()=>I.briefing(w,u.briefing)+V.inbox(w)+V.btn('查看联盟新闻','nav','ecosystem'),dialogue:()=>I.dialogue(w,conversation),universes:()=>V.universes(w,u,all,
       window.chrome?.webview&&!u.standaloneDesktop?location.port==='2004'?'打开正式存档':'打开试玩存档':null)};
   $('#main').innerHTML=I.voteBanner(w)+V.interruptBanner(w)+(page==='injuries'?'':V.medicalSummary(w))+views[page]()+'<footer>HARDWOOD CHRONICLES '+V.esc(u.release)+' &nbsp; / &nbsp; ENGINE '+V.esc(w.engine)+' &nbsp; / &nbsp; DATA '+V.esc(w.dataset)+'</footer>';
   const calendar=$('#main .season-grid');
@@ -459,6 +483,7 @@ async function handle(button){
       break;
     case 'postseasonConfirm':await action({type:'postseason',mode:id});break;
     case 'clubStatsDirection':clubStats.descending=!clubStats.descending;keepTeamStats();render();break;
+    case 'legacyAverage':legacyAverage=id==='1';render();break;
     case 'leagueStatsDirection':leagueColumns.descending=!leagueColumns.descending;render();break;
     case 'draftFilterReset':remember('draftFilters',{});render();break;
     case 'mockDraft':remember('mockDraft',!preference('mockDraft',false));render();break;
@@ -788,6 +813,8 @@ document.addEventListener('submit',e=>{
     }
     if(form.id==='freeForm'){
       const offer={type:'signFA',id:form.dataset.id,method:f.get('method'),years:Number(f.get('years')),salary:Number(f.get('salary')),raise:Number(f.get('raise')??0),option:f.get('option')||null};
+      const incentives=Object.fromEntries(['fitness','scoring','shooting'].map(k=>[k,Number(f.get(k)||0)]));
+      if(Object.values(incentives).some(Boolean))offer.incentives=incentives;
       if(e.submitter?.name==='preview'){
         const output=$('#offerPreview');
         try{

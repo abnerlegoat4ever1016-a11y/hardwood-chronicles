@@ -1,6 +1,6 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.30';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.30';
-import {isEnglish} from './locale.js?v=0.9.18.30';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.31';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.31';
+import {isEnglish} from './locale.js?v=0.9.18.31';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -226,7 +226,7 @@ export function ecosystem(w,data,edition=null){
       s.kind==='trade'?btn('交易中心','nav','trade','link'):'')+'</article>';
   const ordered=edition?[...edition.keys.flatMap(id=>stories.filter(s=>s.id===id)),...stories.filter(s=>!edition.keys.includes(s.id))]:stories;
   const media=card('联盟新闻',(edition?.generated?'<p class="sub">模型编排 · 报道来自模拟记录</p>':'')+
-    (ordered.length?ordered.map(article).join(''):'<p class="sub">暂无已记录的联盟新闻。</p>'),
+    (ordered.length?'<div class="edition31">'+ordered.slice(0,3).map(article).join('')+'</div>'+(ordered.length>3?'<details><summary>'+(isEnglish()?'More headlines':'更多报道')+' · '+(ordered.length-3)+'</summary>'+ordered.slice(3).map(article).join('')+'</details>':''):'<p class="sub">暂无已记录的联盟新闻。</p>'),
     ordered.length?btn('模型编排简报','mediaEdition','','link'):'');
   const c=data.calendar;
   const events=data.allStars.slice().reverse().map(a=>'<details><summary>'+a.date+(a.score?' · 东部 '+a.score[0]+' / 西部 '+a.score[1]:'')+

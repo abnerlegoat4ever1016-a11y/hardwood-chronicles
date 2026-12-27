@@ -1,4 +1,5 @@
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.30';
+import {isEnglish as english31} from './locale.js?v=0.9.18.31';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.31';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -202,7 +203,7 @@ function marketList(w,free,actionable,filters){
 export function freeAgency(w,filters={}){
   if(!w.office)return card('自由市场','此时间线沿用 0.1 引擎。');
   const f=w.finance;
-  const free=Object.values(w.players).filter(p=>p.status==='free').sort((a,b)=>Number(w.office.free[b.id].minimumReady)-Number(w.office.free[a.id].minimumReady)||(b.mpg??0)-(a.mpg??0));
+  const free=Object.values(w.players).filter(p=>p.status==='free'&&!p.team&&!p.contract&&w.office.free[p.id]).sort((a,b)=>Number(w.office.free[b.id].minimumReady)-Number(w.office.free[a.id].minimumReady)||(b.mpg??0)-(a.mpg??0));
   const actionable=['contracts','regular'].includes(w.phase)&&!w.live;
   const own=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active');
   const teamData=w.teams[w.club];
@@ -212,10 +213,19 @@ export function freeAgency(w,filters={}){
     (Object.keys(w.market.offers??{}).length?card('待匹配报价单',Object.entries(w.market.offers).map(([id,o])=>'<div class="listrow">'+player(w.players[id])+' · '+esc(team(o.rival))+' · '+o.due+' 截止 · '+money(o.salary)+' / 年'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&o.rival===w.club?btn('匹配','matchSheet',id)+btn('放弃匹配','declineSheet',id):'')+'</div>').join('')):'')+
     card('球队名额',own.length+' / 15 人 · 常规赛至少 '+(['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.year>=2017?14:12)+' 人。'+(['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?mleStatus(f):((w.finance?.mleAvailable??teamData.mleConfirmed)?' 剩余中产额度 '+money(w.finance?.mleRemaining??teamData.mle):' 中产资格待核验。')))+
     (w.phase==='draft'?card('资质报价决定',own.filter(p=>p.expiry==='qualifying').map(p=>'<div class="listrow">'+player(p)+btn(p.tender?'撤回预设意向':'选秀后保留匹配权','tender',p.id)+'</div>').join('')||'暂无'):'')+
-    '<div class="section">'+card('可谈判球员',['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&free.length?marketList(w,free,actionable,filters):free.length?table(['球员','位置','类别','年资底薪','经纪人参考价',''],free.map(p=>{
+    '<div class="section">'+card('可谈判球员 · '+free.length,['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&free.length?marketList(w,free,actionable,filters):free.length?table(['球员','位置','类别','年资底薪','经纪人参考价',''],free.map(p=>{
       const o=w.office.free[p.id];return row([player(p),p.pos,o.restricted?'受限':o.minimumReady?'可谈一年底薪':'完全自由',money(o.minimum),money(o.asking),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):w.phase==='draft'?'签约窗口 '+ (w.calendar?.sign??'2003-07-16')+' 开启。本队到期名单：'+expected.map(p=>esc(p.name)).join('、'):'暂无球员')+'</div>'+
     '<div class="section">'+card('本队名单管理',table(['球员','保障年薪','操作'],own.map(p=>row([player(p),money(p.salary),actionable&&(p.contract||(w.finance?w.office.records[p.id]?.guaranteed:w.office.records[p.id]?.through===2004))&&p.salary!=null?btn('审阅裁员','release',p.id):'—']))))+'</div>';
+}
+function incentiveForm(w){
+  const t=(a,b)=>english31()?b:a;
+  const fields=[['fitness',t('体重及体脂达标','Conditioning')],['scoring',t('场均至少 20 分','20+ PPG')],['shooting',t('三分命中率至少 40%','40%+ from three')]];
+  return '<details class="incentives31" data-raw><summary>'+t('附加年度奖金（美元）','Annual incentives (USD)')+'</summary><div class="controls">'+
+    fields.map(([name,title])=>'<label>'+title+'<input name="'+name+'" type="number" min="0" step="1" value="0"></label>').join('')+
+    '</div><p>'+t('每季结算。模拟体重偏差不超过 3%，体脂增幅不超过 1.5 个百分点。两项数据奖励均需常规赛出场 58 场，三分还需出手 100 次。','Paid annually. Weight within 3% of target and body fat up at most 1.5 pp. Both stat goals require 58 regular-season games and the 3PT goal requires 100 attempts.')+
+    '</p><p>'+t('体型奖励和上季已达标项目计入工资帽。非预期奖金上限为基本工资的 ','Conditioning and likely bonuses count toward the cap. Unlikely bonus limit is ')+(w.year>=2011?15:25)+'%'+
+    t('。底薪和外队受限报价单不可用。',' of base pay. Not available on minimum deals or outside offer sheets.')+'</p></details>';
 }
 export function offerForm(w,id){
   const p=w.players[id],o=w.office.free[id];
@@ -232,6 +242,7 @@ export function offerForm(w,id){
       '<label>每年涨幅（%）<input name="raise" type="number" min="0" max="12.5" step="0.1" value="0"></label>'+
       '<label>额外选项年<select name="option"><option value="">无</option><option value="team">球队</option><option value="player">球员</option></select></label></div>'+
       (o.restricted&&!o.own?'<p>接受后原队可在匹配期限内保留球员。</p>':'')+
+      (w.year>=2005&&(!o.restricted||o.own)?incentiveForm(w):'')+
       '<button name="preview" value="yes">预览报价</button> <button class="btn">确认提交报价</button><p class="note" id="offerPreview" aria-live="polite"></p></form>':'<p class="note">当前无可用签约通道。请审阅各通道状态或球队账本。</p>');
   }
   return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+'。经纪人参考价 '+money(o.asking)+'，球员会考虑角色及年限。</p>'+(o.legal?'<p class="sub">顶薪 '+money(o.legal.max)+' · 可用帽下空间 '+money(o.legal.capRoom)+(o.legal.ownMax!=null?' · 原队续约额度 '+money(o.legal.ownMax):'')+'</p>':'')+'<form id="freeForm" data-id="'+esc(id)+'"><div class="controls"><label>签约通道<select name="method"><option value="minimum">'+(w.finance?'年资底薪（1–2 年）':'一年底薪')+'</option>'+
@@ -298,6 +309,7 @@ export function scouting(w,p){
     (r.optionYear?'选项年度 '+r.optionYear+' · '+(r.optionHolder==='team'?'球队':'球员')+'<br>':'')+
     (r.salaryEstimate?'历史报道估算 '+money(r.salaryEstimate)+' · 工资帽金额待核验<br>':'')+
     r.sources.map(k=>'<a href="'+esc(w.office.sources[k])+'" target="_blank" rel="noopener">'+esc(sourceName[k]??k)+'</a>').join(' · ')+'</p>':'')+
+    (p.contract?.incentives?'<p data-raw>'+(english31()?'Annual bonuses · Conditioning ':'年度奖金 · 体重体脂 ')+money(p.contract.incentives.fitness)+' · 20 PPG '+money(p.contract.incentives.scoring)+' · 40% 3PT '+money(p.contract.incentives.shooting)+'</p>':'')+
     (['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&p.contract?.source?.some(k=>w.office.sources[k])?'<p class="sub">当前合同依据 '+p.contract.source.filter(k=>w.office.sources[k]).map(k=>'<a href="'+esc(w.office.sources[k])+'" target="_blank" rel="noopener">'+esc(sourceName[k]??({cleBoozerOption:'骑士公告',cleBoozerContemporary:'同期报道',diopOption:'迪奥普选项记录',diopSalary:'迪奥普年薪表'})[k]??k)+'</a>').join(' · ')+'</p>':'');
 }
 export function finances(w){
