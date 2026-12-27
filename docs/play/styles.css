@@ -722,6 +722,21 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .cal-days button:hover,.cal-days button[aria-pressed=true]{background:var(--navy);color:white}
 .cal-days span{display:flex;justify-content:center;gap:3px;min-height:9px;margin-top:4px}
 .cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px #0001}
+.cal-dot.final{background:#89929e}
+#starBallot .controls,.star-slots,.star-slots>div{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+#starBallot .controls{margin:.85rem 0}
+#starBallot [type=submit]{margin-left:auto}
+#starBallot button,#starBallot select{padding:.36rem .7rem;font-size:.9rem}
+#starBallot .star-slots{border-left:4px solid var(--gold);padding:.7rem;background:#faf2df;gap:1.3rem;font-size:.9rem}
+#starBallot .star-slots button{font-size:.83rem}
+#starBallot .star-scroll{overflow-x:auto}
+#starBallot table{width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+#starBallot td,#starBallot th{padding:.42rem .65rem;text-align:right}
+#starBallot :is(th,td):nth-child(-n+3){text-align:left}
+#starBallot th button{border:none;padding:.25rem 0;background:none;color:var(--navy)}
+#starBallot th:not([aria-sort=none]) button{color:var(--wine-deep)}
+#starBallot tr.on{background:#fff3d5}
+#starBallot button:disabled{cursor:not-allowed;opacity:.55}
 .cal-dot.fixture{background:#e33742}.cal-dot.allstar{background:#ffcb05;box-shadow:0 0 0 1px #bf9300}.cal-dot.deadline{background:#2379eb}
 .cal-detail:empty{display:none}
 .cal-detail span:first-child{font-weight:bold}

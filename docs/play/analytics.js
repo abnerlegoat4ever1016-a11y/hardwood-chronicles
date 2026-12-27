@@ -1,6 +1,6 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.29';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.29';
-import {isEnglish} from './locale.js?v=0.9.18.29';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.30';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.30';
+import {isEnglish} from './locale.js?v=0.9.18.30';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -145,6 +145,67 @@ export function logs(data,{phase='competitive',year='all',split='all'}={}){
     '<p class="sub">趋势按当前筛选计算。实际位置、出场分钟与正负值依赖阵容时间段记录。未能核验的缺席不计入，表演赛单独标记。</p>'+
     charts+trend+lines;
 }
+// Drafts belong to one report revision. Only submitted votes affect the rankings.
+const drafts=new WeakMap();
+function ballotDraft(data){
+  if(!drafts.has(data)){
+    const picks=data.eligible.filter(p=>data.ballot?.[p.conf]?.includes(p.id)).map(p=>p.id);
+    drafts.set(data,{conf:'E',team:'',slot:'',sort:'votes',dir:-1,page:0,picks});
+  }
+  return drafts.get(data);
+}
+export function changeBallot(w,data,field,value){
+  const d=ballotDraft(data);
+  if(field==='conf'){d.conf=value;d.team='';d.slot='';}
+  if(field==='team'||field==='slot')d[field]=value;
+  if(field==='sort'){d.dir=d.sort===value?-d.dir:value==='team'?1:-1;d.sort=value;}
+  if(field==='pick'){
+    if(d.picks.includes(value))d.picks=d.picks.filter(id=>id!==value);
+    else d.picks.push(value);
+  }else d.page=field==='page'?Number(value):0;
+  return starBallot(w,data);
+}
+export function starBallot(w,data){
+  if(!data.eligible.length)return '';
+  const d=ballotDraft(data),en=isEnglish(),t=(zh,english)=>en?english:zh;
+  const names={guard:t('后卫','G'),forward:t('前锋','F'),center:t('中锋','C'),front:t('前场','Frontcourt')};
+  const quota=Object.entries(data.calendar.frontcourt?{guard:2,front:3}:{guard:2,forward:2,center:1});
+  const picked=data.eligible.filter(p=>d.picks.includes(p.id));
+  const count=(conf,slot)=>picked.filter(p=>p.conf===conf&&(!slot||p.slot===slot)).length;
+  const full=p=>count(p.conf,p.slot)>=Object.fromEntries(quota)[p.slot];
+  const valid=['E','W'].every(c=>quota.every(([s,n])=>count(c,s)===n));
+  const pool=data.eligible.filter(p=>p.conf===d.conf),size=8;
+  const teams=[...new Set(pool.map(p=>p.team))].sort();
+  const rows=pool.filter(p=>(!d.team||p.team===d.team)&&(!d.slot||p.slot===d.slot)).sort((a,b)=>
+    d.dir*(d.sort==='team'?a.team.localeCompare(b.team):a[d.sort]-b[d.sort])||b.votes-a.votes||a.id.localeCompare(b.id));
+  const pages=Math.max(1,Math.ceil(rows.length/size));
+  d.page=Math.min(Math.max(0,d.page),pages-1);
+  const button=(key,v,label,on=false,disabled=false)=>'<button type="button" class="'+(on?'btn':'alt')+'" data-ballot="'+key+'" data-value="'+esc(v)+'" '+
+    (disabled?'disabled ':'')+(['conf','pick'].includes(key)?'aria-pressed="'+on+'"':'')+'>'+label+'</button>';
+  const tabs=['E','W'].map(c=>button('conf',c,(c==='E'?t('东部','East'):t('西部','West'))+' · '+count(c)+'/5',c===d.conf)).join('');
+  const filter=(key,label,items)=>'<select aria-label="'+label+'" data-ballot="'+key+'">'+opt([['',label],...items],d[key])+'</select>';
+  const heading=(key,label)=>'<th aria-sort="'+(key!==d.sort?'none':d.dir>0?'ascending':'descending')+'">'+
+    button('sort',key,label+(key!==d.sort?' ↕':d.dir>0?' ↑':' ↓'))+'</th>';
+  const lineup=quota.map(([slot,limit])=>'<div><b>'+names[slot]+' '+count(d.conf,slot)+'/'+limit+'</b>'+
+    picked.filter(p=>p.conf===d.conf&&p.slot===slot).map(p=>button('pick',p.id,esc(w.players[p.id].name)+' ×',true)).join('')+'</div>').join('');
+  const body=rows.slice(d.page*size,(d.page+1)*size).map(p=>{
+    const selected=d.picks.includes(p.id),blocked=!selected&&full(p);
+    return '<tr class="'+(selected?'on':'')+'" data-candidate="'+esc(p.id)+'"><td>'+esc(w.players[p.id].name)+'</td><td>'+esc(p.pos)+'</td><td>'+esc(p.team)+'</td><td>'+
+      n(p.ppg,1)+'</td><td><strong>'+p.votes.toLocaleString('en-US')+'</strong></td><td>'+
+      button('pick',p.id,selected?t('撤选','Remove'):blocked?t('已满','Full'):t('选入','Pick'),selected,blocked)+'</td></tr>';
+  }).join('');
+  return '<form id="starBallot"><div class="controls">'+tabs+filter('team',t('全部球队','All teams'),teams.map(c=>[c,en?c:c+' · '+team(c)]))+
+    filter('slot',t('全部位置','All positions'),quota.map(([s])=>[s,names[s]]))+'</div>'+
+    '<div class="star-slots">'+lineup+'</div><div class="star-scroll"><table><thead><tr><th>'+t('球员','Player')+'</th><th>'+t('位置','Pos')+'</th>'+
+    heading('team',t('球队','Team'))+heading('ppg',t('场均得分','PPG'))+heading('votes',t('当前票数','Fan votes'))+'<th>'+t('选票','Ballot')+'</th></tr></thead><tbody>'+
+    (body||'<tr><td colspan="6">'+t('没有符合条件的球员','No eligible players')+'</td></tr>')+'</tbody></table></div>'+
+    picked.map(p=>'<input type="hidden" name="'+p.conf+'" value="'+esc(p.id)+'">').join('')+
+    '<div class="controls">'+button('page',d.page-1,t('上一页','Previous'),false,!d.page)+'<span aria-live="polite">'+(d.page+1)+' / '+pages+' · '+rows.length+t(' 人',' players')+'</span>'+
+    button('page',d.page+1,t('下一页','Next'),false,d.page+1>=pages)+'<button class="btn" type="submit" '+(valid?'':'disabled')+'>'+
+    t('提交全明星选票','Submit ballot')+' · '+picked.length+'/10</button></div><small>'+
+    t('按位置选满东西部各五人。当前票数随赛季表现变化，提交后才计入你的选票。','Select five starters per conference. Fan votes track season performance. Only submitted ballots count.')+'</small></form>';
+}
+
 export function ecosystem(w,data,edition=null){
   if(!data||data.error)return card('联盟生态','<p>'+esc(data?.error??'正在读取联盟报告…')+'</p>');
   const cols=['球员','球队','场次','竞逐评分'];
@@ -171,10 +232,7 @@ export function ecosystem(w,data,edition=null){
   const events=data.allStars.slice().reverse().map(a=>'<details><summary>'+a.date+(a.score?' · 东部 '+a.score[0]+' / 西部 '+a.score[1]:'')+
     '</summary>'+(a.teams?['E','W'].map(conf=>'<p><strong>'+conf+'</strong> · '+a.teams[conf].starters.map(id=>name(w,id)).join(', ')+' · 替补 '+a.teams[conf].reserves.map(id=>name(w,id)).join(', ')+'</p>').join(''):'')+
     (a.unavailable?'<p>'+esc(a.unavailable)+'</p>':'')+(a.mvp?'<p>MVP · '+name(w,a.mvp)+'</p>'+btn('Exhibition box score','starBox',a.year):'')+'</details>').join('');
-  const ballot=data.eligible.length?'<form id="starBallot"><p>按位置填写各分区的名额。老板投票计入模拟球迷投票。</p><div class="controls">'+
-    ['E','W'].map(conf=>'<fieldset><legend>'+conf+'</legend>'+Object.entries(c.frontcourt?{guard:2,front:3}:{guard:2,forward:2,center:1})
-      .map(([slot,count])=>Array.from({length:count},(_,i)=>select(conf,slot,[['','—'],...data.eligible.filter(p=>p.conf===conf&&p.slot===slot).map(p=>[p.id,w.players[p.id].name])],data.ballot?.[conf]?.filter(id=>data.eligible.some(p=>p.id===id&&p.slot===slot))[i]??'')).join('')).join('')+'</fieldset>').join('')+
-    '</div><button class="btn">提交全明星选票</button></form>':'';
+  const ballot=starBallot(w,data);
   return card('全明星赛日程',(c?'<p>比赛日期 '+c.game+' · 投票日期 '+c.voteOpen+' 至 '+c.voteClose+'</p>':'<p>当前引擎没有全明星记录。</p>')+ballot+events)+
     '<div class="twocol">'+power+media+'</div><div class="twocol">'+races+'</div>'+weekly;
 }

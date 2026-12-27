@@ -1,4 +1,6 @@
 const dictionary=`
+未完赛|Upcoming or live
+已完赛|Final
 最高护框|Best rim protection
 已过日期，仅查看赛程|Past date · Schedule only
 出手质量与实际命中|Shot quality vs. results

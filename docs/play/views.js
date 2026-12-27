@@ -1,11 +1,11 @@
-import {portraits} from './portrait-credits.js?v=0.9.18.29';
-import {isEnglish} from './locale.js?v=0.9.18.29';
-import {detailedScouting,groups as gradeGroups,fields as gradeFields} from './detailed-scouting.js?v=0.9.18.29';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.29';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.29';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.29';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.29';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.29';
+import {portraits} from './portrait-credits.js?v=0.9.18.30';
+import {isEnglish} from './locale.js?v=0.9.18.30';
+import {detailedScouting,groups as gradeGroups,fields as gradeFields} from './detailed-scouting.js?v=0.9.18.30';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.30';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.30';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.30';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.30';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.30';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
@@ -1088,7 +1088,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,recommend} from './playbook.js?v=0.9.18.29';
+import {sets,shells,recommend} from './playbook.js?v=0.9.18.30';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',
@@ -1143,23 +1143,25 @@ export function monthGrid(w,month=w.date.slice(0,7),own=false,selected=''){
  const games=new Map();
  for(const f of w.schedule)if(f.date.startsWith(month)&&(!own||[f.away,f.home].includes(w.club))){
    if(!games.has(f.date))games.set(f.date,[]);
-   games.get(f.date).push(f.away+' @ '+f.home);
+   const final=Array.isArray(f.score)&&f.score.length===2&&f.score.every(Number.isFinite);
+   games.get(f.date).push({final,label:f.away+' @ '+f.home+(final?' · '+f.score[1]+'–'+f.score[0]:'')});
  }
  const marker=type=>'<i class="cal-dot '+type+'" aria-hidden="true"></i>';
  const nav=(label,op,disabled=false)=>'<button type="button" class="alt" data-action="month" data-value="'+op+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  const rows=Array.from({length:n},(_,i)=>{
    const date=month+'-'+String(i+1).padStart(2,'0'),list=games.get(date)??[];
    const star=date===w.starGame,deadline=date===w.calendar?.deadline;
-   const description=[date,...list,star?'全明星赛':'',deadline?'交易截止日':''].filter(Boolean).join(' · ');
+   const description=[date,...list.map(x=>x.label),star?'全明星赛':'',deadline?'交易截止日':''].filter(Boolean).join(' · ');
    return '<button type="button" data-action="calDate" data-value="'+date+'" aria-pressed="'+(date===selected)+'" '+
     (date===w.date?'aria-current="date" ':'')+'title="'+esc(description)+'" aria-label="'+esc(description)+'">'+(i+1)+
-    '<span>'+(list.length?marker('fixture'):'')+(star?marker('allstar'):'')+(deadline?marker('deadline'):'')+'</span></button>';
+    '<span>'+(list.some(x=>!x.final)?marker('fixture'):'')+(list.some(x=>x.final)?marker('final'):'')+
+    (star?marker('allstar'):'')+(deadline?marker('deadline'):'')+'</span></button>';
  });
- const matchups=games.get(selected)??[];
+ const matchups=(games.get(selected)??[]).map(x=>x.label);
  const tags=[selected,selected&&selected===w.starGame?'全明星赛':'',selected&&selected===w.calendar?.deadline?'交易截止日':'',...matchups].filter(Boolean);
  return '<section class="season-grid" data-month="'+month+'" data-club="'+Number(own)+'" data-day="'+selected+'">'+
   '<div class="controls">'+nav('‹','prev',month<=(w.year??y)+'-06')+'<b>'+month+'</b>'+nav('›','next',month>=(w.calendar?.end??w.date).slice(0,7))+nav('今天','today')+nav(own?'查看全联盟':'只看本队','club')+'</div>'+
-  '<div class="cal-key"><span>'+marker('fixture')+(own?'本队比赛':'联盟比赛')+'</span><span>'+marker('allstar')+'全明星赛</span><span>'+marker('deadline')+'交易截止日</span></div>'+
+  '<div class="cal-key"><span>'+marker('fixture')+'未完赛</span><span>'+marker('final')+'已完赛</span><span>'+marker('allstar')+'全明星赛</span><span>'+marker('deadline')+'交易截止日</span></div>'+
   '<div class="cal-days">'+['周日','周一','周二','周三','周四','周五','周六'].map(x=>'<small>'+x+'</small>').join('')+
    '<span></span>'.repeat(first.getUTCDay())+rows.join('')+'</div><div class="cal-detail" aria-live="polite">'+(selected&&selected<w.date?'<span>已过日期，仅查看赛程</span>':'')+tags.map(t=>'<span>'+esc(t)+'</span>').join(' ')+'</div></section>';
 }

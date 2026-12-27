@@ -1,11 +1,11 @@
-import {browserRequest} from './client.js?v=0.9.18.29';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.29';
-import * as A from './analytics.js?v=0.9.18.29';
-import * as F from './frontoffice.js?v=0.9.18.29';
-import * as V from './views.js?v=0.9.18.29';
-import * as I from './interaction.js?v=0.9.18.29';
-import * as P from './playoffs.js?v=0.9.18.29';
-import * as D from './draft-room.js?v=0.9.18.29';
+import {browserRequest} from './client.js?v=0.9.18.30';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.30';
+import * as A from './analytics.js?v=0.9.18.30';
+import * as F from './frontoffice.js?v=0.9.18.30';
+import * as V from './views.js?v=0.9.18.30';
+import * as I from './interaction.js?v=0.9.18.30';
+import * as P from './playoffs.js?v=0.9.18.30';
+import * as D from './draft-room.js?v=0.9.18.30';
 let traineeId,injurySort='grade';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['compare','⇆','球员对比'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['training','↗','训练场'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
@@ -42,6 +42,17 @@ function setFreeFilters(filters){
 let logPlayer=null,logFilters={};
 const analytics={year:null,phase:'regular',team:'',mode:'players',sort:'per',dir:'desc',data:null,key:null};
 const ecosystem={data:null,key:null};
+function editBallot(e){
+  const control=e.target.closest('#starBallot [data-ballot]');
+  if(!control||busy||control.disabled||control.matches('select')!==(e.type==='change'))return;
+  const key=control.dataset.ballot,value=control.dataset.value??control.value;
+  control.form.outerHTML=A.changeBallot(w,ecosystem.data,key,value);
+  const next=[...document.querySelectorAll('#starBallot [data-ballot]')].find(el=>
+    el.dataset.ballot===key&&(key==='page'||(el.dataset.value??el.value)===value)&&!el.disabled);
+  next?.focus({preventScroll:true});
+}
+document.addEventListener('click',editBallot);
+document.addEventListener('change',editBallot);
 let historyUI,historyModule;
 const archive={tab:'season',filters:{},data:null,key:null};
 function historyFilters(){return {...({season:{year:w.history?.at(-1)?.year??w.year??2003},games:{},rivalry:{evidence:1,order:'asc'},records:{scope:'game',phase:'regular',metric:'pts'}}[archive.tab]),...archive.filters[archive.tab]};}
@@ -56,7 +67,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.29').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.30').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -222,6 +233,7 @@ function loadCharacterThread(){
     }
   }).catch(e=>notice(e.message));
 }
+let calendarClubOnly=false;
 function render(){
   if(page==='players'&&w.players[playerDirectory.player]){
     archiveQuery('player-log',{player:playerDirectory.player},playerDirectory,'players');
@@ -246,6 +258,8 @@ function render(){
     legacy:()=>V.legacy(w)+(u.careerArchives?V.btn('查看生涯档案','careerArchive','jamesle01'):''),inbox:()=>I.briefing(w,u.briefing)+V.inbox(w)+V.btn('查看联盟新闻','nav','ecosystem'),dialogue:()=>I.dialogue(w,conversation),universes:()=>V.universes(w,u,all,
       window.chrome?.webview&&!u.standaloneDesktop?location.port==='2004'?'打开正式存档':'打开试玩存档':null)};
   $('#main').innerHTML=I.voteBanner(w)+V.interruptBanner(w)+(page==='injuries'?'':V.medicalSummary(w))+views[page]()+'<footer>HARDWOOD CHRONICLES '+V.esc(u.release)+' &nbsp; / &nbsp; ENGINE '+V.esc(w.engine)+' &nbsp; / &nbsp; DATA '+V.esc(w.dataset)+'</footer>';
+  const calendar=$('#main .season-grid');
+  if(calendar&&calendarClubOnly)calendar.outerHTML=V.monthGrid(w,calendar.dataset.month,true,calendar.dataset.day);
   const brand=V.clubDisplay(w);
   document.body.dataset.club=w.club;
   document.documentElement.style.setProperty('--club-primary',brand.colors[0]);
@@ -392,7 +406,7 @@ async function handle(button){
       if(a==='calDate'){
         selected=id;
         if(input&&id>=input.min&&id<=input.max)input.value=id;
-      }else if(id==='club')own=!own;
+      }else if(id==='club')calendarClubOnly=own=!own;
       else if(id==='today'){month=w.date.slice(0,7);selected=w.date;if(input)input.value=w.date;}
       else{
         const d=new Date(month+'-01T00:00:00Z');
