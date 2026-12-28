@@ -1,5 +1,5 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.33';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.33';
+import {isEnglish as english31} from './locale.js?v=0.9.18.34';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.34';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -70,9 +70,15 @@ const modeLabel={win:'争冠',rebuild:'重建',balance:'均衡'};
 export function negotiationView(side){
   if(!side)return '';
   const line=(label,value)=>row([label,value.toFixed(1)]);
+  const prospects=list=>list.reduce((n,q)=>n+(q.option??0)*(q.total?q.marginal/q.total:0),0);
+  const option=prospects(side.acquired??[])-prospects(side.sold??[]);
   return '<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>'+
-    table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),line('薪资影响',side.finances),line('新增名额成本',-side.slotCost),
+    table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),
+      ...(Math.abs(option)<.05?[]:[line(english31()?'Of which, net prospect value':'其中 · 新秀培养净值',option)]),
+      line('薪资影响',side.finances),line('新增名额成本',-side.slotCost),
       ...(side.rosterDepth==null?[]:[line('补强位置与轮换深度',side.rosterDepth)]),
+      ...(side.continuity==null?[]:[line(english31()?'Cost of trading down':'主要资产降档成本',-side.continuity)]),
+      ...(side.flexibility?[line(english31()?'Future pick flexibility':'未来首轮运作成本',-side.flexibility)]:[]),
       line('核心球员整合成本',-side.consolidation),line('元勋留队成本',-(side.retention??0)),line('谈判成本',-side.friction),line('净收益',side.margin)]);
 }
 export function tradeReview(w,offer,preview){
@@ -159,6 +165,16 @@ const routeNames={minimum:'年资底薪',room:'帽下空间',mle:'中产特例',
 const positions=['PG','SG','SF','PF','C'];
 const marketRoles=['threeAndD','playmaker','secondScorer','rimRunner','rimProtector','organizer'];
 const marketSort={asking:'经纪人报价',market:'估算市值',ability:'估算能力',potential:'潜力区间中点',age:'年龄',pts:'上季得分',ast:'上季助攻',reb:'上季篮板',ts:'上季真实命中率'};
+function marketQuote(o,detail=false){
+  const en=english31();
+  const amount=money(o.asking);
+  if(!o.quoteYears)return detail?'经纪人一年报价 '+amount:amount;
+  const term=en?o.quoteYears+' yr · '+amount+'/yr':o.quoteYears+' 年 · '+amount+'/年';
+  const waiting=o.openDays>42?(en?o.openDays+' days unsigned':'待签 '+o.openDays+' 天'):'';
+  const cut=o.beforeWait>o.asking?(en?' · Discount for time unsigned ':' · 待签让价 ')+money(o.beforeWait-o.asking):'';
+  if(!detail)return '<span data-raw>'+term+(waiting?'<br><small>'+waiting+'</small>':'')+'</span>';
+  return '<span data-raw>'+(en?'Agent asks for ':'经纪人报价 ')+term+(waiting?' · '+waiting:'')+cut+'</span>';
+}
 function marketList(w,free,actionable,filters){
   const opts=(name,items)=>'<select name="'+name+'">'+items.map(([id,label])=>'<option value="'+esc(id)+'" '+((filters[name]??'')===id?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>';
   const input=(key,label,type='number')=>'<label>'+label+'<input type="'+type+'" '+(type==='number'?'min="0" ':'')+'name="'+key+'" value="'+esc(filters[key]??'')+'"></label>';
@@ -197,7 +213,7 @@ function marketList(w,free,actionable,filters){
     (filtered.length?table(['球员','位置 · 年龄','类型','估算能力 · 潜力','上季场均分 / 板 / 助 · TS%','年资底薪','估算市值','经纪人报价',''],filtered.map(p=>{
       const o=w.office.free[p.id],s=p.marketScout;
       const previous=['pts','reb','ast'].map(k=>stat(o,k)?.toFixed(1)??'—').join(' / ')+' · '+(stat(o,'ts')==null?'—':(stat(o,'ts')*100).toFixed(1)+'%');
-      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+(p.age??'—')),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),money(o.asking),actionable?btn('谈合同','freeOffer',p.id):'—']);
+      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+(p.age??'—')),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):'<p>没有符合筛选条件的球员。</p>');
 }
 export function freeAgency(w,filters={}){
@@ -231,11 +247,12 @@ export function offerForm(w,id){
   const p=w.players[id],o=w.office.free[id];
   if(!o)return '<h2>自由球员谈判</h2><p>该球员当前不可报价。</p>';
   if(o.routes){
-    const enabled=Object.entries(o.routes).find(([,r])=>r.enabled);
-    const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?'':'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
+    const allowed=Object.entries(o.routes).filter(([,r])=>r.enabled);
+    const enabled=(o.quoteYears&&allowed.find(([,r])=>r.max>=o.asking&&r.minYears<=o.quoteYears&&r.maxYears>=o.quoteYears))||allowed[0];
+    const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?(method===enabled?.[0]?'selected':''):'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
     const routes=table(['签约通道','最高首年薪资','保障年限','最高年涨幅','状态'],Object.entries(o.routes).map(([method,r])=>
-      row([routeNames[method]+(r.rights?' · '+r.rights:''),money(r.max),r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':esc(r.reason)])));
-    return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · 经纪人一年报价 '+money(o.asking)+'</p>'+routes+
+      row([routeNames[method]+(r.rights?' · '+r.rights:''),money(r.max),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])));
+    return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+routes+
       (enabled?'<form id="freeForm" data-id="'+esc(id)+'"><div class="controls"><label>签约通道<select name="method">'+options+'</select></label>'+
       '<label>首年薪资（美元）<input name="salary" type="number" min="'+o.minimum+'" step="1" value="'+Math.min(enabled[1].max,o.asking)+'" required></label>'+
       '<label>保障年数<input name="years" type="number" min="1" max="7" value="'+enabled[1].minYears+'" required></label>'+
@@ -314,7 +331,7 @@ export function scouting(w,p){
       (s.projection.evidence.minutesEstimated?' · 总分钟由场均时间估算':'')+'</p>':'')+
       (notes?'<p>'+esc([...notes.strengths,...notes.questions].join(' · '))+' · <a href="'+esc(notes.source)+'" target="_blank" rel="noopener">同期球探资料</a></p>':'')+
       table(['属性','球探估计'],Object.entries(s.projection.skills).map(([key,value])=>row([skillNames[key]??key,value.join('–')]))):'')+
-    (s.visits<3&&w.phase!=='complete'?btn('追加观察','scout',p.id):'')+
+    (s.visits<3&&w.phase!=='complete'?s.locked?'<button class="alt" disabled>下次可观察日期 '+esc(s.locked)+'</button>':btn('追加观察','scout',p.id):'')+
     (r?'<h3>开局合同审核</h3><p>'+labels[r.market]+' · '+(r.confidence==='corroborated'?'交叉核对的年薪':r.confidence==='high'?'高置信':r.confidence==='medium'?'中等置信':'待核验')+'</p><p>02–03 '+money(r.oldSalary)+'　/　03–04 既有年薪 '+money(r.salary)+'</p><p class="sub">'+
     (r.optionYear?'选项年度 '+r.optionYear+' · '+(r.optionHolder==='team'?'球队':'球员')+'<br>':'')+
     (r.salaryEstimate?'历史报道估算 '+money(r.salaryEstimate)+' · 工资帽金额待核验<br>':'')+
@@ -330,7 +347,7 @@ export function finances(w){
   const ledger=f?card('工资帽与奢侈税', '<p>已核算 '+money(f.counted)+' · 可用空间 '+money(f.capSpace)+' · 待核验 '+f.unresolved.length+' 项</p>'+
     (f.ceiling!=null?'<p>工资帽 '+money(f.ceiling)+' · 特例占位前账本 '+money(f.base)+mleStatus(f)+'</p>'+
     (f.capSpace===0&&f.mleRetained?'<p class="sub">保留的中产占位计入帽账。可在账本中审阅放弃权利后的空间。</p>':''):'')+
-    '<p>税线 '+money(f.taxThreshold)+' · 预计税额 '+money(f.tax)+' · 已知薪资对应下限 '+money(f.taxFloor)+'</p>'+
+    '<p>'+(f.taxYear?f.taxYear+'–'+String(f.taxYear+1).slice(-2)+' · ':'')+(f.taxStatus==='inactive'?'当季未触发奢侈税':f.taxStatus==='unknown'?'税制待核验':'税线 '+money(f.taxThreshold))+' · 预计税额 '+money(f.tax)+' · 已知薪资对应下限 '+money(f.taxFloor)+'</p>'+
     (f.mleType?'<p>中产类型 '+({room:'帽下',nonTaxpayer:'非纳税',taxpayer:'纳税'})[f.mleType]+(f.hardCap?' · 硬工资帽 '+money(f.hardCap):'')+'</p>':'')+
     table(['项目','类型','金额',''],f.lines.map(l=>{
       const p=w.players[l.id];

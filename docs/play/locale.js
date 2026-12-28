@@ -1179,6 +1179,10 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 转换推进与传球视野|Pushing the pace and finding the open man
 体能训练|Conditioning
 间歇跑与耐力|Interval sprints and endurance
+外线防守训练营|Perimeter Defense Camp
+横移、挤过掩护与扑防|Lateral slides, screen navigation and closeouts
+内线防守训练营|Interior Defense Camp
+垂直护框、卡位与弱侧协防|Verticality at the rim, box-outs and weak-side help
 精神训练|Mental Skills
 压力罚球与防守专注|Clutch free throws and defensive focus
 训练选项怎么影响球员|How practice affects development
@@ -1763,6 +1767,28 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 全明星赛|All-Star Game
 主要为位置先验，估计不确定性较高|Based mainly on position, with high uncertainty
 届 · 提前观察存档|Draft Class · Scouting Archive
+下次可观察日期|Next scouting visit
+球探|Scout
+球探已签约|Scout hired
+当季未触发奢侈税|Luxury tax not triggered this season
+超帽幅度|Over the cap
+税制待核验|Tax rules unverified
+本季不收奢侈税。球探预算按球队工资帽管理，超帽 3% 起停签首席，8% 起只可签普通。升级只补差价，不占球员工资帽。|No luxury tax is due this season. The club uses its salary cap to budget scouting. At 3% over the cap the head scout is unavailable. At 8% over only the entry tier is available. Upgrades cost the difference and do not count against the player payroll.
+夏季初评|Summer evaluation
+赛季初段|Early season
+赛季中段|Midseason
+春季赛事|Spring tournaments
+赛季复盘|Season review
+选秀前试训|Pre-draft workouts
+每名新秀最多观察三次。复查须间隔至少 28 天并进入下一阶段。仅使用观察日已公开的资料，缺少比赛或体测样本时区间仍会较宽。|Scout each prospect up to three times. Wait at least 28 days and until the next scouting period before returning. Reports use evidence available on the visit date. Ranges stay wide when game or combine data is missing.
+分阶段观察|Scouting history
+观察阶段|Scouting period
+选秀前比赛与体测资料|Pre-draft stats and measurements
+职业联赛|Pro league
+暂无公开比赛数据|No published game stats yet
+已有体测资料|Combine results available
+高中|High school
+大学|College
 提前球探|Advance Scouting
 下一届资料尚未载入。|The next draft class is not available yet.
 动作倾向 · 0–100|Tendencies · 0–100

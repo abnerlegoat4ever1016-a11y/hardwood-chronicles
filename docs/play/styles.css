@@ -802,4 +802,22 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .incentives31 summary,.edition31+details summary{cursor:pointer;font-weight:700}
 @media(max-width:700px){.edition31{grid-template-columns:1fr}}
 
+#eventLog{scroll-margin-top:16px}
+#eventLog .panelhead{flex-wrap:wrap;gap:8px}
+.log-tabs,.log-pager,.log-tab{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.log-tab{border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:transparent;color:var(--navy);font-size:13px}
+.log-tab span{opacity:.78;font-variant-numeric:tabular-nums}
+.log-tab[aria-pressed=true]{background:var(--wine-deep);color:white;border-color:var(--wine-deep)}
+.log-tab:disabled{opacity:.5}
+.log-pager{margin:14px 0 5px;font-size:13px}
+.log-pager>span:first-child{margin-right:auto}
+.log-row{display:grid;grid-template-columns:92px minmax(94px,auto) minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.log-row time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log-tag{background:#ede9e1;color:#4c5364;border-radius:4px;padding:3px 7px;font-size:12px;text-align:center}
+.log-injury{background:#fbe6e0;color:#903722}.log-trade{background:#deebfc;color:#214977}
+.log-award{background:#fff0ce;color:#80550e}.log-contract{background:#dcf0e7;color:#185542}
+@media(max-width:650px){.log-row{grid-template-columns:92px auto;gap:5px 10px}.log-tag{justify-self:start}.log-row>span:last-child{grid-column:1/-1}}
+
+#freeForm input[name=salary] { min-width: 10em }
+
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}
