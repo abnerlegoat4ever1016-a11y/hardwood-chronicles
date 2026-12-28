@@ -233,7 +233,7 @@ Hardwood Chronicles · 游戏介绍|Hardwood Chronicles · About the game
 优先两分|Prefer a two
 优先三分|Prefer a three
 优先战术|Preferred action
-收官球员|Closer
+收官球员|Closing lineup
 东部季后赛|Eastern Conference Playoffs
 西部季后赛|Western Conference Playoffs
 NBA 总决赛|NBA Finals
@@ -249,8 +249,8 @@ NBA 总决赛|NBA Finals
 最近战报|Latest box score
 主场优势|Home-court advantage
 设置本轮战术|Set series tactics
-本轮季后赛战术|Series tactics
-常规赛战术|Regular-season tactics
+本轮季后赛战术|Series Game Plan
+常规赛战术|Regular Season
 前往本队赛前准备|Prepare for our next game
 开始本场比赛|Start this game
 快进这场比赛|Simulate this game
@@ -263,7 +263,7 @@ NBA 总决赛|NBA Finals
 确认季后赛快进|Confirm playoff simulation
 确认快进|Confirm simulation
 返回比赛现场|Return to the live game
-返回季后赛|Return to playoffs
+返回季后赛|Back to Playoffs
 球队季后赛状态|Club postseason status
 季后赛暂停设置|Playoff pause settings
 保存暂停设置|Save pause settings
@@ -273,7 +273,7 @@ NBA 总决赛|NBA Finals
 常规赛交锋|Regular-season meetings
 预计首发对位|Projected starting matchups
 备战建议|Scouting recommendations
-系列赛场均技术统计|Series per-game statistics
+系列赛场均技术统计|Series averages
 赛季奖项日历|Season awards calendar
 查看待公布奖项|View pending awards
 公布日期|Announcement date
@@ -315,7 +315,7 @@ NBA 总决赛|NBA Finals
 退役系统已启用|Retirement decisions enabled
 讨论退役计划|Discuss retirement plans
 LeBron 生涯|LeBron’s Career
-平行宇宙管理|Universe manager
+平行宇宙管理|Manage timelines
 平行宇宙|Universes
 骑士管理中心|Cavaliers front office
 克利夫兰骑士 · 老板|Cleveland Cavaliers · Owner
@@ -349,12 +349,12 @@ LeBron 生涯|LeBron’s Career
 审阅新秀合同|Review rookie contracts
 联盟理事会待表决|Board vote pending
 不出场|Inactive slot
-首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。|Starting slots follow court position. Target minutes add to 240 and substitutions adapt to play.
+首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。|Set your starters by position. Allocate 240 minutes across the rotation. Substitutions depend on game situations.
 球队治理|Team governance
 授权教练调整战术|Delegate coaching decisions
 授权总经理签约|Delegate personnel decisions
 球队授权已更新|Delegation updated
-教练战术板|Coaching board
+教练战术板|Coach’s Playbook
 联系主教练|Talk to head coach
 比赛节奏|Pace
 进攻侧重|Offensive emphasis
@@ -389,7 +389,7 @@ LeBron 生涯|LeBron’s Career
 目标分钟|Target minutes
 进攻角色|Offensive role
 应用战术与轮换|Apply coaching plan
-目标合计|Target total
+目标合计|Total minutes
 战术与轮换已保存|Coaching plan saved
 训练与负荷|Practice & Workload
 训练设置|Practice settings
@@ -429,7 +429,7 @@ LeBron 生涯|LeBron’s Career
 能力|Ability
 位置|Position
 学校未收录|School unavailable
-开局前已签|Signed before opening
+开局前已签|Under contract at the start
 估算薪资|Estimated salary
 合同待核验|Contract unverified
 待核验|Unverified
@@ -659,12 +659,12 @@ LeBron 生涯|LeBron’s Career
 进入|Open
 操作|Actions
 删除|Delete
-删除分支|Delete branch
-分支回收站|Branch trash
+删除分支|Delete timeline
+分支回收站|Deleted timelines
 移入回收站|Move to trash
 删除后可从分支回收站恢复。|You can restore this branch from the trash.
-回收站是空的|The trash is empty
-保存为新分支|Save as branch
+回收站是空的|No deleted timelines
+保存为新分支|Save as new timeline
 新建种子宇宙|New seeded universe
 导出当前宇宙|Export universe
 导出包含角色会谈，只应与可信接收者分享。|This export includes character conversations. Share it with trusted recipients.
@@ -682,7 +682,7 @@ LeBron 生涯|LeBron’s Career
 已失效|Lapsed
 附加赛|Play-In
 赛季覆盖至|Season coverage through
-赛季包按年份追加到当前宇宙。|Add future season packs to this universe in order.
+赛季包按年份追加到当前宇宙。|Add season packs to this timeline in chronological order.
 导入存档|Import save
 以新版开局建立分支|Branch with new engine
 将进度升级为独立分支|Upgrade progress into a branch
@@ -736,7 +736,7 @@ LeBron 生涯|LeBron’s Career
 较高|High
 美元|USD
 审阅|Review
-依据|Evidence
+依据|Source
 拉开空间|Spacing
 职位|Position
 荣誉|Honors
@@ -834,7 +834,7 @@ LeBron 生涯|LeBron’s Career
 外线防守|Perimeter defense
 进攻威胁|Scoring threat
 组织持球|Initiation
-突破分球|Drive-and-kick
+突破分球|Drive and kick
 突破|Drive
 背打|Post-up
 顺下|Roll
@@ -952,19 +952,19 @@ LeBron 生涯|LeBron’s Career
 最后一次取得领先|Decisive lead change
 关键防守回合|Decisive defensive possession
 收官得分高潮|Late unanswered scoring runs
-回合事件|recorded actions
+回合事件|Plays
 计时|Clock
 发起 / 创造 / 终结|Initiator / creator / finisher
 战术依据|Decision factors
 为第一得分点设计|Designed for the primary scorer
 在场阵容与换人|Lineups and substitutions
-在场与变动|Players and changes
+在场与变动|Lineups and substitutions
 耗尽时间|Run out the clock
 保护球权|Protect possession
 追三分|Look for a three
 快速两分|Quick two
 保留最后一攻|Hold for the final shot
-遭遇包夹|Double-team
+遭遇包夹|Double-teamed
 可攻击对位|Attackable matchup
 战术犯规|Intentional foul
 犯满|Fouled out
@@ -1121,7 +1121,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 结果|Result
 比分（主客）|Score (H–A)
 实际位置与分钟|Position minutes
-球员比赛日志|Player game log
+球员比赛日志|Game log
 联盟生态|League Trends
 正在读取联盟报告…|Loading league report…
 竞逐评分|Race score
@@ -1365,19 +1365,19 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 经营目标改变管理层争冠、平衡或重建的倾向。总经理授权允许他在规则范围内处理签约、交易和选秀。勾选并保存教练授权会切回自动轮换，并允许教练定期调整战术。「更换」是换掉该职位的人选。|Choose whether to contend, stay balanced or rebuild. The GM can manage signings, trades and the draft. Delegating to the coach enables automatic rotations and periodic tactical adjustments. Replace hires someone new.
 前往训练场|Go to practice
 全队球员资料 · 包括未上场球员|Full roster, including players outside the rotation
-教练战术板 · 常规方案|Coach’s Playbook · Base Game Plan
+教练战术板 · 常规方案|Coach’s Playbook · Base game plan
 下方是已保存的手动方案。赛前负荷、复出保护和临场调整可能改变分钟。|Your saved rotation is shown below. Workload, return-to-play limits and in-game adjustments can affect minutes.
-下场预计轮换 · 常规手动轮换|Projected Rotation · Manual
+下场预计轮换 · 常规手动轮换|Projected rotation · Manual rotation
 查看职责重叠与教练授权的规则|Overlapping roles and coaching authority
 两个第二得分点同时在场时，各自在终结选择中获得加权；两个第二组织点各自在发起回合时获得加权。能力、位置、疲劳和战术共同决定每个球权。关键时段可单独指定次选得分手和收官组织者。|Secondary scorers get more looks and secondary playmakers initiate more possessions, even when sharing the floor. Ratings, position, fatigue and scheme all matter. You can assign a separate second option and closer in crunch time.
 保存教练授权时会切到自动轮换，教练也可在定期复盘中调整主攻、组织、防守和节奏。球员职责保留。赛中换人仍会考虑犯规、伤病、疲劳和比分。|Delegating enables automatic rotations and lets the coach review scoring options, playmaking, defense and pace. Assigned roles stay in place. Substitutions account for fouls, injuries, fatigue and score.
 较少|Less often
 较多|More often
-转移球|Ball movement
+转移球|Ball reversal
 挡拆|Pick-and-roll
 运球投篮|Pull-up shooting
-应用轮换 · 常规方案|Apply base rotation
-上场时间核对|Minutes check
+应用轮换 · 常规方案|Save base rotation
+上场时间核对|Rotation minutes
 选择一名球员|Choose a player
 提前评估新秀，已结束的选秀请查看联盟历史。|Scout the next draft class. See League History for past drafts.
 届 · 提前球探|Draft Class · Advance Scouting
@@ -1408,7 +1408,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 开局合同|Opening contract
 已核算|Accounted for
 可用空间|Cap room
-特例占位前账本|Cap charges before exceptions
+特例占位前账本|Team salary before exception holds
 保留中产额度|Reserved MLE
 当前不可使用|currently unavailable
 保留的中产占位计入帽账。可在账本中审阅放弃权利后的空间。|The reserved mid-level exception counts against the cap. Check the cap sheet for room after renouncing rights.
@@ -1492,7 +1492,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 本队续约权|Re-signing rights
 功能类型|Archetype
 经纪人报价|Asking price
-估算市值|Projected market value
+估算市值|Estimated market value
 估算能力|Estimated OVR
 潜力区间中点|Potential midpoint
 上季得分|Last season PPG
@@ -1584,7 +1584,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 区间越宽，估计越不确定。新增观察会收窄区间。依据|Wider ranges indicate less certainty. Additional scouting narrows the range. Based on
 开局前 NBA 统计|prior NBA stats
 专长|Strengths
-薄弱项|Weaknesses
+薄弱项|Areas to improve
 三分出手基础倾向|Base three-point tendency
 可参加评估|Available for scouting
 球探潜力中位估计|Median potential
@@ -1830,6 +1830,397 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 低于平均|Below average
 接近平均|Near average
 退役|Retired
+配置仅用于本轮系列赛。|This game plan applies only to this series. 
+前五个轮换席位担任首发。每场目标合计 240 分钟，比赛中可调整。|The first five players start. Allocate 240 minutes and adjust the rotation during the game.
+教练战术板 · 仅对|Coach’s Playbook · vs.
+应用轮换 · 仅对|Apply rotation vs.
+应用轮换 · 默认季后赛|Save default playoff rotation
+应用轮换|Apply rotation
+仅对|vs.
+默认季后赛|Default playoff rotation
+常规方案|Base game plan
+本轮系列赛|Series game plan
+下场预计轮换|Projected rotation
+常规手动轮换|Manual rotation
+本场伤停调整|Injury adjustment
+对手专属|Opponent-specific plan
+教练轮换|Coach’s rotation
+下场目标与常规手动方案的差异|Projected minutes vs. saved rotation
+战术板设定|Planned minutes
+下场目标|Next game
+请在本队比赛的死球或节间调整战术|Adjust your game plan during a dead ball or between periods in your game.
+仅本场应用轮换，并确认伤退|Use this rotation for the rest of the game and confirm the injury substitution
+按目标分钟换人|Minutes target
+位置调整|Position change
+医疗限时|Minutes restriction
+赛前伤停|Out before tipoff
+无法出场|Unavailable
+大比分|Blowout
+优先收官阵容|Preferred closing lineup
+收官换人|Closing substitution
+常规换人|Rotation substitution
+伤退|Left with an injury
+当前常规战术板|Base rotation
+分钟。逐场目标取自开球时档案。|min. Game targets reflect the rotation at tipoff.
+缺比赛档案|Game log unavailable
+当场目标|Target minutes
+实际分钟|Minutes played
+记录的换人因素|Substitution reasons
+暂无已结束的本队比赛。|Your team has yet to finish a game.
+正在读取比赛档案…|Loading game logs…
+比赛结束后可更换|Available after the game
+进入下一季可更换|Available next season
+完成联盟表决后可更换|Available after the league vote
+经营目标改变管理层争冠、平衡或重建的倾向。总经理授权允许他在规则范围内处理签约、交易和选秀。勾选并保存教练授权会切回自动轮换，并允许教练定期调整战术。教练可在常规赛为有恢复时间的球员安排专项训练。「更换」是换掉该职位的人选。|Choose whether to contend, stay balanced or rebuild. Your GM can handle signings, trades and the draft. Delegating to the coach enables automatic rotations and periodic game plan adjustments. During the regular season, the coach can schedule individual workouts when players have enough time to recover. Select “Replace” to hire someone new.
+未出场席位的目标分钟须为 0|Players outside the rotation must have zero target minutes.
+请选择对位双方，或同时清空|Choose both players for the matchup or clear both selections.
+请为五个首发位置各选择一名球员|Select a starter at each of the five positions.
+请先选择首选防守人|Select a primary defender first.
+已保存为常规方案|Base game plan saved
+已保存本轮系列赛轮换|Series rotation saved
+已保存对手专属轮换|Opponent rotation saved
+常规赛结束|Regular season complete
+继续季后赛|Resume playoffs
+待赛|Upcoming
+应对对手外线火力|Contest perimeter shots
+收缩保护禁区|Pack the paint
+增加传切组织|Increase ball and player movement
+改善进攻空间|Improve floor spacing
+改打内线|Play through the post
+降低比赛节奏以管理疲劳|Slow the pace to manage fatigue
+调整主要对位|Adjust the primary matchup
+本队在附加赛出局。|Your team was eliminated in the Play-In Tournament.
+本队未进入季后赛。|Your team missed the playoffs.
+完成当前比赛|Finish this game
+夺冠|Champions
+晋级|Advance
+赛点|Elimination game
+比分|Score
+模型分|Rating
+无档案|No record
+冠军产生后|After the NBA Finals
+样本不足|Insufficient sample
+早期赛季主要奖项使用模拟出勤门槛。2023–24 起，适用主要奖项采用 65 场合格出场门槛。|Earlier seasons use simulated eligibility rules. Starting in 2023–24, players need 65 qualifying games for applicable major awards.
+无需进行|Not needed
+日期待定|Date TBD
+如有需要|If necessary
+暂无已归档的系列赛比赛。|No games from this series have been archived.
+没有可用的交锋记录。|No head-to-head records available.
+轮换与表现|Rotation and performance
+常规赛最后|End of regular season
+教练调整|Coaching adjustments
+指定对位|Assigned matchup
+相对弱项|Relative weakness
+健康与累计负荷|Health and cumulative workload
+回归|Returns
+五人阵容|Five-man lineups
+进攻效率|Offensive rating
+防守效率|Defensive rating
+净效率|Net rating
+没有达到最低回合样本的阵容。|No lineups met the minimum possession threshold.
+系列赛每百回合得分|Series points scored per 100 possessions
+失分|Points allowed
+首选对位|Primary matchup
+备用对位|Backup matchup
+自动补位|Automatic fallback
+自动对位|Automatic matchup
+首选收官阵容|Preferred closing lineup
+常规轮换|Regular rotation
+对位 / 犯规|Matchup / foul
+空位|Open look
+接触风险修正|Contact risk adjustment
+目标分钟偏差|Minutes vs. target
+季后赛 · 本队决策|Playoffs · Team decisions
+季后赛备战|Playoff preparation
+查看对阵和下一步|View bracket and next steps
+非法掩护|Illegal screen
+持球时间为回合内模拟时间。每 36 分钟组织机会按新回合发起或产生潜在助攻的不同事件计算。|Time of possession is simulated. Playmaking opportunities per 36 minutes count distinct plays initiated or potential assists generated.
+触球|Touches
+持球时间|Time of possession
+回合发起|Possessions initiated
+传球尝试|Passes attempted
+完成传球|Passes completed
+潜在助攻|Potential assists
+转化率|Conversion rate
+组织机会 / 36 分钟|Playmaking chances per 36
+触球、持球时间、完整传球及失误类型未在此历史比赛中记录。|This game has no tracking data for touches, time of possession, completed passes or turnover types.
+接球直接终结|Catch and finish
+接球背打创造空间|Post-up off the catch
+掩护外弹|Pick-and-pop
+补篮|Putback
+持球自主出手|Self-created shot
+限制区|Restricted area
+时间耗尽|Clock expired
+篮下|At the rim
+对位|Matchup
+进攻犯规|Offensive foul
+防守犯规|Defensive foul
+边线发球|Sideline inbound
+出现轻伤|suffered a minor injury
+出现中度伤病|suffered a moderate injury
+出现重伤|suffered a serious injury
+已安装|Installed
+本地服务正在运行|Local server running
+请在当前比赛结束后换队。|Finish the current game before changing teams.
+暂无足够的球员数据。|Not enough player data yet.
+尚未选中|Not yet drafted
+当前联盟顺位|Current league rank
+审阅本队新秀报价|Review rookie offers
+交易报价与筛选|Trade offers and filters
+交易|Trade
+正负值|Plus/minus
+正在准备赛程…|Preparing schedule…
+正在原子保存赛果…|Saving game results…
+正在准备赛程与名单…|Preparing schedule and rosters…
+连接中断。请刷新并核对已保存的进度，再决定是否重试。|Connection lost. Refresh and check your saved progress before retrying.
+将自动完成本轮系列赛，终场后暂停。|Simulate the rest of this series and pause at the final buzzer.
+将自动完成剩余季后赛。已启用的联盟事件中断仍生效。|Simulate the rest of the playoffs. Your event pause settings still apply.
+定制里程碑|Custom milestones
+细项评分暂时无法读取|Detailed ratings are temporarily unavailable.
+刷新|Refresh
+已确认事件|Event acknowledged
+进度已保存|Progress saved
+时间推进已暂停|Simulation paused
+保持暂停，调整轮换|Stay paused and edit rotation
+确认本场轮换，缺员自动补位|Confirm rotation and fill open spots automatically
+本队球员伤退 · 模拟已暂停|Player forced out by injury · Simulation paused
+本队球员受伤 · 模拟已暂停|Injury alert · Simulation paused
+休战并按预告补位|Rest player and use projected replacement
+自行调整本场轮换|Edit rotation for this game
+休战时预计补位|Projected replacement
+轻伤|Minor injury
+中度伤病|Moderate injury
+重伤|Serious injury
+当前回合已结束。可自行替换伤员并仅对本场应用，或让教练临时补位。确认后由你继续模拟。|The possession is over. Choose a replacement for this game or let the coach fill the spot. Confirm to resume.
+确认事件|Acknowledge
+查看设置|View settings
+更换管理层|Replace staff member
+确认更换该职位。此决定会影响球队声誉。|Replacing this staff member will affect the team’s reputation.
+确认更换|Confirm replacement
+请选择球员|Select a player
+请先选择球员|Select a player first
+分支已移入回收站|Timeline moved to trash
+分支已恢复|Timeline restored
+联盟进度已保存|League progress saved
+暂停设置已保存|Pause settings saved
+模型设置已保存|Model settings saved
+中断条件已保存|Event preferences saved
+训练设置已保存|Practice settings saved
+上一页|Previous page
+下一页|Next page
+综合出勤、得分、相对效率、组织与失误、篮板、干扰、在场防守、团队胜率和较上季提升。卫冕需在接近的竞争中展现更大优势，连庄越久要求越高。|Considers games played, scoring, relative efficiency, playmaking, turnovers, rebounding, shot contests, on-court defense, team record and year-over-year improvement. In close races, repeat winners need a stronger case with each consecutive award.
+新秀资格，基础比赛样本和上场时间，按常规赛综合贡献排序。|Eligible rookies who meet the games and minutes requirements are ranked by overall regular-season impact.
+抢断、犯规、边际递减的防守篮板与封盖，在场阵容每百回合失分，以及按出手区域和样本量调整的干扰估算。缺失的干扰记录不补造。|Credits steals, defensive rebounding and blocks, with diminishing returns on boards and blocks. Accounts for fouls, points allowed per 100 possessions and shot contests adjusted for location and sample size. Only recorded contests count.
+与上季相比的常规赛场均综合贡献变化。上季至少出场 25 场。|Improvement in overall impact per game since last season. Requires 25 games in the previous regular season.
+替补场次多于首发，按常规赛综合贡献排序。|Players must come off the bench more often than they start. Ranked by overall regular-season impact.
+赛季胜率、净胜分，以及相对球队上季胜率的提升。使用常规赛结束时在任的主教练。|Based on winning percentage, point differential and improvement over last season. The head coach at the end of the regular season is eligible.
+按当季个人贡献、效率、出勤及球队胜率评选，连庄记录不参与。2023–24 起不设位置配额。|Based on impact, efficiency, availability and team record. Previous selections carry no weight. Positionless voting starts in 2023–24.
+采用最佳防守球员公式。2023–24 起不设位置配额。|Uses the Defensive Player of the Year criteria. Positionless voting starts in 2023–24.
+采用最佳新秀公式，阵容不设位置配额。|Uses the Rookie of the Year criteria, regardless of position.
+总冠军球队球员的总决赛累计综合贡献。冠军产生后才评选。|Awarded after the Finals to the player with the greatest total impact on the championship team during the series.
+本队当前未保留中产额度。|Your team has no mid-level exception reserved.
+中产占位|Mid-level exception hold
+当前可用。|available now.
+后续条款待核|Further terms unverified
+保护条款待核验|Protection terms unverified
+新秀续约过渡期，双边薪资需单独核验|Rookie extension pending. Check each team’s matching salary separately.
+若勇士为联盟战绩前三则转首轮，否则转次轮|Conveys as a first-round pick if Golden State finishes in the top three leaguewide, otherwise as a second-rounder
+乐透保护|Lottery-protected
+最终截止与替代条款待核|Final conveyance date and fallback terms unverified
+资质报价决定|Qualifying offer decisions
+选秀后保留匹配权|Retain matching rights after the draft
+最高首年薪资|Maximum starting salary
+保障年限|Guaranteed years
+最高年涨幅|Maximum annual raise
+状态|Status
+可用|Available
+可用工资帽空间不足。可审阅并放弃适用占位。|Insufficient cap space. Review cap holds and renounce eligible rights to free up room.
+本队未保留该球员的续约权|Your team did not retain this player’s rights.
+首年薪资（美元）|Starting salary ($)
+保障年数|Guaranteed years
+每年涨幅（%）|Annual raise (%)
+额外选项年|Option year
+无|None
+预览报价|Preview offer
+签约窗口尚未开放或比赛进行中|The signing window has yet to open or a game is in progress.
+当前无可用签约通道。请审阅各通道状态或球队账本。|No signing exceptions or cap room available. Check your team payroll and eligibility.
+经纪人一年报价|Agent’s asking price for one year
+选秀前比赛数据|Pre-draft production
+比赛资料|Game data
+同期球探资料|Contemporary scouting reports
+年龄与位置先验|Age and position baseline
+考察|Scouting visits
+估计范围收窄|Range narrowed
+估计范围扩大|Range widened
+年龄、样本与考察次数均无变化。|Age, sample size and visits are unchanged.
+可参加评估。|Available for evaluation.
+运球耗尽比赛时间|Dribbles out the clock
+传球失误|Bad pass
+两罚全中|Makes both free throws
+三罚全中|Makes all three free throws
+批量恢复|Restore selected
+资质报价与匹配权|Qualifying offers and matching rights
+已提交|Submitted
+待决定|Pending
+提交资质报价|Extend qualifying offer
+下一顺位|Next pick
+推进到本队顺位|Sim to your pick
+取消逐签暂停|Turn off pick-by-pick mode
+启用逐签暂停|Pause after every pick
+即战力估计（区间）|Projected current rating
+真实 NBA 开局参考|NBA stats at the start of this timeline
+开局资料单列，不纳入本模拟生涯。|Starting stats are listed separately and excluded from simulated career totals.
+按球员查看当前宇宙的历季经历与场均数据。|Browse season-by-season stats and career history in this timeline.
+输入更完整的名字缩小范围。|Enter more of the player’s name to narrow your search.
+没有找到匹配的球员。|No players found.
+效力球队|Team
+球队分段|Team splits
+赛季账本 · 球队档案不全|Season totals · Team splits unavailable
+这一赛事阶段尚无出场记录。|No appearances in this competition.
+比赛档案读取失败。|Could not load the game log.
+重试|Retry
+本季实际站位 · 分钟|Minutes by position this season
+正在读取已完成的比赛档案…|Loading completed games…
+赛前资料|Pregame report
+总保障|Total guaranteed
+选项|Option
+签约窗口|Signing window
+可谈一年底薪|Open to a one-year minimum deal
+放弃匹配|Decline to match
+剩余中产额度|Remaining MLE
+中产资格待核验。|MLE eligibility unverified.
+撤回资质报价|Withdraw qualifying offer
+撤回预设意向|Withdraw preliminary offer
+剩余|Remaining
+待签|Unsigned
+待签让价|Asking price reduction
+没有符合筛选条件的球员。|No players match your filters.
+开启自由市场报价轮次|Open free agency
+受限报价单窗口已关闭|The offer sheet window has closed.
+接受后原队可在匹配期限内保留球员。|The original team can keep the player by matching the accepted offer before the deadline.
+该球员当前不可报价。|You cannot make this player an offer right now.
+自由球员谈判|Free agent negotiations
+体重及体脂达标|Weight and body fat targets
+场均至少 20 分|Average at least 20 PPG
+三分命中率至少 40%|Shoot at least 40% from three
+附加年度奖金（美元）|Annual incentives ($)
+年度奖金 · 体重体脂|Annual bonus · Weight and body fat
+每季结算。模拟体重偏差不超过 3%，体脂增幅不超过 1.5 个百分点。两项数据奖励均需常规赛出场 58 场，三分还需出手 100 次。|Paid after each season. Weight must stay within 3% of target and body fat may rise by at most 1.5 percentage points. Both performance bonuses require 58 regular-season games. The shooting bonus also requires 100 three-point attempts.
+体型奖励和上季已达标项目计入工资帽。非预期奖金上限为基本工资的|Conditioning incentives and bonuses earned last season count against the cap. The limit on unlikely bonuses as a share of base salary is
+底薪和外队受限报价单不可用。|Unavailable for minimum deals and offer sheets to other teams’ restricted free agents.
+薪级百分比（80–120）|Rookie scale percentage (80–120)
+确认放弃工资帽权利|Renounce rights?
+此操作会从本队账本移除对应权利，并影响后续签约。|Renouncing these rights removes the cap hold and affects future signings.
+确认放弃|Renounce rights
+工资帽账本已更新|Team payroll updated
+确认撤回资质报价|Withdraw qualifying offer?
+球员将成为完全自由球员。本操作保留鸟权及相应工资帽占位。|The player will become an unrestricted free agent. You retain his Bird rights and cap hold.
+确认撤回|Confirm withdrawal
+资质报价已撤回|Qualifying offer withdrawn
+选秀决定已存档|Draft pick saved
+请分别勾选两队送出的资产|Select the assets each team will send.
+确认选秀权报价|Confirm draft pick offer
+确认保留|Retain rights
+已保留签约权|Draft rights retained
+请检查报价通道与合同条款。|Review your signing exception and contract terms.
+无法预览。请检查报价通道与合同条款后重试。|Preview unavailable. Check the signing exception and contract terms, then try again.
+赛季包过大|Season pack too large
+确认导入赛季包|Import season pack?
+确认导入|Confirm import
+赛季包已导入当前宇宙|Season pack imported into the current timeline
+存档文件过大|Save file too large
+已重放校验存档并建立独立时间线|Save verified by replay. A separate timeline has been created.
+分支|Branch
+新节点包含比赛进度、随机数状态、操作记录和全联盟技术统计。建立后会进入副本。|The new timeline includes game progress, random state, decision history and league stats. You’ll switch to the copy when it’s ready.
+仅供测试：使用标记的估算薪资|Test mode only · Use estimated salaries where indicated
+本赛季已无本队待赛场次。|Your team has no more games this season.
+当前合同依据|Contract sources
+高置信|High confidence
+骑士选秀前合同档案|Cavaliers pre-draft contract records
+同期市场公告|Free agency announcements
+逐日交易记录|Daily transaction log
+国王队年鉴|Kings media guide
+同期报道|Contemporary reports
+骑士公告|Cavaliers announcement
+迪奥普选项记录|Diop option history
+迪奥普年薪表|Diop salary history
+开局已自由|Free agent at the start
+伤停|Out
+带伤可出场|Available with an injury
+空间投射|Floor spacer
+护筐|Rim protection
+同期名单测量|Listed measurements
+总分钟由场均时间估算|Total minutes estimated from minutes per game
+交叉核对的年薪|Verified annual salary
+选项年度|Option year
+历史报道估算|Estimate from contemporary reporting
+年资底薪（1–2 年）|Veteran minimum (1–2 years)
+一年底薪|One-year minimum
+每年薪资（美元）|Annual salary ($)
+底薪按年资计算。确认后，球员可接受或拒绝；受限球员的原队可匹配。|The minimum depends on years of service. Once you confirm, the player can accept or decline. The original team can match a restricted free agent’s offer.
+可用帽下空间|Available cap room
+原队续约额度|Re-signing limit
+顶薪|Maximum salary
+已执行|Exercised
+已拒绝|Declined
+鸟权|Bird rights
+清空所有筛选|Clear all filters
+搜寻|Search
+筛选范围内没有可交易的同名球员。|No trade-eligible players match that name and your filters.
+符合筛选的目标球员|Matching trade targets
+搜索|Search
+对手愿意谈|Other team willing to negotiate
+己方总经理不建议|Your GM advises against it
+净值|Net value
+双方估值均支持|Both teams see value
+规则限制明细|Trade restrictions
+可谈的反报价|Possible counteroffers
+己方额外送出|Additional outgoing assets
+审阅反报价|Review counteroffer
+受条件限制的方案|Conditional proposals
+可计入的薪资匹配额度|Eligible salary for matching
+重新核验|Recheck
+需要球员同意，须重新核验|Player consent required. Check again.
+当前不可提交|Cannot be submitted yet
+符合规则但对手拒绝的方案|Legal trades the other team declined
+对手净估值|Other team’s net value
+新秀培养净值|Prospect development value
+主要资产降档成本|Cost of downgrading the centerpiece
+未来首轮运作成本|Cost to future first-round flexibility
+本交易不能转移|Not transferable in this trade
+空名单占位|Incomplete roster charge
+首轮签占位|First-round cap hold
+报价单|Offer sheet
+中产报价单|MLE offer sheet
+中产类型|MLE type
+帽下|Under the cap
+非纳税|Non-taxpayer
+纳税|Taxpayer
+硬工资帽|Hard cap
+比赛技术统计|Box score
+比赛档案|Game archive
+历史纪录|Records
+球员生涯档案|Career archive
+组织进攻|Run the offense
+Bender 2003–04 年薪档案|Bender’s 2003–04 salary record
+后续转队核对|Subsequent transaction history
+等新赛季薪资年开始后重新审阅。|Review again at the start of the new salary cap year.
+名单身高|Listed height
+垂直弹跳|Vertical leap
+敏捷测试|Lane agility
+冲刺|Three-quarter court sprint
+卧推|Bench press
+该报价单需要更多保障年|This offer sheet needs more guaranteed years.
+本队当前未保留中产额度|No MLE reserved
+球探评估|Scouting report
+即战力估计|Current rating estimate
+模拟生涯场均|Career averages
+本次出场决定已保存|Availability decision saved
+中产余额|Remaining MLE
+若签约：帽下空间|Cap space after signing
+薪级百分比|Rookie scale percentage
+工资帽金额待核验|Cap hit unverified
+球员会考虑角色及年限。|The player considers his role and the length of the contract.
 `.trim();
 const words=new Map(dictionary.split('\n').map(row=>row.split('|')));
 const keys=[...words.keys()].sort((a,b)=>b.length-a.length);
@@ -1842,7 +2233,32 @@ const originals=new WeakMap();
 function phrases(value){
   return value
     .replace(/(\d{4}) 年 (\d+) 分钟/g,'$1 · $2 min')
-    .replace(/与 ([\d-]+) 记录相比：中位数 (.+?)，上沿 (.+?)。评估依据变化：年龄 (.+?) 岁（预测会重新计算剩余成长年限）；比赛样本 (.+?)；估计范围(收窄|扩大)，半宽 (.+?)。/g,'Since $1 · Median $2, ceiling $3. Age $4 changes the development window. Sample $5. Margin of error $7.')
+    .replace(/^席位 (\d+) (球员|分钟)$/,(_,slot,type)=>'Slot '+slot+' · '+(type==='球员'?'Player':'Minutes'))
+    .replace(/^目标合计 (\d+) 分钟$/,'Total minutes $1')
+    .replace(/^(\d+) 回合事件$/,'$1 plays')
+    .replace(/(\d+) 场 · (\d+) 分(?= ·|$)/g,'$1 GP · $2 PTS')
+    .replace(/^(.+?) · (篮下|中投|三分) · (命中|未中|犯规)/,(_,play,area,result)=>play+' · '+({篮下:'At the rim',中投:'Mid-range',三分:'Three-pointer'})[area]+' · '+({命中:'Made',未中:'Missed',犯规:'Foul'})[result])
+    .replace(/^(.+?) · 失误$/,'$1 · Turnover')
+    .replace(/^赛季覆盖至 ([\d–-]+)。/,'Season data through $1. ')
+    .replace(/^对手 (.+?) · 配置仅用于本轮系列赛。/,'vs. $1 · Applies to this series only. ')
+    .replace(/^(.+?) (晋级|夺冠) · (.+?) 出局 · 第 (\d+) 场终结系列赛$/,(_,team,result,opponent,n)=>team+(result==='夺冠'?' wins the title over ':' eliminates ')+opponent+' in '+n+' games')
+    .replace(/^(.+?) 在(.+?)以 (\d+–\d+) 负于 (.+?)。本赛季没有本队剩余比赛。$/,'$1 lost to $4 in the $2, $3. Your season is over.')
+    .replace(/常规赛证据已于 ([\d-]+) 冻结。/g,'Voting uses regular-season stats through $1. ')
+    .replace(/第 (\d+) 节/g,(_,n)=>n<=4?'Q'+n:'OT'+(n-4))
+    .replace(/(两|三)罚(\d+)中/g,(_,n,h)=>h+'–'+(n==='三'?3:2)+' FT')
+    .replace(/(篮下|中投|三分)(命中|未中)/g,(_,area,result)=>(result==='命中'?'makes':'misses')+({篮下:' at the rim',中投:' a mid-range jumper',三分:' a three'})[area])
+    .replace(/ · 主 (\d+) \/ 客 (\d+)/g,' · Home $1 / Away $2')
+    .replace(/(\d+) 分钟(?=\s*·|$)/g,'$1 min')
+    .replace(/(?:原约)?前(\d+)保护（(\d+)）/g,'Top-$1 protected ($2)')
+    .replace(/(\d+) \/ (\d+) 人 · 常规赛至少 (\d+) 人。/g,'$1/$2 players · Minimum regular-season roster of $3')
+    .replace(/与 ([\d-]+) 记录相比：中位数 (.+?)，上沿 (.+?)。/g,'Since $1 · Median $2, ceiling $3. ')
+    .replace(/评估依据变化：/g,'Updated inputs · ')
+    .replace(/年龄 (\d+) → (\d+) 岁（预测会重新计算剩余成长年限）/g,'Age $1 → $2 (development window updated)')
+    .replace(/考察 (\d+) → (\d+) 次/g,'Visits $1 → $2')
+    .replace(/比赛样本 (.+?) (\d+) → (.+?) (\d+) 分钟/g,'Minutes sampled $1 $2 → $3 $4')
+    .replace(/估计范围(收窄|扩大)，半宽 (.+?)。/g,(_,d,delta)=>'Margin of error '+(d==='收窄'?'narrowed':'widened')+' (±'+delta+').')
+    .replace(/首次记录前没有可比较的报告。年龄 (\d+) 岁，(.+?)样本 (\d+) 分钟，考察 (\d+) 次。/g,'First report · Age $1 · $2 sample $3 min · $4 visits.')
+
     .replace(/在第 (\d+) 顺位选择 (.+?)。/g,' selects $2 with pick No. $1.')
     .replace(/赢得 ([\d–-]+) 总冠军/g,'won the $1 championship')
     .replace(/ \/ 年。/g,' per year.')
@@ -1853,7 +2269,6 @@ function phrases(value){
     .replace(/比赛日 ([\d-]+)。可以逐回合执教，也可以推进至下一场本队比赛。/g,'Game day · $1. Coach possession by possession or skip to your next game.')
     .replace(/按登记位置分配比重，.*?最多转移 (\d+) 个百分点。按 (\d+) 年.*?校正 (\d+)%，该位置校正 ([-+\d.]+) 分。.*?显示比重四舍五入。/g,'OVR uses listed position and shifts up to $1 percentage points per group to reflect individual strengths. Adjusting for $3% of the $2 position gap gives $4 points. Temporary roles, awards and usage add no bonus. Weights are rounded.')
     .replace(/(?:体型基于生涯登记资料和模拟变化|使用当前身高和体重|缺失的身高或体重按位置估计)。速度、敏捷、力量、弹跳有 (\d+) \/ 4 项参考体测，其余为估算。扣篮分项参与篮下判定，不代表扣篮统计。/g,'Measurements may include estimates. Combine data informs $1 of 4 athletic ratings. The rest are estimates. Dunk ratings affect finishing at the rim and do not count dunks.')
-    .replace(/与 ([\d-]+) 记录相比：中位数 (.+?)，上沿 (.+?)。评估依据变化：年龄 (.+?) 岁（预测会重新计算剩余成长年限）；估计范围(收窄|扩大)，半宽 (.+?)。/g,'Since $1 · Median $2, ceiling $3. Age $4 changes the development window. Margin of error $6.')
     .replace(/每36分钟/g,'Per 36 minutes').replace(/资料来源为 (.+?) 赛季统计。/g,' Season stats from $1.')
     .replace(/(\d+) 分 \/ /g,'$1 PTS / ').replace(/观察 (\d+ \/ \d+) 次/g,'Visits $1')
     .replace(/初访能力区间约 ±(\d+) 分/g,'Initial margin of error ±$1')
@@ -1890,13 +2305,26 @@ export function translate(value){
     return (/[a-z0-9]/i.test(left)?' ':'')+word+(/[\p{Script=Han}a-z0-9]/iu.test(right)?' ':'');
   }).replace(/。/g,'.').replace(/，/g,', ').replace(/、/g,', ').replace(/（/g,' (').replace(/）/g,')').replace(/：/g,': ').replace(/；/g,'. ').replace(/ {2,}/g,' ');
 }
+// Leave user-created timeline titles untouched, including those containing basketball terms.
+function translateNode(node,raw){
+  if(!han.test(raw))return raw;
+  const parent=node.parentElement;
+  const title=name=>/^(?:新宇宙|原始时间线|\d{4}-\d{2}-\d{2} · 分支)$/.test(name)?translate(name):name;
+  if(parent?.id==='branch'){
+    const split=raw.lastIndexOf(' · 引擎 ');
+    if(split>=0)return title(raw.slice(0,split))+translate(raw.slice(split));
+  }
+  if(parent?.tagName==='TD'&&parent.cellIndex===0&&parent.closest('.timeline-list'))return title(raw);
+  if(parent?.tagName==='STRONG'&&parent.closest('#detail')?.querySelector('[data-action="confirmBranchTrash"]'))return title(raw);
+  return translate(raw);
+}
 function apply(node,attr=null){
   const value=attr?node.getAttribute(attr):node.data;
   if(!value)return;
   const remembered=originals.get(node)??{};
   const key=attr??'text',before=remembered[key];
   const raw=before&&value===before.after?before.raw:value;
-  const translated=english?translate(raw):raw;
+  const translated=english?(attr?translate(raw):translateNode(node,raw)):raw;
   if(value!==translated){
     if(attr)node.setAttribute(attr,translated);else node.data=translated;
   }
