@@ -1,6 +1,6 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.34';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.34';
+import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.35';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.35';
 
 const own=(w,g)=>g.home===w.club||g.away===w.club;
 const regular=(w,g)=>own(w,g)&&!g.playIn&&!g.series;
@@ -142,6 +142,9 @@ export function desk(w,run,en){
   let heading,why,links;
   if(w.league?.paused?.length){
     heading=t('推进已暂停','Action needed');why=t('请先处理上方中断事件。比赛进度已保留。','Review the alert above to resume. Your progress is saved.');links=center;
+  }else if(w.live?.exhibition){
+    heading=t('全明星赛','All-Star Game');why=w.live.date+' · '+t('东部对阵西部','East vs. West');
+    links=nav(t('返回全明星现场','Resume All-Star Game'),'game','btn');
   }else if(w.phase==='draft'){
     heading=t('从选秀室开始','Start in the draft room');why=t('亲自挑选未来核心，或把选秀和合同交给总经理，直接进入布阵。','Choose a prospect yourself or hand the draft and contracts to the GM, then set your lineup.');
     links=(w.draftStage&&club.office?btn(t('委托选秀与签约','Delegate draft & contracts'),'delegate','','btn'):'')+nav(t('亲自选秀','Draft manually'),'draft');
@@ -150,6 +153,7 @@ export function desk(w,run,en){
     heading=(next.home===w.club?'vs. ':'@ ')+(rival?.name??next.away);
     why=next.date+' · '+(w.live?t('继续进行中的比赛。','Continue the game in progress.'):t('先分配 240 分钟。提速会增加回合，外线施压会给禁区留下空间。推进会先模拟此前的联盟赛程，遇待办暂停。','Allocate 240 minutes. Playing faster adds possessions. Pressuring the perimeter can expose the paint. Earlier games run first. Alerts pause play.'));
     links=btn(w.live&&!own(w,w.next??{})?t('前往本队比赛','Go to team game'):t('模拟本队全场','Sim team game'),'teamGame','','btn')+plan+center;
+    if(w.canJumpAllStar)links+=btn(t('跳入全明星赛','Jump In · All-Star Game')+' · '+w.starGame,'advance','jumpAllStar');
   }else{
     const choices={
       leagueVote:[t('理事会表决','League vote'),t('审议可能改变联盟规则的提案。','Review proposed rule changes.'),'inbox'],

@@ -648,10 +648,29 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .career-grid :is(th,td):first-child{position:sticky;left:0;background:#f7ecd5;font-weight:bold;text-align:left;z-index:1}
 .career-grid .total td,.career-grid .total td:first-child{background:#102b4c;color:white;font-weight:700}
 .career-grid .mean td{border-top:2px solid #c99b50}
-.gym-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(295px,30%),100%),1fr));gap:14px}
-.gym-grid section{display:flex;flex-direction:column;align-items:start;background:#fcf5e9;padding:16px;border-radius:9px;border:1px solid #e3cfaf}
-.gym-grid h3{margin:0;font-size:18px}
-.gym-grid strong{flex:1;color:#850034}
+.gym-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(max(252px,23%),100%),1fr));gap:16px;align-items:stretch}
+.gym-grid section{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:linear-gradient(155deg,#fff 30%,#fcf5e9);box-shadow:0 3px 8px #49371c0c}
+.camp-art{position:relative;isolation:isolate;aspect-ratio:16/9;width:100%;background:var(--navy)}
+.camp-art:after{content:'';position:absolute;inset:auto 0 -3px;height:4px;background:linear-gradient(116deg,var(--wine) 0 72%,var(--gold) 72% 94%,var(--navy) 94% 100%)}
+.camp-art img,.camp-floor{display:block;position:absolute;inset:0;width:100%;height:100%}
+.camp-art img{object-fit:cover}
+.camp-floor{opacity:.9}
+.camp-floor-mark{display:block;position:absolute;width:32%;left:34%;top:85.5%;transform:translateY(-50%) scaleY(.41)}
+.camp-floor-mark .club-badge{display:block;width:100%;aspect-ratio:1}
+.camp-tab{display:flex;align-items:center;gap:5px;position:absolute;top:10px;left:0;background:var(--navy);color:white;padding:3px 14px 3px 6px;font-size:10px;letter-spacing:.12em;border-bottom:2px solid var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.gym-grid [data-camp="protect"] .camp-tab{left:auto;right:0;padding:3px 6px 3px 14px;clip-path:polygon(0 0,100% 0,100% 100%,9px 100%)}
+.camp-tab .club-badge{width:25px;height:25px;background:#fff;border-radius:50%;padding:2px}
+.camp-body{flex:1;display:flex;flex-direction:column;padding:17px 15px 12px}
+.gym-grid h3{margin:0;color:var(--navy);font-size:18px;line-height:1.3}
+.camp-body p{margin:5px 0 10px;font-size:14px;color:var(--muted)}
+.camp-body strong{color:var(--wine-deep);font-size:15px;line-height:1.5;margin:0 0 10px}
+.camp-body footer{font:inherit;letter-spacing:normal;margin-top:auto;padding:11px 0 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.camp-body footer .sub{font-size:13px;line-height:1.5;margin:0;font-variant-numeric:tabular-nums}
+.camp-body footer .btn{padding:8px 12px;min-height:36px;max-width:100%}
+.camp-limits{margin:0 0 10px;border-left:3px solid var(--gold);background:#f6eddd;padding:7px 9px;font-size:13px;color:#533c24;line-height:1.55}
+.camp-limits span{display:block}
+.rep .camp-limits{margin-top:10px}
+@media(max-width:620px){.gym-grid{gap:14px;grid-template-columns:1fr}}
 .practice-log{padding:10px 14px;background:#f9e9c4;border-left:4px solid #8c0738}
 @media(max-width:660px){.directory-heading{flex-wrap:wrap}.grade27 b{font-size:26px}}
 
@@ -794,6 +813,16 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .cal-dot.fixture{background:#e33742}.cal-dot.allstar{background:#ffcb05;box-shadow:0 0 0 1px #bf9300}.cal-dot.deadline{background:#2379eb}
 .cal-detail:empty{display:none}
 .cal-detail span:first-child{font-weight:bold}
+.star-entry{margin:.8rem 0;padding:.8rem 1rem;border-left:4px solid var(--gold);background:#faf2df;border-radius:5px}
+.star-entry .controls{align-items:center;margin:.55rem 0 0}
+.star-live .controls{margin-top:1rem}
+.star-live{margin-bottom:16px}
+.star-live .feed{max-height:22rem}
+.star-live .stamp{white-space:nowrap;min-width:5.7rem;text-align:center}
+.star-live .score,#starReplay .score{font-variant-numeric:tabular-nums}
+#starReplay input[type=range]{display:block;width:100%;padding:0;accent-color:var(--wine)}
+#starReplay section p{min-height:3em;margin:1rem 0}
+#starReplay .controls,.star-live .controls,.star-entry .controls{flex-wrap:wrap}
 .edition31{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 18px}
 .edition31 .news-story{border:1px solid var(--line,#e4d8c4);border-radius:8px;padding:16px;margin:0}
 .edition31 .news-story:first-child{grid-column:1/-1;border-left:5px solid var(--gold,#ffb81c);background:linear-gradient(110deg,#fff5df,transparent)}

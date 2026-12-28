@@ -1,4 +1,4 @@
-import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.34';
+import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.35';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];

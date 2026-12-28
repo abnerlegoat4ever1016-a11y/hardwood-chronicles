@@ -1,6 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.34';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.34';
-import {isEnglish} from './locale.js?v=0.9.18.34';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.35';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.35';
+import {isEnglish} from './locale.js?v=0.9.18.35';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.35';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -231,8 +232,9 @@ export function ecosystem(w,data,edition=null){
   const c=data.calendar;
   const events=data.allStars.slice().reverse().map(a=>'<details><summary>'+a.date+(a.score?' · 东部 '+a.score[0]+' / 西部 '+a.score[1]:'')+
     '</summary>'+(a.teams?['E','W'].map(conf=>'<p><strong>'+conf+'</strong> · '+a.teams[conf].starters.map(id=>name(w,id)).join(', ')+' · 替补 '+a.teams[conf].reserves.map(id=>name(w,id)).join(', ')+'</p>').join(''):'')+
-    (a.unavailable?'<p>'+esc(a.unavailable)+'</p>':'')+(a.mvp?'<p>MVP · '+name(w,a.mvp)+'</p>'+btn('Exhibition box score','starBox',a.year):'')+'</details>').join('');
+    (a.unavailable?'<p>'+esc(a.unavailable)+'</p>':'')+(a.mvp?'<p>MVP · '+name(w,a.mvp)+'</p>':'')+
+    (a.score?starArchive(a.year,a.replay):'')+'</details>').join('');
   const ballot=starBallot(w,data);
-  return card('全明星赛日程',(c?'<p>比赛日期 '+c.game+' · 投票日期 '+c.voteOpen+' 至 '+c.voteClose+'</p>':'<p>当前引擎没有全明星记录。</p>')+ballot+events)+
+  return card('全明星赛日程',starEntry(w)+(c?'<p>比赛日期 '+c.game+' · 投票日期 '+c.voteOpen+' 至 '+c.voteClose+'</p>':'<p>当前引擎没有全明星记录。</p>')+ballot+events)+
     '<div class="twocol">'+power+media+'</div><div class="twocol">'+races+'</div>'+weekly;
 }
