@@ -28,16 +28,18 @@ export function statCells(s,averages=false,{preserveMissing=false}={}){
     percentage(fg+.5*three,fa),percentage(n('pts'),2*(fa+.44*n('fta')))];
 }
 
+// Finals are a subset of the postseason; never use all playoff totals for this split.
+export const inCompetition=(row,phase)=>phase==='finals'?row.phase==='playoffs'&&row.finals===true:row.phase===phase;
 export function playerSeasonRows(world,id,phase,gameRows){
   const totals=new Map();
   const seasonKey=phase==='playoffs'?'post':'season';
-  for(const season of [world,...(world.history??[])]){
+  if(phase!=='finals')for(const season of [world,...(world.history??[])]){
     const stats=season[seasonKey]?.[id];
     if(stats?.gp>0)totals.set(season.year??2003,stats);
   }
   const played=new Map();
   for(const game of gameRows){
-    if(game.status!=='played'||game.phase!==phase||!game.line)continue;
+    if(game.status!=='played'||!inCompetition(game,phase)||!game.line)continue;
     if(!played.has(game.year))played.set(game.year,new Map());
     const clubs=played.get(game.year);
     if(!clubs.has(game.team))clubs.set(game.team,[]);

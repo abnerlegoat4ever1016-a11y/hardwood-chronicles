@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.38';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.38';
-import {isEnglish} from './locale.js?v=0.9.18.38';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.38';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.39';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.39';
+import {isEnglish} from './locale.js?v=0.9.18.39';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.39';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -18,11 +18,12 @@ const sorted=(entries,key,dir,read)=>entries.sort(([a,x],[b,y])=>{
 });
 export function dashboard(w,state){
   const advanced=state.data,mode=state.mode,visible=mode==='teams'?teamFields:leagueFields;
+  const years=[...new Set([w.year??2003,...(w.history??[]).map(x=>x.year)])].sort((a,b)=>b-a);
   const wrap=body=>'<div class="page-head"><h1 class="page-title">进阶数据</h1>'+
     '<p class="sub" data-hint>效率优先按回合记录计算，其余依据技术统计估算。— 表示不可用。</p></div>'+
     '<section class="card">'+body+'</section>';
   const controls='<form id="analyticsForm" class="controls">'+
-    select('year','赛季',[[w.year??2003,w.year??2003],...(w.history??[]).filter(x=>x.year!==w.year).map(x=>[x.year,x.year])],state.year??w.year)+
+    select('year','赛季',years.map(y=>[y,y+'–'+(Number(y)+1)]),state.year??w.year)+
     select('phase','阶段',[['regular','常规赛'],['playoffs','季后赛']],state.phase)+
     select('team','球队',[['','所有球队'],...Object.values(w.teams).map(t=>[t.id,t.name])],state.team)+
     select('mode','视图',[['players','球员'],['teams','球队'],['lineups','阵容与在场／离场']],state.mode)+

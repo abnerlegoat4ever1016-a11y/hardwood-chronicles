@@ -1,4 +1,4 @@
-import {btn,esc,player} from './views.js?v=0.9.18.38';
+import {btn,esc,player} from './views.js?v=0.9.18.39';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -98,6 +98,13 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
     const played=Object.keys(r.byPhase).filter(k=>r.byPhase[k]?.gp);
     const splits=[...(played.length>1?[['',r.totals]]:[]),...played.map(k=>[k,r.byPhase[k]])];
     if(!splits.length)return '<p>'+none+'</p>';
+    const direct=r.direct;
+    const guarded=direct?.games?'<div class="direct39" data-raw>'+[0,1].map(i=>{
+      const total=direct.attempts[i];
+      const pair=pairLabel(i?q.player:q.rival,i?q.rival:q.player);
+      return '<div><span>'+esc(pair)+'</span><strong>'+statValue('fg',direct.fg[i])+'</strong><small>'+
+        (total?direct.makes[i]+' / '+total:tr('No attempts','无出手'))+'</small></div>';
+    }).join('')+'</div>':'<p class="empty">'+tr('No defensive matchup data on record.','暂无直接对位记录。')+'</p>';
     const lines=splits.flatMap(([key,group])=>['a','b'].map((side,i)=>{
       const line=group?.[side];
       const other=group[i?'a':'b'];
@@ -112,6 +119,7 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
     }));
     return '<p class="sub">'+tr('Per game. Red indicates the lower average, including turnovers. Direct matchups show makes / attempts by the guarded player. A dash means unavailable.','计数项按场均显示，红色表示数值较低（含失误）。下方按防守人列出对方投中 / 出手，仅统计有明确对位的投篮。— 表示缺少记录。')+'</p>'+
       table([tr('Phase','赛事'),tr('Player','球员'),'GP','W','L','W%',...['pts','reb','ast','stl','blk','tov','sec','fg','threePct','ft','ts'].map(k=>label(stats[k]))],lines)+
+      '<h3>'+tr('FG% vs. primary defender','直接对位下的总命中率')+' <small>'+tr('Games tracked','有记录场次')+' '+(direct?.games??0)+' / '+r.total+'</small></h3>'+guarded+
       (r.series.length?'<h3>'+tr('Playoff series','季后赛系列赛')+'</h3>'+series(r.series):'')+'<h3>'+tr('Qualifying games','交锋比赛')+'</h3>'+games(r,true);
   };
   const records=r=>{

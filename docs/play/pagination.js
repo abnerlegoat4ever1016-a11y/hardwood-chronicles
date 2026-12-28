@@ -32,14 +32,25 @@ export function createPager(main,english) {
   const t=(zh,en)=>english()?en:zh;
   const find=key=>main.querySelector(key);
   const memo=new Map();
+  // Each column can span a page boundary independently. Round just the exposed
+  // portion of a continuing card without changing the measured row heights.
+  const panelBounds=[];
+  function roundEdges(start,end){
+    for(const {el,top,bottom} of panelBounds){
+      const a=Math.max(0,start-top),b=Math.max(0,bottom-end);
+      if(bottom>start&&top<end&&(a||b))el.style.clipPath='inset('+a+'px 0 '+b+'px 0 round var(--corner39))';
+      else el.style.removeProperty('clip-path');
+    }
+  }
   let key='', section='', record, area, clip, paper, strip, pages=[], rowPage, frame, lastTop=0;
   const book=key=>memo.get(key)??{at:0,first:0,tab:''};
   const act=(id,label,disabled=false)=>'<button type="button" class="alt" data-turn="'+id+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
   const number=(n)=>Math.max(0,Math.min(n,pages.length-1));
+  const localScroll='[data-local39],[data-scroll39],.pd-sheet,.duel-picker,.unit39,.pd-years';
   function wideTables(){
     const box=clip.getBoundingClientRect();
     return [...paper.querySelectorAll('.tablewrap,.table-wrap')].filter(el=>{
-      if(!el.clientWidth||el.scrollWidth<=el.clientWidth+1||el.closest('details:not([open])>:not(summary),[hidden]'))return false;
+      if(el.closest(localScroll)||!el.clientWidth||el.scrollWidth<=el.clientWidth+1||el.closest('details:not([open])>:not(summary),[hidden]'))return false;
       const r=el.getBoundingClientRect();
       return r.top<box.bottom&&r.bottom>box.top;
     });
@@ -101,6 +112,7 @@ export function createPager(main,english) {
     lastTop=from-inset;
     clip.style.height=(rowPage?area.clientHeight:Math.min(area.clientHeight,to-from+inset))+'px';
     paper.style.top=-lastTop+'px';
+    roundEdges(lastTop,to);
     const range=rowPage?(record.first+1)+'–'+Math.min(rowPage.total,record.first+rowPage.size)+' / '+rowPage.total:'';
     const focused=strip.contains(document.activeElement)?document.activeElement.dataset.turn:'';
     strip.innerHTML='<span class="leaf-range">'+range+'</span>'+
@@ -123,6 +135,8 @@ export function createPager(main,english) {
   };
   function measure(){
     if(!area?.isConnected||!area.clientHeight)return;
+    for(const {el} of panelBounds)el.style.removeProperty('clip-path');
+    panelBounds.length=0;
     const adaptive=!['dashboard','legacy','playoffs'].includes(section);
     const old=paper.querySelector('.repeat-head');
     if(old){old.classList.remove('repeat-head');old.style.removeProperty('transform');}
@@ -133,8 +147,15 @@ export function createPager(main,english) {
       paper.style.setProperty('--desk-room',Math.max(0,h-8)+'px');
       return h;
     }
-    const hidden=el=>el.closest('details:not([open])>:not(summary),[hidden]');
+    const hidden=el=>el.closest('details:not([open])>:not(summary),[hidden],'+localScroll);
     let H=sizePaper();
+    rowPage=null;
+    if(adaptive&&section!=='stats'&&paper.getBoundingClientRect().height<=H+.5&&
+      ![...paper.querySelectorAll('.tablewrap,.table-wrap')].some(e=>!hidden(e)&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)){
+      // Fixed desks already fit. Do not measure every cell or re-create an unused pager.
+      pages=[{from:0,to:H}];record.at=0;lastTop=0;
+      paper.style.top='0px';clip.style.height=H+'px';strip.replaceChildren();return;
+    }
     if(adaptive){
       const long=paper.getBoundingClientRect().height>H+0.5;
       if(long||paper.querySelector('.league-ranking')?.clientWidth||[...paper.querySelectorAll('.tablewrap,.table-wrap')].some(e=>!hidden(e)&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)){
@@ -189,7 +210,10 @@ export function createPager(main,english) {
       if(hidden(el)||!el.offsetHeight||el.closest('table'))continue;
       const b=bounds(el,y);
       b.atomic=el.matches('button,input,select,textarea,summary,h1,h2,h3,h4,p');
-      if(el.matches('.card')&&b.bottom-b.top>H*(adaptive?1:.75))continue;
+      if(el.matches('.card')){
+        panelBounds.push({el,top:b.top,bottom:b.bottom});
+        if(b.bottom-b.top>H*(adaptive?1:.75))continue;
+      }
       if(adaptive&&el.matches('.card,.news-story,.whole38,[data-whole38],.camp-card,.season-grid,.log-row,.listrow'))b.atomic=true;
       if(adaptive&&el.matches('h2,h3,h4,.panelhead')&&el.nextElementSibling){
         const next=el.nextElementSibling;
@@ -245,11 +269,6 @@ export function createPager(main,english) {
     clip=document.createElement('div');clip.className='leaf-clip';
     paper=document.createElement('div');paper.className='leaf-paper';
     for(const node of [...main.childNodes])if(node!==heading)paper.append(node);
-    // Opposing trade packages may have different text heights. Align
-    // each pair on a common grid row so the pager can break between assets.
-    if(name==='trade')for(const card of paper.querySelectorAll('.twocol>.card:has(.trade-option)')){
-      card.style.setProperty('--asset-rows',card.childElementCount);
-    }
     clip.append(paper);area.append(clip);
     strip=document.createElement('div');strip.className='leaf-controls';strip.dataset.raw='';
     const toolbar=document.createElement('div');toolbar.className='leaf-tools';toolbar.dataset.raw='';
@@ -306,7 +325,7 @@ export function createPager(main,english) {
     if(e.target.matches('select[data-turn]'))show(Number(e.target.value));
   });
   main.addEventListener('focusin',e=>{
-    if(!paper?.contains(e.target)||rowPage)return;
+    if(!paper?.contains(e.target)||rowPage||pages.length<=1||e.target.closest(localScroll))return;
     const pos=bounds(e.target,paper.getBoundingClientRect().top);
     const p=pages[record.at];
     if(!p||pos.top>=p.from&&pos.bottom<=p.to)return;
@@ -314,7 +333,7 @@ export function createPager(main,english) {
     if(index!==-1)show(index);
   });
   document.addEventListener('keydown',e=>{
-    if(!['PageDown','PageUp'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]')||!record)return;
+    if(!['PageDown','PageUp'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,dialog,'+localScroll)||document.querySelector('dialog[open]')||!record)return;
     e.preventDefault();show(record.at+(e.key==='PageDown'?1:-1));
   });
   function reveal(el){

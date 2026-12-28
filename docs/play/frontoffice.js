@@ -1,5 +1,5 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.38';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.38';
+import {isEnglish as english31} from './locale.js?v=0.9.18.39';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.39';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -15,11 +15,18 @@ export function exchange(w,rival,finder=null,selected=null,tradeSeason=null) {
   const incoming=inquiries.map((offer,index)=>({offer,status:w.office.inquiryStatus?.[index]}));
   const current=incoming.filter(({status})=>status?.current!==false);
   const stale=incoming.filter(({status})=>status?.current===false);
+  const side=(code,key)=>'<section class="card trade-side39"><div class="panelhead"><h2>'+esc(team(code))+'</h2>'+
+    '<strong data-count39="'+key+'" data-raw></strong></div><div class="asset-scroll39" tabindex="0" data-local39 aria-label="'+esc(team(code))+'">'+assets(code,key)+'</div></section>';
+  const hasOffers=current.length||stale.length||w.market.tradeFeedback||counter;
   return '<div class="page-head"><h1 class="page-title">交易中心</h1><p class="sub" data-hint>组合球员、签约权、本届和未来选秀权。双方分别核算薪资、名额与连续首轮保障。</p></div>'+
     '<section data-plan="deals" data-tab-zh="交易协商" data-tab-en="Trade desk">'+
-    (open?'<div class="controls"><label>交易对手<select id="tradeTeam">'+Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>'<option value="'+t.id+'" '+(t.id===rival?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label></div><div class="twocol">'+card('本队送出',assets(w.club,'give'))+card(team(rival)+'送出',assets(rival,'receive'))+'</div><div class="controls">'+btn('审阅交易','reviewTrade','','btn')+'</div>':'<p class="note">当前不在可交易时段。</p>')+
-    (open?tradeFinder(w,finder):'')+
+    (open?'<div class="deal-board39"><div class="controls"><label>'+text38('交易对手','Trade partner')+'<select id="tradeTeam">'+Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>'<option value="'+t.id+'" '+(t.id===rival?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label>'+
+       btn(text38('审阅交易','Review trade'),'reviewTrade','','btn')+'</div><div class="sides39">'+side(w.club,'give')+side(rival,'receive')+'</div></div>':
+       '<p class="note">当前不在可交易时段。</p>')+'</section>'+ 
+    (open?'<section class="trade-extra39" data-local39 data-plan="finder" data-tab-zh="查找报价" data-tab-en="Find trades">'+tradeFinder(w,finder):'')+
     (open&&['0.9.4','0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.contractMode!=='estimated'?'<div class="controls">'+btn('建立估算合同测试分支','fork')+'</div>':'')+
+    (open?'</section>':'')+
+    (open&&hasOffers?'<section class="trade-extra39" data-local39 data-plan="incoming" data-tab-zh="对手报价" data-tab-en="Offers">':'')+
     (open&&current.length?card('对手主动报价',current.map(({offer})=>'<div class="listrow trade-row">'+terms(w,offer)+
       btn('审阅','rivalOffer',JSON.stringify(offer))+'</div>').join('')):'')+
     (open&&stale.length?card('已失效的历史报价','<details><summary>'+stale.length+' 条原始报价</summary>'+
@@ -27,7 +34,7 @@ export function exchange(w,rival,finder=null,selected=null,tradeSeason=null) {
         '<small>'+esc(offer.date??'')+' · '+esc(status.reason)+'</small></div>').join('')+'</details>'):'')+
     (open&&w.market.tradeFeedback?card('上次交易答复',negotiationView(w.market.tradeFeedback.recipient)):'')+
     (open && counter?card(team(counter.team)+'的还价',terms(w,counter)+btn('审阅还价','counter','','btn')):'')+
-    '</section><section data-plan="transactions" data-tab-zh="交易记录" data-tab-en="Trade history">'+card('交易记录',tradeHistory(w,tradeSeason))+'</section>';
+    (open&&hasOffers?'</section>':'')+'<section class="trade-extra39" data-local39 data-plan="transactions" data-tab-zh="交易记录" data-tab-en="Trade history">'+card('交易记录',tradeHistory(w,tradeSeason))+'</section>';
 }
 function tradeFinder(w,search){
   const value=(key,defaultValue='')=>search?.filters?.[key]??defaultValue;

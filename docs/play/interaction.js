@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.38';
-import {terms} from './frontoffice.js?v=0.9.18.38';
+import {btn,card,esc} from './views.js?v=0.9.18.39';
+import {terms} from './frontoffice.js?v=0.9.18.39';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -52,7 +52,7 @@ export function briefing(w,items=[]){
     return '<div class="listrow"><div><strong>'+esc(item.text)+'</strong>'+detail+'</div>'+action+'</div>';
   }).join(''));
 }
-export function dialogue(w,state){
+export function dialogue(w,state,briefs=[]){
   const pick=['player','agent'].includes(state.role);
   const people=pick?availablePlayers(w,state.role):[];
   const transcript=state.turns.map(t=>'<div class="listrow"><div><strong>'+esc(t.speaker)+'</strong><p data-raw>'+esc(t.text)+'</p>'+
@@ -84,9 +84,12 @@ export function dialogue(w,state){
       ['专项训练',personal?'你觉得自己该练什么？':'那他该练什么？'],personal?['鼓励','我相信你，加油！']:['补强','我们现在缺什么？']);
     examples[state.role]='本地会谈无需模型或外部接口。支持点名、追问近况、体力和训练。执行决定仍需确认。';
   }
+  const news=briefing(w,briefs)||card('管理简报','<p class="sub">暂无待处理事项。</p>');
   return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub" data-hint>本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
+    '<div class="front-office39"><div class="chat39">'+
     card('会谈',(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
-      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub" data-hint>'+esc(examples[state.role])+'</p>')+proposal+commitments;
+      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub" data-hint>'+esc(examples[state.role])+'</p>')+proposal+commitments+
+      '</div><div class="briefing39">'+news+'</div></div>';
 }
 export function providerForm(s){
   const list=[['offline','离线'],['openai','OpenAI'],['anthropic','Anthropic'],['local','本地兼容模型']];

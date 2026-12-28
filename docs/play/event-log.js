@@ -37,8 +37,11 @@ export function eventPanel(w,filters,english,esc){
  const yearField='<label>'+(english?'Calendar year ':'年份 ')+'<select id="logYear"><option value="">'+(english?'All years':'全部年份')+'</option>'+years.map(y=>'<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>';
  const tabs=pick('all',english?'All':'全部',kind==='all')+groups.map(g=>pick(g[0],label(g),kind===g[0],!counts[g[0]]&&kind!==g[0])).join('');
  const paging=nav(-1,english?'Previous':'上一页',page===0)+'<span aria-live="polite">'+(page+1)+' / '+pages+'</span>'+nav(1,english?'Next':'下一页',page+1>=pages);
- return '<section id="eventLog" class="card"><div class="panelhead" data-raw><h2>'+title+'</h2>'+yearField+'</div>'+
-   '<div class="log-tabs" role="group" data-raw aria-label="'+title+'">'+tabs+'</div><div class="log-pager" data-raw><span>'+n+(english?' events':' 条记录')+'</span>'+paging+'</div>'+
+ return '<section id="eventLog" class="card"><div class="panelhead" data-raw><h2>'+title+'</h2>'+yearField+
+   '<button type="button" class="link" data-action="leagueHeadlines">'+(english?'League headlines':'查看联盟新闻')+' →</button></div>'+
+   '<div class="log-tabs" role="group" data-raw aria-label="'+title+'">'+tabs+'</div>'+
+   '<div class="log-rows" role="region" tabindex="0" aria-label="'+title+'">'+
    (rows.map(({e,group})=>'<div class="log-row"><time>'+esc(e.date)+'</time><span data-raw class="log-tag log-'+group+'">'+label(groups.find(g=>g[0]===group))+'</span><span>'+esc(e.text)+'</span></div>').join('')||
-    '<p class="sub" data-raw>'+(english?'No events for these filters.':'当前条件下暂无记录。')+'</p>')+'</section>';
+    '<p class="sub" data-raw>'+(english?'No events for these filters.':'当前条件下暂无记录。')+'</p>')+
+   '</div><div class="log-pager" data-raw><span>'+n+(english?' events':' 条记录')+'</span>'+paging+'</div></section>';
 }

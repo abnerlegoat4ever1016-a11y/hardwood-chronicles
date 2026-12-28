@@ -42,6 +42,8 @@ export function shotMap(rows,benchmarks,t,ledger=0,compact=false){
     ['shortCenter','正面近投','Central short',band(132,250,-24,24),400,267],
     ['restricted','限制区','Restricted area','M268 0H532V82A132 132 0 0 1 268 82Z',400,174]
   ];
+  // A Finals split still compares to the season's full playoff field.
+  const baseline=rows.every(row=>row.phase==='playoffs')?t('联盟季后赛','League playoffs'):t('联盟','League');
   const paths=[],labels=[],items=[];
   for(const [key,zh,en,path,x,y] of cells){
     const z=zones[key]??{made:0,attempts:0},l=league[key];
@@ -49,7 +51,7 @@ export function shotMap(rows,benchmarks,t,ledger=0,compact=false){
     const avg=pct(l?.made,l?.attempts),expected=pct(z.expected,n);
     const gap=l?.attempts&&n?z.made/n-l.made/l.attempts:null;
     const index=!n?3:gap==null?4:gap>.03?0:gap<-.03?2:1;
-    const info=title+' · '+fg+' ('+count+') · '+t('预期','Expected')+' '+expected+' · '+t('联盟','League')+' '+avg;
+    const info=title+' · '+fg+' ('+count+') · '+t('预期','Expected')+' '+expected+' · '+baseline+' '+avg;
     paths.push('<path data-shot-cell="'+key+'" tabindex="0" aria-label="'+info+'" fill="'+colors[index]+'" d="'+path+'"><title>'+info+'</title></path>');
     labels.push('<text x="'+x+'" y="'+y+'" font-size="'+(key.endsWith('Corner')?15:19)+'">'+fg+
       '<tspan x="'+x+'" dy="21" font-size="'+(key.endsWith('Corner')?13:15)+'" font-weight="500">'+count+'</tspan></text>');

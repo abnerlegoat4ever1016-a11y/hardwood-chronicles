@@ -630,6 +630,19 @@ LeBron 生涯|LeBron’s Career
 弃权|Abstain
 确认理事会表决|Confirm board vote
 管理简报|Management briefing
+暂无待处理事项。|You're all caught up.
+季后赛决策待查看|Playoff decision pending
+本队季后赛赛后复盘待查看|Your playoff postgame report is ready
+查看季后赛|View playoffs
+请求复盘未兑现约定|Wants to revisit a missed commitment
+请求复盘战术约定|Wants to review the agreed game plan
+本队待选|Your pick
+查看顺位|View draft order
+查看议案|Review proposal
+查看球队选项|Review team options
+宣布告别赛季|Announced a farewell season
+宣布退役|Announced retirement
+新秀合同|Rookie contract
 模型设置|Model settings
 模型服务|Model provider
 对话对象|Speaker
