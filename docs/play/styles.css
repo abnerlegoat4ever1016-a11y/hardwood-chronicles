@@ -153,6 +153,10 @@ header>div{display:flex;align-items:center;gap:9px}
 .work>header{height:auto;min-height:60px;padding-block:10px;gap:8px 16px;flex-wrap:wrap}
 .work>header>div{flex-wrap:wrap;min-width:0;gap:6px 8px}
 .work>header .ghost{white-space:nowrap}
+@media(min-width:781px){
+  .work>header>div{margin-inline-start:auto;justify-content:flex-end}
+  .work>header .release-badge{order:1}
+}
 #crumb{overflow-wrap:anywhere}
 @media(max-width:780px){
   .work>header{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 16px}
