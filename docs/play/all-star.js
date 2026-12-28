@@ -1,5 +1,5 @@
-import {btn,card,esc,player,boxView} from './views.js?v=0.9.18.41';
-import {isEnglish} from './locale.js?v=0.9.18.41';
+import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.42';
+import {isEnglish} from './locale.js?v=0.9.18.42';
 
 const t=(zh,en)=>isEnglish()?en:zh;
 const title=()=>t('全明星赛','All-Star Game');
@@ -40,25 +40,36 @@ function scoreboard(score,q,seconds,label){
   const side=i=>'<div>'+conference(i)+'<strong>'+score[i]+'</strong></div>';
   return '<div class="score">'+side(0)+'<div>'+period(q)+' · '+clock(seconds)+'<small>'+label+'</small></div>'+side(1)+'</div>';
 }
-function lineups(w,five,links){
+function replayLineups(w,five){
   if(!five?.length)return '';
   return '<div class="twocol">'+five.map((ids,i)=>'<div><h3>'+conference(i)+'</h3>'+
-    ids.map(id=>'<div>'+(links&&w.players[id]?player(w.players[id]):esc(w.players[id]?.name??id))+'</div>').join('')+'</div>').join('')+'</div>';
+    ids.map(id=>'<div>'+esc(w.players[id]?.name??id)+'</div>').join('')+'</div>').join('')+'</div>';
 }
 
+// Keep the ten current lines on court. Build the full report only when requested.
 export function liveStars(w){
-  const g=w.live;
-  const five=[g.home,g.away].map((code,i)=>g.five[i].length?g.five[i]:(g.plans?.[code]?.rotation??g.rosters?.[code]??[]).slice(0,5));
+  const g=w.live, sides=[g.home,g.away];
+  const five=sides.map((code,i)=>g.five[i].length?g.five[i]:(g.plans?.[code]?.rotation??g.rosters?.[code]??[]).slice(0,5));
+  const row=cells=>'<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+  const team=i=>'<div class="live-side39">'+conference(i)+'<strong>'+g.score[i]+'</strong></div>';
+  const score='<div class="score" data-raw>'+team(0)+'<div class="live-clock39"><b>'+period(g.period)+'</b><span>'+clock(g.clock)+'</span><small>'+
+    (g.steps?conference(g.ball)+t('球权',' ball'):t('等待开球','Tipoff'))+'</small></div>'+team(1)+'</div>';
+  const quarters=table([t('球队','Team'),...g.periods.map((_,i)=>period(i+1)),'TOT'],sides.map((_,i)=>
+    row([conference(i),...g.periods.map(q=>q[i]),'<b>'+g.score[i]+'</b>'])));
+  const unit=(ids,i)=>'<section><h3>'+conference(i)+' · '+t('场上球员','On court')+'</h3>'+
+    table([t('球员','Player'),'PTS','REB','AST','STL','BLK'],ids.map(id=>{
+      const z=g.box[id]??{};
+      return row([w.players[id]?player(w.players[id]):esc(id),z.pts??0,(z.orb??0)+(z.drb??0),z.ast??0,z.stl??0,z.blk??0]);
+    }))+'</section>';
   const controls='<div class="controls">'+btn(t('推进一回合','Next possession'),'advance','possession','btn')+
     btn(t('模拟本节','Sim quarter'),'advance','quarter')+btn(t('模拟全场','Sim to final'),'advance','game')+'</div>';
-  const feed=g.log.slice().reverse().map(e=>'<div class="listrow"><span class="stamp">'+period(e.period)+' '+clock(e.clock)+'</span><div><strong>'+
-    esc(e.text)+'</strong><small>'+conference(e.team===g.home?0:1)+t('进攻',' offense')+' · '+conference(0)+' '+e.score[0]+' / '+conference(1)+' '+e.score[1]+'</small></div></div>').join('');
-  return '<div class="grid star-live"><div class="stack">'+card('★ '+title()+' · '+esc(g.date),
-    scoreboard(g.score,g.period,g.clock,g.steps?conference(g.ball)+t('球权',' ball'):t('等待开球','Tipoff'))+controls+
-    '<small>'+t('表演赛独立计分。可随时离开本页，回到比赛中心继续。','This exhibition has its own stats. Resume anytime from Game Center.')+'</small>'+
-    lineups(w,five,true))+'</div>'+card(t('回合记录','Play-by-play'),feed?'<div class="feed">'+feed+'</div>':
-      '<p class="sub">'+t('推进一回合开始比赛。','Select Next possession to tip off.')+'</p>')+'</div>'+
-    card(t('实时技术统计','Live box score'),boxView(w,g));
+  const feed=g.log.slice().reverse().map(e=>'<li><div><time>'+period(e.period)+' · '+clock(e.clock)+'</time><b>'+
+    conference(e.team===g.home?0:1)+t('进攻',' offense')+'</b><strong>'+e.score[0]+' – '+e.score[1]+'</strong></div><p>'+esc(e.text)+'</p></li>').join('');
+  return '<div class="live39 star-live"><section class="card court39"><div class="panelhead"><h2>★ '+title()+' · '+esc(g.date)+'</h2>'+
+    '<div class="live-links39">'+btn(t('全员实时技术统计','Full live box score'),'matchStats39')+'</div></div>'+
+    score+'<div class="live-units39" data-local39>'+quarters+'<div class="onfloor39 twocol">'+five.map(unit).join('')+'</div></div>'+controls+
+    '</section><section class="card events39"><div class="panelhead"><h2>'+t('回合记录','Play-by-play')+'</h2><small>'+conference(0)+' – '+conference(1)+'</small></div>'+
+    '<ol tabindex="0" data-local39>'+(feed||'<li>'+t('推进一回合开始比赛。','Select Next possession to tip off.')+'</li>')+'</ol></section></div>';
 }
 
 // Archive playback never sends an action. Its only state is the slider in the open dialog.
@@ -90,7 +101,7 @@ export function showStarArchive(show,w,g,year,replay){
       a.rebound?t('篮板 ','REB ')+name(a.rebound):''].filter(Boolean).join(' · '):t('等待开球','Tipoff');
     panel.querySelector('section').innerHTML=scoreboard(a?.score??[0,0],a?.period??1,a?.clock??720,
       (final?t('终场','Final'):label)+' · '+index+' / '+actions.length)+'<p><strong>'+shot+'</strong></p>';
-    panel.querySelector('.replay-lineups').innerHTML=lineups(w,report.lineups?.[a?.lineup??0],false);
+    panel.querySelector('.replay-lineups').innerHTML=replayLineups(w,report.lineups?.[a?.lineup??0]);
     panel.querySelector('[data-step="-1"]').disabled=!index;
     panel.querySelector('[data-step="1"]').disabled=final;
   }

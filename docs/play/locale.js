@@ -1565,7 +1565,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 项|items
 工资帽|Salary cap
 潜力|Potential
-正负值累计球员在场时本队与对手的得分差，缺少完整在场记录时显示 —。PER、BPM、OBPM、DBPM、VORP 和 WS 为模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。|Plus/minus is the scoring margin while a player is on the floor. A dash indicates missing lineup data. PER, BPM, OBPM, DBPM, VORP and WS are estimates. Team filters include former players and retain the selected league sample.
+场均正负值需要完整的在场记录，记录不全时显示 —。累计不足 10 分钟或估算进攻回合少于 20 时，暂不显示 BPM、OBPM、DBPM、VORP、WS 和 WS/48。PER 等指标为模拟估算。按球队筛选会包含曾为该队出场的球员，统计仍涵盖所选赛季和阶段的所有球队。|Plus/minus per game requires complete lineup data. BPM, OBPM, DBPM, VORP, WS and WS/48 are shown after at least 10 minutes and 20 estimated offensive possessions. Advanced metrics such as PER are estimates. The team filter includes former players and shows their full stats across all teams for the selected season and stage.
 至|to
 模拟生涯累计|Career Totals
 逐年列出总量。生涯场均按出场数计算，命中率按合计出手计算。|Season totals are listed by year. Career averages use games played. Shooting percentages use total makes and attempts.

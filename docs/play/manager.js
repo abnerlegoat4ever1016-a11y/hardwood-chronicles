@@ -1,6 +1,6 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.41';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.41';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.42';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.42';
 
 const own=(w,g)=>g.home===w.club||g.away===w.club;
 const regular=(w,g)=>own(w,g)&&!g.playIn&&!g.series;

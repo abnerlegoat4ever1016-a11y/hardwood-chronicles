@@ -815,10 +815,22 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .cal-detail span:first-child{font-weight:bold}
 .star-entry{margin:.8rem 0;padding:.8rem 1rem;border-left:4px solid var(--gold);background:#faf2df;border-radius:5px}
 .star-entry .controls{align-items:center;margin:.55rem 0 0}
-.star-live .controls{margin-top:1rem}
-.star-live{margin-bottom:16px}
-.star-live .feed{max-height:22rem}
-.star-live .stamp{white-space:nowrap;min-width:5.7rem;text-align:center}
+#main .star-live .live-clock39 span{display:block;font:800 clamp(18px,2vw,34px)/1.2 'Segoe UI',sans-serif}
+#main .star-live .onfloor39 :is(td,th):first-child{text-align:left;white-space:normal}
+#main .live39.star-live .onfloor39 td:nth-child(2){text-align:center;font-weight:750;color:var(--wine)}
+#main .star-live .onfloor39 :is(td,th){padding-inline:clamp(2px,.35vw,7px)}
+#main .star-live .onfloor39 button.name{display:block;padding:0;min-height:0;font-size:inherit}
+#main .star-live .events39 li div{flex-wrap:wrap;gap:3px 8px}
+#main .star-live .events39 :is(time,strong){white-space:nowrap}
+@media(max-width:840px){
+  #main .live39.star-live{grid-template-rows:minmax(0,1fr) minmax(82px,16%)}
+  #main .star-live .live-units39{padding-top:5px;gap:4px}
+  #main .star-live .onfloor39.twocol{gap:4px}
+  #main .star-live .onfloor39 h3{font-size:12px;margin:0 0 2px}
+  #main .live39.star-live :is(th,td){height:clamp(21px,2.5vh,28px);padding-block:2px}
+  #main .star-live .panelhead h2{font-size:13px}
+  #main .star-live .panelhead{padding-bottom:3px;margin-bottom:3px}
+}
 .star-live .score,#starReplay .score{font-variant-numeric:tabular-nums}
 #starReplay input[type=range]{display:block;width:100%;padding:0;accent-color:var(--wine)}
 #starReplay section p{min-height:3em;margin:1rem 0}
@@ -2518,5 +2530,46 @@ dialog[data-kind=campCosts]{width:min(740px,95vw)}
 .costs41 table{font-variant-numeric:tabular-nums}
 .costs41 :is(td,th){padding:9px 6px}
 @media(max-width:550px){.costs41 :is(td,th){font-size:12px;padding:7px 3px;white-space:normal}}
+
+/* The ballot has its own pages. Keep its controls in view while the candidate list scrolls. */
+#main .star-vote42>.card{
+ height:var(--desk-room,70vh);display:flex;flex-direction:column;overflow:auto;
+ --vote-gap:clamp(5px,.95vh,12px);gap:var(--vote-gap);margin:0
+}
+.star-vote42 .panelhead{margin:0;flex-wrap:wrap;gap:4px 12px}
+.star-vote42 .star-entry{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:0;padding:5px 10px}
+.star-vote42 .star-entry .controls{margin:0}
+#main #starBallot{display:flex;flex-direction:column;gap:var(--vote-gap);min-height:min-content;flex:1}
+#main #starBallot .controls{margin:0;gap:6px 9px}
+#main #starBallot .star-slots{gap:5px 18px;padding:5px 10px;max-height:14vh;overflow:auto}
+#main #starBallot .star-slots>div{gap:5px}
+#main #starBallot .star-scroll{flex:1;overflow:auto;min-height:126px;container-type:size;overscroll-behavior:contain;scrollbar-width:thin}
+#main #starBallot :is(th,td){padding:2px 8px}
+#main #starBallot th{position:sticky;top:0;z-index:1;height:32px}
+#main #starBallot td{height:calc((100cqh - 34px)/8)}
+#main #starBallot td:first-child{font-weight:600}
+#main #starBallot tr:not(.on):nth-child(even){background:#faf6ee}
+#main #starBallot tr:hover{background:color-mix(in srgb,var(--gold) 16%,var(--panel))}
+#main #starBallot [data-ballot=pick]{font-size:13px;padding:4px 9px}
+#main #starBallot [aria-live]{font-variant-numeric:tabular-nums;font-size:14px}
+#main #starBallot .star-scroll+.controls,#main #starBallot input+.controls{border-top:1px solid var(--line);padding-top:var(--vote-gap)}
+@media(max-height:800px),(max-width:790px){
+ #main .star-vote42>.card{padding:8px 10px;--vote-gap:5px}
+ #main .star-vote42 .panelhead{padding-bottom:4px}
+ #main .star-vote42 :is(button,select),#main #starBallot :is(button,select){line-height:1.2;font-size:12px;padding:5px 8px}
+ #main #starBallot :is(th,td){padding-inline:5px}
+ #main #starBallot th button{padding-inline:0}
+ #main #starBallot .star-slots{font-size:12px}
+ #main #starBallot .controls{gap:5px}
+ #main #starBallot [aria-live],.star-vote42 .star-entry{font-size:12px}
+}
+@media(max-width:510px){
+ #main #starBallot :is(th,td){padding-inline:3px;font-size:11px}
+ #main #starBallot td:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ #main #starBallot :is(button,select),#main #starBallot [data-ballot=pick]{padding-inline:4px}
+ #main #starBallot th button{padding:0;white-space:normal;font-size:11px}
+ #main #starBallot .controls:first-child{display:grid;grid-template-columns:auto auto minmax(0,1.25fr) minmax(0,1fr)}
+ #main #starBallot select{width:100%;min-width:0}
+}
 
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}
