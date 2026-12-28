@@ -1,4 +1,5 @@
-import {btn,esc,player} from './views.js?v=0.9.18.40';
+import {btn,esc,player} from './views.js?v=0.9.18.41';
+import {ageText} from './age41.js?v=0.9.18.41';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -130,7 +131,11 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
   };
   const career=r=>{
     if(!r.person)return '<h3>'+tr('Recently retired','近期退役')+'</h3><p>'+tr('Archived retirements','已归档退役人数')+' '+fmt(r.total)+'</p>'+
-      table([tr('Player','球员'),tr('Retirement year','退役年份'),tr('Age','年龄')],r.recent.map(p=>[careerLink(p.id),fmt(p.year),fmt(p.age)]));
+      table([tr('Player','球员'),tr('Retirement year','退役年份'),tr('Age','年龄')],r.recent.map(p=>{
+        const retired=w.players[p.id];
+        const display=retired?.status==='retired'&&(retired.ageSource||retired.ageRange)?retired:p;
+        return [careerLink(p.id),esc(p.year),esc(ageText(display,english))];
+      }));
     const statKeys=['gp','sec','pts','reb','orb','drb','ast','stl','blk','tov','pf','fg','threePct','ft','ts'];
     const averages=(s,k)=>k==='gp'||percent.has(k)?statValue(k,s[k]):k==='sec'?statValue(k,s.average?.sec):fmt(s.average?.[k],1);
     const counts=(s,k)=>statValue(k,s[k]);

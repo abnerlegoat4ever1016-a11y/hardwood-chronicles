@@ -1,5 +1,6 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.40';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.40';
+import {isEnglish as english31} from './locale.js?v=0.9.18.41';
+import {ageText} from './age41.js?v=0.9.18.41';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.41';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -82,6 +83,10 @@ export function negotiationView(side){
   const option=prospects(side.acquired??[])-prospects(side.sold??[]);
   return '<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>'+
     table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),
+      ...[['acquired',1],['sold',-1]].flatMap(([keys,sign])=>(side[keys]??[]).filter(x=>x.pickEstimate&&Number.isFinite(x.marginal)).map(x=>{
+        const q=x.pickEstimate,name=q.fixed?q.year+' #'+q.slot:(q.origin+' '+q.year);
+        return line(esc((sign>0?text38('其中 · 收入首轮 ','Incoming first · '):text38('其中 · 送出首轮 ','Outgoing first · '))+name),sign*x.marginal);
+      })),
       ...(Math.abs(option)<.05?[]:[line(english31()?'Of which, net prospect value':'其中 · 新秀培养净值',option)]),
       line('薪资影响',side.finances),line('新增名额成本',-side.slotCost),
       ...(side.rosterDepth==null?[]:[line('补强位置与轮换深度',side.rosterDepth)]),
@@ -133,13 +138,26 @@ function tradeRatings(w,id){
   return '<details class="trade-ratings"><summary>'+(estimate?'查看球探能力估计':'查看具体能力')+'</summary><dl>'+
       [...rows.map(([key,name])=>[name,skills[key]]),...(p.shooting?.tools?[['力量',p.shooting.tools.strength],['投篮创造',p.shooting.shotCreation],['投篮稳定性',p.shooting.shotStability]]:[]),...conditioningRows(p)].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></details>';
 }
+// Market estimates are attached to the pick by the same model that prices it in negotiations.
+// An old transaction must never show today's projection.
+function firstRoundLabel(w,q){
+  const t=text38,fmt=n=>n.toFixed(1);
+  const pct=p=>p>0&&p<.001?'<0.1%':fmt(Math.max(0,Math.min(1,p))*100)+'%';
+  const club=q.origin&&w.teams[q.origin],games=club?.w+club?.l;
+  const line=[q.fixed?t('已定顺位','Locked pick'):t('预计顺位','Projected pick')+(q.slot==null?' —':' #'+fmt(q.slot))];
+  if(!q.fixed&&club&&games)line.push(t('原队 ','Original team ')+q.origin+' '+club.w+'–'+club.l);
+  if(!q.fixed)line.push(t('前五概率 ','Top 5 ')+pct(q.topFive));
+  if(q.protected)line.push(t('兑现概率 ','Conveys ')+pct(q.conveyance));
+  const title=t('市场基准分综合顺位、原队实力、年份与保护，交易双方会按建队计划独立报价。','Market value reflects draft position, original team strength, time and protections. Each front office makes its own offer.');
+  return '<small class="pick41" data-raw title="'+esc(title)+'"><b>'+t('基准 ','Value ')+fmt(q.value)+'</b> '+esc(line.join(' · '))+'</small>';
+}
 function tradeAsset(w,code,id,date=null,assessed=null){
   const listed=w.office?.assets?.[code]?.find(asset=>asset.id===id);
   const key=id.startsWith('p:')||id.startsWith('r:')?id.slice(2):id;
   const p=Object.hasOwn(w.players,key)?w.players[key]:null;
   if(p||id.startsWith('p:')||id.startsWith('r:')){
     const current=p?.team&&w.office?.assets?.[p.team]?.find(asset=>asset.id==='p:'+key);
-    const age=current?.player?.age??p?.age;
+    const age=ageText(p?.age!=null||p?.ageRange?p:current?.player,english31());
     const position=current?.player?.position??p?.pos??'—';
     const secondary=current?.player?.secondary??p?.secondaryPositions??[];
     const status=p?.status;
@@ -149,11 +167,19 @@ function tradeAsset(w,code,id,date=null,assessed=null){
     const name=p?.name??listed?.label??'球员资料待核验';
     const contract=date?assessed?.contract:current?.player?.contract;
     return '<strong>'+esc(name)+'</strong>'+(id.startsWith('r:')?' · 签约权':'')+
-      '<small>'+esc([position,...secondary].join('/'))+' · 年龄 '+esc(age??'待核验')+
+      '<small>'+esc([position,...secondary].join('/'))+' · 年龄 '+esc(age)+
       ' · '+(date?'交易计入薪资':contract?'匹配薪资（'+seasonLabel(contract.capYear)+'）':'当前薪资')+' '+(!date&&inactive?'—':money(salary))+
       ((date?assessed?.estimated:current?.estimated)?' · 估算薪资':'')+
       (contract||date?'':' · 剩余合同 '+(years!=null?years+' 年':inactive?'—':'待核验'))+'</small>'+
       (contract?contractSummary(contract):'');
+  }
+  if(!date&&listed?.first&&listed.pickEstimate){
+    const q=listed.pickEstimate;
+    const right=!q.fixed&&w.market?.rights?.find(item=>item.id===id.slice(2));
+    const label=q.fixed?q.year+text38(' 年首轮第 ',' · First round #')+q.slot+text38(' 顺位',''):
+      q.origin+' '+q.year+text38(' 年首轮',' first-round pick');
+    return '<strong data-raw>'+esc(label)+'</strong>'+
+      (right?.protection?' · '+esc(right.protection):'')+firstRoundLabel(w,q);
   }
   if(/^d:\d+$/.test(id))
     return esc((date?.slice(0,4)??w.year??2003)+' 第 '+id.slice(2)+' 顺位');
@@ -250,7 +276,8 @@ function marketList(w,free,actionable,filters){
     const o=w.office.free[p.id];
     return (!selected||p.pos===selected||filters.scope!=='primary'&&p.secondaryPositions?.includes(selected))&&
       p.name.toLocaleLowerCase().includes((filters.name??'').trim().toLocaleLowerCase())&&
-      range(p.age,'minAge','maxAge')&&range(o.asking,'minSalary','maxSalary')&&
+      (!filters.minAge||(p.ageRange?.[1]??p.age)>=Number(filters.minAge))&&
+      (!filters.maxAge||(p.ageRange?.[0]??p.age)<=Number(filters.maxAge))&&range(o.asking,'minSalary','maxSalary')&&
       (!filters.status||o.restricted===(filters.status==='rfa'))&&
       (!filters.route||o.routes[filters.route]?.enabled)&&(!filters.role||p.marketScout.roles.includes(filters.role));
   });
@@ -259,7 +286,8 @@ function marketList(w,free,actionable,filters){
   const sortValue=p=>{
     const o=w.office.free[p.id],s=p.marketScout;
     if(key==='potential')return s.potential?s.potential.reduce((a,b)=>a+b)/2:null;
-    return ({asking:o.asking,market:o.market,ability:s.ability,age:p.age})[key]??stat(o,key);
+    if(key==='age')return p.ageRange?(p.ageRange[0]+p.ageRange[1])/2:p.age;
+    return ({asking:o.asking,market:o.market,ability:s.ability})[key]??stat(o,key);
   };
   filtered.sort((a,b)=>{
     const x=sortValue(a),y=sortValue(b);
@@ -279,7 +307,7 @@ function marketList(w,free,actionable,filters){
     (filtered.length?table(['球员','位置 · 年龄','类型','估算能力 · 潜力','上季场均分 / 板 / 助 · TS%','年资底薪','估算市值','经纪人报价',''],filtered.map(p=>{
       const o=w.office.free[p.id],s=p.marketScout;
       const previous=['pts','reb','ast'].map(k=>stat(o,k)?.toFixed(1)??'—').join(' / ')+' · '+(stat(o,'ts')==null?'—':(stat(o,'ts')*100).toFixed(1)+'%');
-      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+(p.ageEstimated?'≈':'')+(p.age??'—')),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
+      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+ageText(p,english31())),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):'<p>没有符合筛选条件的球员。</p>');
 }
 export function freeAgency(w,filters={}){
@@ -381,8 +409,11 @@ export function scouting(w,p){
   let forecast='';
   if(w.medicalRotationRules&&s.projection?.basis){
     const q=s.projection,b=q.basis,prev=w.scoutReferences?.[p.id],factors=[];
+    // Forecast history uses the simulation age at the time of the report.
+    const modelAge=p.ageSource||p.ageRange;
     if(prev){
-      if(b.age!==prev.age)factors.push('年龄 '+prev.age+' → '+b.age+' 岁（预测会重新计算剩余成长年限）');
+      if(b.age!==prev.age)factors.push(modelAge?t('模型年龄 ','Model age ')+prev.age+' → '+b.age:
+        '年龄 '+prev.age+' → '+b.age+' 岁（预测会重新计算剩余成长年限）');
       if(b.visits!==prev.visits)factors.push('考察 '+prev.visits+' → '+b.visits+' 次');
       if(b.minutes!==prev.minutes||b.source!==prev.source)factors.push('比赛样本 '+prev.source+' '+prev.minutes+' → '+b.source+' '+b.minutes+' 分钟');
       if(b.width!==prev.width)factors.push((b.width<prev.width?'估计范围收窄':'估计范围扩大')+'，半宽 '+prev.width+' → '+b.width);
@@ -390,6 +421,8 @@ export function scouting(w,p){
     forecast=(modern?'':'<h4>潜力预测</h4><p>　球探中位数 '+q.potentialMedian+'　乐观上沿 '+q.potential[1]+'</p>')+
       (prev?'<p>与 '+esc(prev.date)+' 记录相比：中位数 '+prev.median+' → '+q.potentialMedian+'，上沿 '+prev.high+' → '+q.potential[1]+'。'+
         (factors.length?'评估依据变化：'+esc(factors.join('；'))+'。':'年龄、样本与考察次数均无变化。')+'</p>':
+        modelAge?'<p data-raw>'+t('首次记录 · 模型年龄 ','First report · Model age ')+esc(b.age)+
+          ' · '+esc(b.source)+' '+esc(b.minutes)+t(' 分钟 · 考察 ',' min · Visits ')+esc(b.visits)+'</p>':
         '<p>首次记录前没有可比较的报告。年龄 '+b.age+' 岁，'+b.source+'样本 '+b.minutes+' 分钟，考察 '+b.visits+' 次。</p>')+
       (modern?'':'<p class="sub" data-hint>球探沿用潜力预测口径，与位置总评分开计算。中位数是中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>');
   }
@@ -404,7 +437,8 @@ export function scouting(w,p){
     (s.weaknesses?.length?' · 薄弱项 '+s.weaknesses.map(k=>skillNames[k]??esc(k)).join('、'):'')+
     (p.tendencies?.three!=null?' · 三分出手基础倾向 '+Math.round(p.tendencies.three*100)+'%':'')+
     ' · '+(p.unavailable?'伤停':p.health?.injury?.returnOn>w.date?(['continue','limited'].includes(p.health.injury.decision)?'带伤可出场':'伤停'):'可参加评估')+'。</p>'+
-    (s.projection?'<p>'+(modern?'':'潜力估计 '+s.projection.potential.join('–')+' · ')+esc(s.projection.confidence)+' · '+esc(s.projection.risk)+'</p>'+
+    (s.projection?'<p>'+(modern?'':'潜力估计 '+s.projection.potential.join('–')+' · ')+esc(s.projection.confidence)+' · '+
+      esc(s.projection.risk==='age unresolved'?t('预测采用模型年龄，档案年龄为 ','Forecast uses model age. Profile age ')+ageText(p,english31()):s.projection.risk)+'</p>'+
       (s.projection.roles?'<p class="sub">'+(modern?'':'球探即战力估计 '+s.projection.readiness+'（依据已观察的分项能力） · ')+esc(s.projection.positions.join(' / '))+
         ' · '+esc(({creator:'组织',spacer:'空间投射',interior:'内线终结',scorer:'得分'})[s.projection.roles.offense])+
         ' / '+esc(({perimeter:'外线防守',rim:'护筐',rebounding:'篮板'})[s.projection.roles.defense])+'</p>':'')+

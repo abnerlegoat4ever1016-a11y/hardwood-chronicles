@@ -2450,4 +2450,73 @@ html[lang=en] #main .workout-sessions .camp-art{height:clamp(72px,calc(var(--des
 .motives40 p{font-weight:650;margin-block:5px}
 @media(max-width:720px){.terms40{gap:3px 10px;font-size:12px}.motives40{grid-template-columns:1fr}.matching40{padding:6px 9px;font-size:12px}}
 
+/* Offseason progress stays attached to the active timeline and never needs a separate screen. */
+.summer41,.summer-open41{--action41:#b52036;--done41:#246655;font-variant-numeric:tabular-nums}
+.summer41{min-width:0;display:grid;align-content:center;background:var(--panel);padding:12px var(--pad40,20px);border:1px solid var(--line);border-radius:var(--radius,11px)}
+.summer41 .summer-head41{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.summer41 .summer-head41 strong{color:var(--navy);font-size:clamp(14px,1.14vw,19px)}
+.summer41 .summer-head41 span{color:var(--muted);font-size:13px}
+.summer41 .summer-head41 .link{margin-left:auto;font-size:13px;font-weight:650;padding:0}
+.summer41 ol{display:flex;padding:0;list-style:none;gap:0;margin:0}
+.summer41 li{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:#657180}
+.summer41 li:not(:last-child):after{content:"";height:2px;background:#e1e3e5;flex:1;margin-right:6px;border-radius:3px}
+.summer41 li:last-child{flex:0 1 auto}
+.summer41 li>div,.summer41 li>button{display:flex;gap:9px;align-items:center;color:inherit;text-align:left}
+.summer41 li i{display:grid;place-items:center;font:700 13px/1 "Segoe UI",sans-serif;background:#e7eaed;color:#5c6674;border-radius:100%;width:26px;height:26px;flex:none}
+.summer41 li b,.summer41 li small{display:block;color:inherit;font-size:clamp(12px,1.04vw,16px);white-space:nowrap;line-height:1.45}
+.summer41 li small{font-size:12px;opacity:.95}
+.summer41 li[data-status=done]{color:var(--done41)}
+.summer41 li[data-status=done] i{color:white;background:var(--done41)}
+.summer41 li[data-status=done]:after{background:#9cbfb4}
+.summer41 li[aria-current]{color:var(--action41)}
+.summer41 li[aria-current] i{background:var(--action41);color:white;box-shadow:0 0 0 4px #b5203615}
+.summer41 li button{background:#fff1ef;border:1px solid #e6a4aa;padding:5px 11px;border-radius:9px;cursor:pointer}
+.summer41 li button:hover,.summer-open41:hover{background:#ffe3e0;border-color:var(--action41)}
+.summer-open41{display:inline-flex;align-items:center;gap:6px;border:1px solid #edbac0;border-radius:22px;padding:6px 10px;background:#fff4f2;color:var(--action41);font-weight:650;font-size:12px;white-space:nowrap}
+.summer-open41:before{content:'';background:currentColor;width:7px;height:7px;border-radius:50%}
+dialog[data-kind=summer]{width:min(660px,95vw)}
+.summer41.expanded{border:none;padding:0}
+.summer41.expanded .summer-head41 strong{font-size:22px}
+.summer41.expanded ol{display:grid}
+.summer41.expanded li{padding:12px 8px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(10em,32%) 1fr;gap:12px}
+.summer41.expanded li:after{display:none}
+.summer41.expanded li[aria-current]{background:#fff1ef;border-radius:9px}
+.summer41.expanded p{margin:0;font-size:14px;line-height:1.5}
+.summer41.expanded footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+@media(max-height:825px),(max-width:1200px){
+ .with-summer41{--space40:8px;--pad40:14px}
+ .with-summer41 .club40,.with-summer41 .panel40,.with-summer41 .summer41{padding-block:9px}
+ .with-summer41 .crest40{flex-basis:69px}
+ .summer41 .summer-head41{margin-bottom:5px}
+ .summer41 li>div,.summer41 li>button{gap:6px}
+ .summer41 li i{width:22px;height:22px;font-size:12px}
+ .summer41 li button{padding:4px 8px}
+}
+@container (max-width:930px){.summer41:not(.expanded) li small{display:none}}
+@media(max-width:1120px){
+ .summer41:not(.expanded) ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 3px}
+ .summer41:not(.expanded) li:after{display:none}
+ .summer41:not(.expanded) li small{display:none}
+ .summer41 li>div{padding-left:7px}
+ .summer41:not(.expanded) li b{white-space:normal}
+}
+@media(max-width:650px){
+ .summer41:not(.expanded) li>button,.summer41:not(.expanded) li>div{display:grid;justify-items:center;gap:4px;text-align:center;width:100%;padding:5px 1px}
+ .summer41:not(.expanded) li b{font-size:11px}
+ .summer41.expanded li{grid-template-columns:minmax(0,1fr);gap:6px}
+ .summer41.expanded li p{padding-left:35px}
+ .summer41.expanded li span{display:flex;gap:8px}
+ .summer-open41{padding:4px 7px;font-size:11px}
+}
+
+.pick41{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:13px;line-height:1.55;color:#42526a;margin-top:4px;font-variant-numeric:tabular-nums}
+.pick41 b{border-radius:5px;padding:1px 6px;color:var(--navy);background:color-mix(in srgb,var(--gold) 24%,var(--panel))}
+#main .gym-grid .camp-body .limit41{color:#525f71}
+#main .workout-vitals .link{font-weight:700;font-size:13px;padding:3px}
+dialog[data-kind=campCosts]{width:min(740px,95vw)}
+.costs41 p{color:#42526a;font-size:14px;line-height:1.65}
+.costs41 table{font-variant-numeric:tabular-nums}
+.costs41 :is(td,th){padding:9px 6px}
+@media(max-width:550px){.costs41 :is(td,th){font-size:12px;padding:7px 3px;white-space:normal}}
+
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}

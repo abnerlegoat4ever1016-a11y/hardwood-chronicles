@@ -1,18 +1,19 @@
-import {browserRequest} from './client.js?v=0.9.18.40';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.40';
-import {installComparisonSearch} from './player-search.js?v=0.9.18.40';
-import {eventPanel} from './event-log.js?v=0.9.18.40';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.40';
-import * as M from './manager.js?v=0.9.18.40';
-import * as A from './analytics.js?v=0.9.18.40';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.40';
-import * as F from './frontoffice.js?v=0.9.18.40';
-import * as V from './views.js?v=0.9.18.40';
-import * as I from './interaction.js?v=0.9.18.40';
-import * as P from './playoffs.js?v=0.9.18.40';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.40';
-import {createPager} from './pagination.js?v=0.9.18.40';
-import * as D from './draft-room.js?v=0.9.18.40';
+import {browserRequest} from './client.js?v=0.9.18.41';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.41';
+import {installComparisonSearch} from './player-search.js?v=0.9.18.41';
+import {eventPanel} from './event-log.js?v=0.9.18.41';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.41';
+import * as M from './manager.js?v=0.9.18.41';
+import * as A from './analytics.js?v=0.9.18.41';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.41';
+import * as F from './frontoffice.js?v=0.9.18.41';
+import * as V from './views.js?v=0.9.18.41';
+import * as I from './interaction.js?v=0.9.18.41';
+import * as P from './playoffs.js?v=0.9.18.41';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.41';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.41';
+import {createPager} from './pagination.js?v=0.9.18.41';
+import * as D from './draft-room.js?v=0.9.18.41';
 let traineeId,injurySort='grade';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['compare','⇆','球员对比'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['training','↗','训练场'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
@@ -106,7 +107,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.40').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.41').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -493,6 +494,15 @@ function render(){
   }
   heading.classList.add('route-head');
   main.prepend(heading);
+  if(['playoffs','game','draft','finance','market','coaching','inbox'].includes(page)){
+    const plan=offseasonPlan(w,isEnglish());
+    if(plan){
+      const link=document.createElement('button');
+      link.type='button';link.className='summer-open41';link.dataset.action='summerInfo';link.dataset.raw='';
+      link.textContent=(isEnglish()?'Offseason':'休赛流程')+' · '+(plan.index+1)+'/'+plan.steps.length;
+      link.title=plan.note;heading.append(link);
+    }
+  }
   const alerts=I.voteBanner(w)+V.interruptBanner(w)+(page==='injuries'?'':V.medicalSummary(w));
   if(alerts){
     const stage=main.querySelector('.po-stage');
@@ -547,6 +557,20 @@ function render(){
   pager.mount(u.id,page,leaders,page==='players'&&playerOrigin?returnLabel(playerOrigin.page):'');
   if(page==='coaching')restoreBoard();
   if(page==='trade')activateTrade39();
+}
+function followSummer(){
+  const plan=offseasonPlan(w,isEnglish());
+  if(!plan)return;
+  if(dialog.open)dialog.close();
+  const target=plan.target;
+  if(target==='alert'){$('.notice-jump')?.click();return;}
+  if(target==='vote'){show(I.voteBanner(w),'teamAlerts');return;}
+  if(target==='playoffs')bracketYear='';
+  if(target==='rookies'){pager.target('finance','rookies');navigate('finance');return;}
+  if(target==='agents'){pager.target('market','agents');navigate('market');return;}
+  if(target==='draft')pager.target('draft','prospects');
+  else pager.start(target);
+  navigate(target);
 }
 function navigate(to){if(!Object.hasOwn(titles,to))return;if(dialog.open)dialog.close();page=to;location.hash=to;render();window.scrollTo(0,0);}
 window.addEventListener('hashchange',()=>{
@@ -798,6 +822,12 @@ async function handle(button){
     }
     case 'deskAuthority':if(w.teams[w.club].office)show(V.governancePanel(w),'deskAuthority');break;
     case 'deskCalendar':show(V.monthGrid(w,id.slice(0,7),true,id),'deskCalendar');break;
+    case 'summerInfo':{
+      const plan=offseasonPlan(w,isEnglish());
+      if(plan)show(offseasonTrail(plan,isEnglish(),true),'summer');
+      break;
+    }
+    case 'summerGo':followSummer();break;
     case 'deskAlert':$('.notice-jump')?.click();break;
     case 'deskRotation':tacticsSeries=w.postseason?.active??null;coachScope='regular';pager.target('coaching','rotation');navigate('coaching');break;
     case 'deskLink':{
@@ -886,7 +916,7 @@ async function handle(button){
       if(!vote)return;
       show('<h2>确认理事会表决</h2><p>'+V.esc((vote.name??vote.city)+' · '+I.ballots[id])+'</p>'+V.btn('确认表决','confirmVote',JSON.stringify({id:vote.id,choice:id}),'btn'));break;
     }
-    case 'confirmVote':await action({type:'leagueVote',...JSON.parse(id)},'本队的表决已提交');break;
+    case 'confirmVote':await action({type:'leagueVote',...JSON.parse(id)},'本队的表决已提交');followSummer();break;
     case 'providerSettings':show(I.providerForm(await api('provider')));break;
     case 'testProvider':{
       if(id!=='local'&&!window.confirm(isEnglish()?'Test the saved online model? The provider may charge for this request.':'测试已保存的在线模型？服务可能对此请求计费。'))break;
@@ -957,6 +987,11 @@ async function handle(button){
       if(chosen)await showPlayer(chosen);else notice('请先选择球员');
       break;
     }
+    case 'campCost41':{
+      const p=w.players[$('#trainee')?.value];
+      if(p?.practiceState)show(V.workoutCosts41(p),'campCosts');
+      break;
+    }
     case 'practice':{
       const target=w.players[$('#trainee').value],s=target.practiceState.sessions.find(x=>x.kind===id);
       if(!s||!Object.keys(s.gains).length||target.practiceState.reason)break;
@@ -1017,8 +1052,8 @@ async function handle(button){
     case 'doRenounce':await action({type:'renounce',id},'工资帽账本已更新');break;
     case 'withdrawQualifying':show('<h2>确认撤回资质报价</h2><p>球员将成为完全自由球员。本操作保留鸟权及相应工资帽占位。</p>'+V.btn('确认撤回','doWithdrawQualifying',id,'btn'));break;
     case 'doWithdrawQualifying':await action({type:'withdrawQualifying',id},'资质报价已撤回');break;
-    case 'nextSeason':await action({type:'nextSeason'});navigate('draft');break;
-    case 'startDraft':await action({type:'startDraft'});if(w.phase==='contracts')navigate('finance');break;
+    case 'nextSeason':await action({type:'nextSeason'});if(offseasonPlan(w))followSummer();else navigate('draft');break;
+    case 'startDraft':await action({type:'startDraft'});if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
     case 'openDraft':await action({type:'openDraft'});break;
     case 'draftOffers':await action({type:'draftOffers'});break;
     case 'draftTrade':{
@@ -1045,7 +1080,7 @@ async function handle(button){
         show('<div data-raw><h2>Confirm pick #'+w.nextPick+'</h2><p>'+V.esc(w.teams[w.club].name)+' select <b>'+V.esc(w.players[id].name)+'</b>.</p>'+V.btn('Confirm pick','confirmPick',id,'btn')+'</div>');break;
       }
       show('<h2>确认第 '+w.nextPick+' 顺位</h2><p>'+V.esc(w.teams[w.club].name)+' 选择 <b>'+V.esc(w.players[id].name)+'</b>。'+(w.draftStage?'提交本次选择后可继续交易或推进。':'提交后其他球队将选到骑士的下一次决策。')+'</p>'+V.btn('确认提交选秀','confirmPick',id,'btn'));break;
-    case 'confirmPick':await action({type:'draft',id},'选秀决定已存档');if(w.phase==='contracts')navigate('finance');break;
+    case 'confirmPick':await action({type:'draft',id},'选秀决定已存档');if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
     case 'offer':offer(id);break;
     case 'reviewTrade':{
       const picks=name=>[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>w.market?x.value:Number(x.value));
@@ -1129,12 +1164,12 @@ async function handle(button){
       // Recheck after the write. Fast sim stops at our pick even with GM delegation.
       if(u.id!==universe||w.phase!=='draft'||w.draft.length!==clock||w.pickOwners[clock]===w.club||w.draftPause!==false)break;
       await action({type:'draftForward',fast:true});
-      if(w.phase==='contracts')navigate('finance');
+      if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}
       else notice(isEnglish()?'Offer pauses are off. Use Resume offer stops to turn them back on.':'已跳过报价。需要时可随时恢复报价暂停。');
       break;
     }
     case 'draftPause':await action({type:'draftPause',enabled:id==='yes'});break;
-    case 'draftForward':await action({type:'draftForward',fast:id!=='one',...(id==='all'?{all:true}:{})});if(w.phase==='contracts')navigate('finance');break;
+    case 'draftForward':await action({type:'draftForward',fast:id!=='one',...(id==='all'?{all:true}:{})});if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
     case 'export':{
       const data=await api('export?id='+u.id),href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
       const link=document.createElement('a');link.href=href;link.download='hardwood-'+w.date+'-'+u.id.slice(0,8)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(href),1500);break;

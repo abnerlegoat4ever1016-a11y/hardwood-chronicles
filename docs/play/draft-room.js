@@ -1,4 +1,6 @@
-import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.40';
+import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.41';
+import {ageText} from './age41.js?v=0.9.18.41';
+import {isEnglish} from './locale.js?v=0.9.18.41';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -8,7 +10,8 @@ const projection=(w,p)=>report(w,p)?.estimate??p.grade??0;
 const board=(w,p)=>{
   const scout=report(w,p)?.projection, immediate=projection(w,p);
   const upside=scout?.potentialMedian??immediate;
-  return .58*upside+.42*immediate+(scout?.scoutingReport?1.5:0)+.4*(21-(p.age??21));
+  // A display-only biography correction must not move a prospect on the model board.
+  return .58*upside+.42*immediate+(scout?.scoutingReport?1.5:0)+.4*(21-(p.ageSource?21:p.age??21));
 };
 export function rankProspects(w,filters={}){
   const query=(filters.query??'').trim().toLocaleLowerCase();
@@ -54,7 +57,7 @@ export function draftRoom(w,ids,showMock){
   })):'<p class="sub">从候选名单加入球员。排序将保存在此浏览器的当前宇宙中。</p>');
   const comparison=shortlist.length>=2?card('候选比较',table(['评估项',...shortlist.slice(0,4).map(player)],[
     row(['位置',...shortlist.slice(0,4).map(p=>p.pos)]),
-    row(['年龄',...shortlist.slice(0,4).map(p=>p.age??'待核验')]),
+    row(['年龄',...shortlist.slice(0,4).map(p=>esc(ageText(p,isEnglish())))]),
     row(['当前贡献估计',...shortlist.slice(0,4).map(p=>{const s=report(w,p);return scoutBand(w,s);})]),
     row(['潜力估计',...shortlist.slice(0,4).map(p=>report(w,p)?.projection?.potential.join('–')??'—')]),
     row(['观察次数',...shortlist.slice(0,4).map(p=>(report(w,p)?.visits??0)+' / 3')])
@@ -81,7 +84,7 @@ export function focus40(w,p,ids,en){
   const key={inside:'Finishing',mid:'Mid-range',three:'3PT',free:'FT',pass:'Passing',handle:'Handles',
     perimeter:'Perimeter D',rim:'Rim protection',board:'Rebounding',stamina:'Stamina',usage:'Scoring',vision:'Vision',help:'Help D'};
   const strengths=(s?.strengths??[]).map(k=>(en?key[k]:skillNames[k])??k).join(' · ');
-  const info=[p.pos,p.age!=null?p.age+t(' 岁',' yrs'):null,p.school].filter(Boolean).join(' · ');
+  const info=[p.pos,ageText(p,en,true),p.school].filter(Boolean).join(' · ');
   const metric=(a,b)=>'<div><small>'+a+'</small><strong>'+esc(b)+'</strong></div>';
   return '<small class="dr40-kicker">'+t('当前查看','Prospect report')+'</small>'+
     player(p)+'<div class="dr40-info">'+esc(info)+'</div>'+
