@@ -28,7 +28,7 @@ export function detailedScouting(data,{esc,table,tr,t}){
     (context.team?' · '+esc(context.team)+' '+context.wins+' '+t('胜','wins'):'')+
     context.honors.map(h=>' · <a target="_blank" rel="noopener" href="'+esc(h.source)+'">'+esc(h.text)+'</a>').join('')+'</p>':'';
   return '<h3>'+t('细项球探评分','Scouting attributes')+'</h3>'+sample+
-    '<p class="sub">'+t('能力刻度 25–99。区间表示模型不确定性，缺证据的细项显示 —。独立回合能力仍以「当前模拟能力」为准。','Scale: 25–99. Ranges indicate uncertainty. A dash means insufficient evidence. Existing simulation ratings govern gameplay.')+'</p>'+reference+
+    '<p class="sub" data-hint>'+t('能力刻度 25–99。区间表示模型不确定性，缺证据的细项显示 —。独立回合能力仍以「当前模拟能力」为准。','Scale: 25–99. Ranges indicate uncertainty. A dash means insufficient evidence. Existing simulation ratings govern gameplay.')+'</p>'+reference+
     groups.map(([zh,en,keys])=>'<details class="directory-reference"><summary>'+t(zh,en)+'</summary>'+
       table([t('能力','Attribute'),t('评分','Rating'),t('依据类别','Evidence type'),t('数据与口径','Data and method')],keys.split(' ').map(key=>{
         const d=data.values[key];

@@ -1,6 +1,6 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.36';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.36';
+import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.37';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.37';
 
 const own=(w,g)=>g.home===w.club||g.away===w.club;
 const regular=(w,g)=>own(w,g)&&!g.playIn&&!g.series;
@@ -111,8 +111,10 @@ export function modeBar(w,simple,en){
   const t=(zh,eng)=>en?eng:zh;
   const rules=w.simulationRules>=9?'R'+w.simulationRules:w.pendingSimulation?t('旧版 · 终场切换','Legacy · switch at final buzzer'):w.simulationRules>=2?'R'+w.simulationRules+' → R9':t('旧版','Legacy');
   return '<section data-raw class="desk-mode"><div role="group" aria-label="'+t('管理视图','Management view')+'">'+
-    [true,false].map(s=>'<button data-action="deskMode" data-value="'+(s?'simple':'full')+'" aria-pressed="'+(simple===s)+'">'+(s?t('轻松管理','Casual Management'):t('深度管理','Advanced Management'))+'</button>').join('')+
-    '</div>'+badgeSettings(w,en)+btn(t('模拟规则 · ','Rules · ')+rules,'rules','','link')+'</section>';
+    [true,false].map(s=>'<button data-action="deskMode" data-value="'+(s?'simple':'full')+'" aria-pressed="'+(simple===s)+'">'+'<span>'+(s?t('轻松','Casual'):t('深度','Advanced'))+'</span><span class="mode-noun">'+t('管理',' Management')+'</span></button>').join('')+
+    '</div><details class="desk-settings"><summary aria-label="'+t('个人队标与模拟规则','Custom logos and simulation rules')+'" title="'+t('个人队标与模拟规则','Custom logos and simulation rules')+'">'+
+    '<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg></summary>'+
+    '<div class="desk-menu">'+badgeSettings(w,en)+btn(t('模拟规则 · ','Rules · ')+rules,'rules','','link')+'</div></details></section>';
 }
 export function ruleSheet(w,en){
   const t=(zh,eng)=>en?eng:zh;

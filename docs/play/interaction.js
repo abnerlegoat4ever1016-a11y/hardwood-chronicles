@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.36';
-import {terms} from './frontoffice.js?v=0.9.18.36';
+import {btn,card,esc} from './views.js?v=0.9.18.37';
+import {terms} from './frontoffice.js?v=0.9.18.37';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -84,9 +84,9 @@ export function dialogue(w,state){
       ['专项训练',personal?'你觉得自己该练什么？':'那他该练什么？'],personal?['鼓励','我相信你，加油！']:['补强','我们现在缺什么？']);
     examples[state.role]='本地会谈无需模型或外部接口。支持点名、追问近况、体力和训练。执行决定仍需确认。';
   }
-  return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub">本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
+  return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub" data-hint>本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
     card('会谈',(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
-      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub">'+esc(examples[state.role])+'</p>')+proposal+commitments;
+      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub" data-hint>'+esc(examples[state.role])+'</p>')+proposal+commitments;
 }
 export function providerForm(s){
   const list=[['offline','离线'],['openai','OpenAI'],['anthropic','Anthropic'],['local','本地兼容模型']];

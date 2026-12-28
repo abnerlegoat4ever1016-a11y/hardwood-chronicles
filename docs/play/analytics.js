@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.36';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.36';
-import {isEnglish} from './locale.js?v=0.9.18.36';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.36';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.37';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.37';
+import {isEnglish} from './locale.js?v=0.9.18.37';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.37';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -18,7 +18,9 @@ const sorted=(entries,key,dir,read)=>entries.sort(([a,x],[b,y])=>{
 });
 export function dashboard(w,state){
   const advanced=state.data,mode=state.mode,visible=mode==='teams'?teamFields:leagueFields;
-  const title='进阶数据';
+  const wrap=body=>'<div class="page-head"><h1 class="page-title">进阶数据</h1>'+
+    '<p class="sub" data-hint>效率优先按回合记录计算，其余依据技术统计估算。— 表示不可用。</p></div>'+
+    '<section class="card">'+body+'</section>';
   const controls='<form id="analyticsForm" class="controls">'+
     select('year','赛季',[[w.year??2003,w.year??2003],...(w.history??[]).filter(x=>x.year!==w.year).map(x=>[x.year,x.year])],state.year??w.year)+
     select('phase','阶段',[['regular','常规赛'],['playoffs','季后赛']],state.phase)+
@@ -26,9 +28,9 @@ export function dashboard(w,state){
     select('mode','视图',[['players','球员'],['teams','球队'],['lineups','阵容与在场／离场']],state.mode)+
     select('sort','排序依据',visible,state.sort)+select('dir','顺序',[['desc','降序'],['asc','升序']],state.dir)+
     '<button class="btn">应用筛选</button></form>';
-  if(!advanced||advanced.error)return card(title,controls+'<p>'+esc(advanced?.error??'正在读取进阶数据…')+'</p>');
+  if(!advanced||advanced.error)return wrap(controls+'<p>'+esc(advanced?.error??'正在读取进阶数据…')+'</p>');
   const note='<p class="sub">管理层统计 · '+advanced.coverage.tracked+' 场有回合记录 / '+advanced.coverage.games+
-    ' 场 · '+advanced.coverage.skipped+' 场缺少有效球队归属。效率优先按回合记录计算，其余依据技术统计估算。— 表示不可用。</p>';
+    ' 场 · '+advanced.coverage.skipped+' 场缺少有效球队归属。</p>';
   let content;
   if(mode==='teams'){
     const value=(r,k)=>r[k]??r.factors[k];
@@ -53,11 +55,11 @@ export function dashboard(w,state){
   }else{
     const people=Object.entries(advanced.players).filter(([,r])=>!state.team||r.teams.includes(state.team));
     const value=(r,key)=>r[key];
-    content='<p class="sub">正负值累计球员在场时本队与对手的得分差，缺少完整在场记录时显示 —。PER、BPM、OBPM、DBPM、VORP 和 WS 为模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。</p>'+
+    content='<p class="sub" data-hint>正负值累计球员在场时本队与对手的得分差，缺少完整在场记录时显示 —。PER、BPM、OBPM、DBPM、VORP 和 WS 为模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。</p>'+
       table(['球员','球队','场次','分钟','样本',...leagueFields.map(([,l])=>l)],sorted(people,state.sort,state.dir,value).map(([id,r])=>
         row([labelPlayer(w,id),r.teams.map(t=>esc(team(t))).join(' / '),r.gp,n(r.minutes,1),r.smallSample?'样本少':'—',...leagueFields.map(([k])=>n(r[k]))])));
   }
-  return card(title,controls+note+content);
+  return wrap(controls+note+content);
 }
 
 export const milestoneFields=[['pts','得分'],['reb','篮板'],['ast','助攻'],['stl','抢断'],['blk','盖帽'],['threes','三分命中'],['tov','失误']];
@@ -81,7 +83,7 @@ export function milestoneLeaders(w,query,data,{formId='milestoneForm',fixedPlaye
       '<label>球员<select name="player"><option value="">所有球员</option>'+playerOptions+'</select></label>')+
     select('category','里程碑类别',[['double','两双'],['triple','三双'],['quadruple','四双'],['5x5','5×5'],['custom','仅按门槛']],query.category)+
     select('exact','两双／三双／四双计数方式',[['false','至少指定项数'],['true','恰好指定项数']],query.exact??'false')+'</div>'+
-    '<p class="sub">门槛可叠加。每个已填写的条件都必须满足。</p><div class="controls">'+milestoneFields.map(([key,label])=>
+    '<p class="sub" data-hint>门槛可叠加。每个已填写的条件都必须满足。</p><div class="controls">'+milestoneFields.map(([key,label])=>
       '<label>'+label+' ≥<input type="number" min="0" step="1" name="'+key+'" '+(key==='pts'?'list="'+formId+'Scoring" ':'')+
       'value="'+esc(query[key])+'"></label>').join('')+
     '<datalist id="'+formId+'Scoring">'+Array.from({length:19},(_,i)=>'<option value="'+(10+5*i)+'"></option>').join('')+'</datalist>'+
@@ -89,13 +91,13 @@ export function milestoneLeaders(w,query,data,{formId='milestoneForm',fixedPlaye
     '<label><input type="checkbox" name="zeroTurnovers" value="true" '+(query.zeroTurnovers==='true'?'checked':'')+'> 零失误</label></div><div class="controls">'+
     (fixedPlayer?'':select('sort','排序依据',milestoneSorts,query.sort)+select('dir','顺序',[['desc','降序'],['asc','升序']],query.dir))+
     '<button class="btn">应用筛选</button></div></form>';
-  const ruleNote='<p class="sub">两双、三双和四双按得分、篮板、助攻、抢断和盖帽判断。5×5 要求这五项均至少达到 5。门槛计数是累计的，例如 50 分也计入 40+。</p>';
+  const ruleNote='<p class="sub" data-hint>两双、三双和四双按得分、篮板、助攻、抢断和盖帽判断。5×5 要求这五项均至少达到 5。门槛计数是累计的，例如 50 分也计入 40+。</p>';
   if(!data||data.error)return card(heading,controls+ruleNote+'<p role="status">'+esc(data?.error??'正在读取归档技术统计…')+'</p>');
   const {coverage}=data;
   const rows=sorted(data.rows.map(r=>[r.id,r]),query.sort,query.dir,(r,key)=>r[key]);
   const missing='<p class="sub">归档比赛 '+coverage.games+' · 缺少技术统计 '+coverage.missingGames+
     ' · 出场未核验 '+coverage.unknownAppearance+' · 球队未核验 '+coverage.unknownAffiliation+'</p>';
-  const note='<p class="sub">达成率按可判定的实际出场计算。DNP 不计入。连续场次按当前筛选范围计算，缺失数据会中断可核实的连续纪录。表演赛和附加赛不纳入此榜单。</p>';
+  const note='<p class="sub" data-hint>达成率按可判定的实际出场计算。DNP 不计入。连续场次按当前筛选范围计算，缺失数据会中断可核实的连续纪录。表演赛和附加赛不纳入此榜单。</p>';
   const results=rows.length?table(['球员','球队','出场','可判定出场','未核验','达成场次','达成率','当前连续','最长连续'],
     rows.map(([id,r])=>row([labelPlayer(w,id),r.teams.map(code=>esc(team(code))).join(' / ')||'—',r.appearances,r.eligible,
       r.appearances-r.eligible+r.uncertain,milestoneCount(r.count,id,milestoneScope(w,query)),
@@ -106,7 +108,7 @@ export function milestoneLeaders(w,query,data,{formId='milestoneForm',fixedPlaye
 
 export function milestoneGames(w,query,games){
   return '<h2>'+name(w,query.player)+' · 符合条件的比赛</h2>'+(games.length?
-    '<p class="sub">对手首发按归档开场位置配对。主要防守者按有明确对位记录的投篮和失误事件统计；资料缺失或并列时显示 —。</p>'+
+    '<p class="sub" data-hint>对手首发按归档开场位置配对。主要防守者按有明确对位记录的投篮和失误事件统计；资料缺失或并列时显示 —。</p>'+
     table(['赛季','日期','阶段','对手','主客场','终场比分（主／客）','结果','对手首发对位','主要防守者',...statColumns,'技术统计'],
       games.map(g=>row([seasonLabel(g),esc(g.date),g.phase==='playoffs'?'季后赛':'常规赛',esc(g.opponentName??team(g.opponent)??'—'),
         g.home==null?'—':g.home?'主场':'客场',g.score?esc(g.homeTeam+' '+g.score[0]+' – '+g.score[1]+' '+g.awayTeam):'—',esc(g.result??'—'),
@@ -143,7 +145,7 @@ export function logs(data,{phase='competitive',year='all',split='all'}={}){
         ...(r.line?statCells(r.line):['DNP',...statColumns.slice(1).map(()=> '—')])]);
     }));
   return '<h2>'+esc(data.name)+' · 球员比赛日志</h2>'+filters+badges+
-    '<p class="sub">趋势按当前筛选计算。实际位置、出场分钟与正负值依赖阵容时间段记录。未能核验的缺席不计入，表演赛单独标记。</p>'+
+    '<p class="sub" data-hint>趋势按当前筛选计算。实际位置、出场分钟与正负值依赖阵容时间段记录。未能核验的缺席不计入，表演赛单独标记。</p>'+
     charts+trend+lines;
 }
 // Drafts belong to one report revision. Only submitted votes affect the rankings.

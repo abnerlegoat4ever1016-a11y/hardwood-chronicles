@@ -1,0 +1,193 @@
+/* Playoff tree: four first-round pairs, two semifinal pairs and a
+   conference final per side, all leading into the central Finals. */
+#main[data-route=playoffs] .leaf-area{container-type:size}
+.po-heading{display:flex;align-items:center;gap:12px}
+.po-heading label{display:flex;align-items:center;gap:7px;font-size:13px}
+.po-heading .sub{font-size:14px}
+.po-heading select{font-size:13px;padding:5px 7px}
+.po-stage{
+ --po-edge:color-mix(in srgb,var(--wine) 72%,var(--navy));
+ display:flex;flex-direction:column;min-height:0;height:max(340px,100cqh - 10px);
+ margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+ box-shadow:0 4px 16px #1a30410b;overflow:hidden
+}
+.po-commands,.po-actions,.po-phase{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.po-commands{padding:clamp(6px,1.5cqh,14px) clamp(8px,1.25cqw,18px);background:#fffaf0;border-bottom:1px solid var(--line);gap:6px 12px}
+.po-phase{font-size:clamp(12px,1.1cqw,15px);color:var(--navy);margin-right:auto}
+.po-phase strong{padding-left:9px;border-left:3px solid var(--wine)}
+.po-phase span{font-size:.92em;color:var(--muted);font-variant-numeric:tabular-nums}
+.po-commands .po-actions button{font-size:clamp(11px,1.1cqw,14px);padding:.48em .76em;letter-spacing:0;border-radius:5px}
+.po-actions .alt{border-color:var(--line);background:var(--panel)}
+.po-actions .alt:hover{background:color-mix(in srgb,var(--gold) 18%,white)}
+.po-links{gap:0}
+.po-commands .po-links button{color:var(--po-edge);border-color:transparent;background:none}
+.po-commands .po-links button:hover{background:color-mix(in srgb,var(--wine) 8%,white)}
+.po-board{
+ --join:clamp(10px,2.2cqw,45px);
+ --rule:#b8a584;
+ --wire:1.5px solid var(--rule);
+ flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr);
+ padding:clamp(6px,1.6cqh,18px) clamp(6px,1.45cqw,24px);
+ gap:var(--join);container-type:size;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--gold) 9%,transparent),transparent 64%),
+   linear-gradient(90deg,transparent 49.9%,#bca77918 50%,transparent 50.1%);
+}
+.po-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--join)}
+.po-west .po-openers{order:2}
+.po-round{
+ --po-row:min(9.75cqh,5cqw,65px);
+ display:grid;grid-template-rows:clamp(20px,7cqh,35px) minmax(0,1fr);min-width:0;min-height:0
+}
+.po-title{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+ color:var(--muted);font-weight:700;font-size:clamp(11px,1.12cqw,16px);
+ text-align:center;font-variant-numeric:tabular-nums;line-height:1.15
+}
+.po-openers .po-title{font-size:clamp(12px,1.3cqw,18px);color:var(--navy)}
+.po-openers .po-title span{font-size:.82em;color:var(--muted);font-weight:500}
+.po-slots{position:relative;display:grid;align-items:center;min-height:0}
+.po-openers .po-slots{grid-template-rows:repeat(4,1fr)}
+.po-inner .po-slots{grid-template-rows:1.5fr 1fr 1.5fr}
+.po-pair,.po-decider{position:relative;min-width:0}
+.po-pair{z-index:1;border-radius:8px}
+.po-review,.po-later{
+ width:100%;display:block;position:relative;border-radius:inherit;
+ border:1px solid var(--line);padding:0;background:#fffefa;
+ box-shadow:0 2px 4px #2b25140a;line-height:1.12;text-align:start;
+ font-variant-numeric:tabular-nums;overflow:hidden
+}
+.po-pair.po-later{border-radius:8px}
+.po-later{background:#f7f2e9;border-color:#e8dece;color:#717484;box-shadow:none}
+.po-club .po-review{border-color:var(--po-edge);box-shadow:0 0 0 1px var(--po-edge),0 3px 9px #2b251414}
+.po-review:hover,.po-review:focus-visible{border-color:var(--po-edge);box-shadow:0 0 0 1px var(--po-edge),0 3px 9px #2b251414;background:#fff6e5}
+.po-line{
+ height:var(--po-row);display:grid;align-items:center;grid-template-columns:1.2em minmax(0,auto) 1fr auto;
+ font-size:clamp(12px,min(1.32cqw,4.33cqh),20px);gap:clamp(3px,.62cqw,12px);
+ padding:0 clamp(4px,.88cqw,15px) 0 clamp(3px,.55cqw,10px)
+}
+.po-line~.po-line{border-top:1px solid var(--line)}
+.po-line .club-badge,.po-line i{width:clamp(15px,min(3.22cqw,7.8cqh),49px);height:clamp(15px,min(3.22cqw,7.8cqh),49px)}
+.po-line i{border:1px dashed #cdbfaaa6;border-radius:50%;scale:.73}
+.po-line b{letter-spacing:.03em}
+.po-line strong{font-weight:800;font-size:1.1em}
+.po-seed{font-size:.8em;color:var(--muted);text-align:center}
+.po-mine{background:color-mix(in srgb,var(--gold) 19%,white);color:var(--po-edge)}
+.po-won{background:color-mix(in srgb,var(--gold) 26%,white);color:var(--navy)}
+.po-won strong{color:white;background:var(--po-edge);width:1.35em;line-height:1.35em;border-radius:4px;text-align:center}
+.po-won~.po-line,.po-line:has(~.po-won){color:#687184}
+.po-box{
+ position:absolute;right:4%;bottom:0;transform:translateY(55%);
+ background:#fffefa;border:1px solid #d5c2a2;border-radius:10px;
+ color:var(--po-edge);font-size:clamp(10px,1cqw,12px);line-height:1.25;
+ font-weight:600;padding:1px 6px
+}
+@media (hover:hover){
+ .po-pair:not(:hover,:focus-within,.po-club) .po-box{opacity:0;pointer-events:none}
+}
+.po-box:hover{background:var(--navy);color:white}
+.po-openers .po-pair::before,.po-openers .po-pair:nth-child(odd)::after,.po-decider::after,.po-inner .po-slots::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1
+}
+.po-openers .po-pair::before{width:calc(.5 * var(--join));top:50%;border-top:var(--wire)}
+.po-east .po-openers .po-pair::before{left:100%}
+.po-west .po-openers .po-pair::before{right:100%}
+.po-openers .po-pair:nth-child(odd)::after{top:50%;height:calc((100cqh - clamp(20px,7cqh,35px)) / 4);width:calc(.5 * var(--join))}
+.po-east .po-openers .po-pair:nth-child(odd)::after{left:calc(100% + .5 * var(--join));border-left:var(--wire)}
+.po-west .po-openers .po-pair:nth-child(odd)::after{right:calc(100% + .5 * var(--join));border-right:var(--wire)}
+.po-inner .po-slots>.po-pair::before{content:"";position:absolute;width:calc(.5 * var(--join));top:50%;border-top:var(--wire);z-index:-1}
+.po-east .po-inner .po-slots>.po-pair::before{right:100%}
+.po-west .po-inner .po-slots>.po-pair::before{left:100%}
+.po-inner .po-slots::before{top:18.75%;height:62.5%;left:50%;border-left:var(--wire);z-index:auto}
+.po-decider::after{top:50%;width:var(--join);border-top:var(--wire);z-index:auto}
+.po-east .po-decider::after{left:100%}
+.po-west .po-decider::after{right:100%}
+.po-decider .po-pair{box-shadow:0 0 0 3px #c9a22729}
+.po-tag{
+ position:absolute;z-index:2;top:0;left:50%;transform:translate(-50%,-112%);white-space:nowrap;
+ font-size:clamp(10px,1cqw,14px);line-height:1.2;color:var(--navy);font-weight:700;
+ background:var(--panel);border-radius:5px;padding:2px 6px
+}
+.po-finals .po-slots{isolation:isolate}
+.po-finals .po-slots::before{
+ content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:120%;aspect-ratio:1;
+ border-radius:50%;border:1px solid #c6a66955;box-shadow:0 0 0 7px #e0c88e19,inset 0 0 0 12px #e0c88e16
+}
+.po-finals .po-title{color:var(--po-edge);letter-spacing:.05em}
+.po-finals .po-line{font-size:clamp(13px,min(1.5cqw,5cqh),22px)}
+.po-finals .po-review,.po-finals .po-later{border:1px solid #b89144;box-shadow:0 0 0 3px #d4aa4d38;background:#fffbef}
+.po-finals .po-review:hover{box-shadow:0 0 0 3px #d4aa4d80}
+.po-trophy-wrap{
+ position:absolute;bottom:calc(50% + var(--po-row) + 2cqh);width:100%;display:grid;justify-items:center;gap:1.5cqh;
+ line-height:1.1;text-align:center;text-transform:uppercase;font-size:clamp(11px,1.38cqw,20px);
+ letter-spacing:.04em;color:var(--navy);font-weight:800
+}
+.po-trophy{width:min(58%,10cqw,14cqh);height:auto;color:#946913;fill:#fbe8b2;stroke-width:2.4;filter:drop-shadow(0 3px 1px #80521014)}
+.po-champ{position:absolute;top:calc(50% + var(--po-row) + 5cqh);text-align:center;width:100%;font-size:clamp(11px,1.1cqw,17px);font-weight:750;color:var(--po-edge)}
+@container (height < 440px){
+ .po-box{display:none}
+ .po-tag{font-size:10px}
+}
+@container (width < 820px){
+ .po-commands{gap:4px 8px}
+ .po-commands .po-actions button{padding:.5em}
+ .po-round{--po-row:min(9.75cqh,7.5cqw)}
+ .po-line{grid-template-columns:.8em minmax(0,auto) 1fr auto;font-size:12px;gap:3px;padding-inline:4px}
+ .po-finals .po-line{font-size:12px}
+ .po-box{display:none}
+}
+@container (width < 610px){
+ .po-phase{width:100%;font-size:11px;gap:5px}
+ .po-commands{padding:6px;gap:3px 5px}
+ .po-commands .po-actions button{font-size:11px;padding:5px 4px}
+ .po-actions{gap:3px}
+ .po-board{--join:8px;padding:5px}
+ .po-round{--po-row:min(9.8cqh,11.6cqw);grid-template-rows:22px minmax(0,1fr)}
+ .po-line,.po-finals .po-line{font-size:11px;grid-template-columns:auto 1fr auto;gap:2px;padding:0 2px}
+ .po-seed,.po-empty span:first-child,.po-openers .po-title span{display:none}
+ .po-openers .po-pair:nth-child(odd)::after{height:calc((100cqh - 22px) / 4)}
+ .po-title,.po-openers .po-title{font-size:11px}
+ .po-tag{font-size:10px;padding:1px 2px}
+ .po-finals .po-title{font-size:10px;letter-spacing:0}
+ .po-trophy-wrap{font-size:10px;line-height:1.3;letter-spacing:0}
+ .po-won strong{width:1.1em}
+}
+@container (width < 435px){
+ .po-line,.po-finals .po-line{grid-template-columns:60% 40%;grid-template-rows:minmax(0,55%) minmax(0,45%);position:relative;gap:0;justify-items:center;line-height:1;font-size:10px}
+ .po-line .club-badge,.po-line i{width:auto;height:92%;grid-column:1/-1;align-self:end}
+ .po-line b{padding-left:1px;white-space:nowrap}
+ .po-line i{aspect-ratio:1}
+ .po-seed{display:block;position:absolute;top:3px;left:3px;font-size:8px}
+ .po-openers .po-title,.po-title{font-size:10px}
+ .po-title{line-height:1.1}
+ .po-tag{font-size:9px;padding-inline:1px}
+ .po-won strong{line-height:1.15em}
+ .po-champ{font-size:10px}
+ .po-trophy-wrap span{max-width:7ch}
+}
+@container (width < 435px) and (height < 320px){
+ .po-line,.po-finals .po-line{grid-template-columns:auto 1fr auto;grid-template-rows:1fr;padding:0 1px;font-size:9px}
+ .po-line .club-badge,.po-line i{width:12px;height:12px;grid-column:auto;align-self:center}
+ .po-line b{padding:0;letter-spacing:0}
+ .po-line .po-seed{display:none}
+}
+
+/* Short landscape windows keep the same five columns and all 15 series. */
+@container (height < 352px) and (width > 450px) {
+ .po-stage{height:max(214px,100cqh - 10px)}
+ .po-commands{gap:1px 5px;padding:3px 5px}
+ .po-actions{gap:2px}
+ .po-phase{font-size:10px;gap:2px;width:auto}
+ .po-phase strong{padding-left:4px}
+ .po-commands .po-actions button{font-size:10px;padding:4px 3px}
+ .po-board{padding:3px;--join:9px}
+ .po-title,.po-openers .po-title{font-size:10px}
+ .po-round{grid-template-rows:16px minmax(0,1fr);--po-row:min(9.1cqh,6cqw)}
+ .po-line,.po-finals .po-line{font-size:clamp(9px,5cqh,12px);padding-inline:3px}
+ .po-tag{font-size:9px;line-height:1}
+ .po-trophy{width:11cqh}
+ .po-trophy-wrap{font-size:9px}
+ .po-line .club-badge,.po-line i{width:7cqh;height:7cqh}
+ .po-openers .po-pair:nth-child(odd)::after{height:calc((100cqh - 16px) / 4)}
+ .po-champ{font-size:10px}
+ .po-won strong{line-height:1.1}
+}

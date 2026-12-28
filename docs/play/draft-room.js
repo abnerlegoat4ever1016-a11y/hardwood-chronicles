@@ -1,4 +1,4 @@
-import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.36';
+import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.37';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -53,9 +53,9 @@ export function draftRoom(w,ids,showMock){
     row(['当前贡献估计',...shortlist.slice(0,4).map(p=>{const s=report(w,p);return scoutBand(w,s);})]),
     row(['潜力估计',...shortlist.slice(0,4).map(p=>report(w,p)?.projection?.potential.join('–')??'—')]),
     row(['观察次数',...shortlist.slice(0,4).map(p=>(report(w,p)?.visits??0)+' / 3')])
-  ])+'<p class="sub">对比候选榜前四名。区间越宽，估计越不确定。</p>'):'';
+  ])+'<p class="sub" data-hint>对比候选榜前四名。区间越宽，估计越不确定。</p>'):'';
   const mock=w.phase==='draft'?card('首轮模拟选秀',showMock?
-    '<p class="sub">根据剩余球探估计与当日阵容深度生成。仅供规划，各队独立做出实际选择。</p>'+
+    '<p class="sub" data-hint>根据剩余球探估计与当日阵容深度生成。仅供规划，各队独立做出实际选择。</p>'+
     table(['顺位','球队','预测人选','位置','同位置登记人数'],mockPicks(w).map(({pick,code,p,depth})=>row([pick,team(code),player(p),p.pos,depth]))):
     '<p class="sub">查看当前签位和剩余候选人的首轮预测。</p>',btn(showMock?'收起模拟选秀':'查看模拟选秀','mockDraft','','link')):'';
   return board+comparison+mock;

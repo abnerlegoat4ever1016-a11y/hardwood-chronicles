@@ -1,5 +1,5 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.36';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.36';
+import {isEnglish as english31} from './locale.js?v=0.9.18.37';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.37';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -15,7 +15,7 @@ export function exchange(w,rival,finder=null,selected=null) {
   const incoming=inquiries.map((offer,index)=>({offer,status:w.office.inquiryStatus?.[index]}));
   const current=incoming.filter(({status})=>status?.current!==false);
   const stale=incoming.filter(({status})=>status?.current===false);
-  return '<div class="page-head"><h1 class="page-title">交易中心</h1><p class="sub">组合球员、签约权、本届和未来选秀权。双方分别核算薪资、名额与连续首轮保障。</p></div>'+
+  return '<div class="page-head"><h1 class="page-title">交易中心</h1><p class="sub" data-hint>组合球员、签约权、本届和未来选秀权。双方分别核算薪资、名额与连续首轮保障。</p></div>'+
     (open?'<div class="controls"><label>交易对手<select id="tradeTeam">'+Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>'<option value="'+t.id+'" '+(t.id===rival?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label></div><div class="twocol">'+card('本队送出',assets(w.club,'give'))+card(team(rival)+'送出',assets(rival,'receive'))+'</div><div class="controls">'+btn('审阅交易','reviewTrade','','btn')+'</div>':'<p class="note">当前不在可交易时段。</p>')+
     (open?tradeFinder(w,finder):'')+
     (open&&['0.9.4','0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.contractMode!=='estimated'?'<div class="controls">'+btn('建立估算合同测试分支','fork')+'</div>':'')+
@@ -64,7 +64,7 @@ function tradeFinder(w,search){
   const rejections=search?.rejections?.length?'<details><summary>符合规则但对手拒绝的方案</summary>'+
     search.rejections.map(a=>'<div class="listrow"><div>'+terms(w,a)+
       '<small>对手净估值 '+a.opponentValue.toFixed(1)+' · 当前不可提交</small></div></div>').join('')+'</details>':'';
-  return card('交易搜索','<p class="sub">先选择送出资产。搜索结果为可审阅的报价，提交时将重新核验。</p>'+fields+explanation+results+counters+conditions+rejections);
+  return card('交易搜索','<p class="sub" data-hint>先选择送出资产。搜索结果为可审阅的报价，提交时将重新核验。</p>'+fields+explanation+results+counters+conditions+rejections);
 }
 const modeLabel={win:'争冠',rebuild:'重建',balance:'均衡'};
 export function negotiationView(side){
@@ -224,7 +224,7 @@ export function freeAgency(w,filters={}){
   const own=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active');
   const teamData=w.teams[w.club];
   const expected=Object.values(w.players).filter(p=>p.team===w.club && ['restricted','unrestricted'].includes(p.expiry));
-  return '<div class="page-head"><h1 class="page-title">自由市场</h1><p class="sub">双方确认后登记合同。模拟报价、原队匹配与保障薪资写入本时间线。</p></div>'+
+  return '<div class="page-head"><h1 class="page-title">自由市场</h1><p class="sub" data-hint>双方确认后登记合同。模拟报价、原队匹配与保障薪资写入本时间线。</p></div>'+
     (['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.phase==='regular'&&!w.cursor&&!w.market.marketYears?.includes(w.year)?btn('开启自由市场报价轮次','openMarket'):'')+
     (Object.keys(w.market.offers??{}).length?card('待匹配报价单',Object.entries(w.market.offers).map(([id,o])=>'<div class="listrow">'+player(w.players[id])+' · '+esc(team(o.rival))+' · '+o.due+' 截止 · '+money(o.salary)+' / 年'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&o.rival===w.club?btn('匹配','matchSheet',id)+btn('放弃匹配','declineSheet',id):'')+'</div>').join('')):'')+
     card('球队名额',own.length+' / 15 人 · 常规赛至少 '+(['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.year>=2017?14:12)+' 人。'+(['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?mleStatus(f):((w.finance?.mleAvailable??teamData.mleConfirmed)?' 剩余中产额度 '+money(w.finance?.mleRemaining??teamData.mle):' 中产资格待核验。')))+
@@ -303,7 +303,7 @@ export function scouting(w,p){
       (prev?'<p>与 '+esc(prev.date)+' 记录相比：中位数 '+prev.median+' → '+q.potentialMedian+'，上沿 '+prev.high+' → '+q.potential[1]+'。'+
         (factors.length?'评估依据变化：'+esc(factors.join('；'))+'。':'年龄、样本与考察次数均无变化。')+'</p>':
         '<p>首次记录前没有可比较的报告。年龄 '+b.age+' 岁，'+b.source+'样本 '+b.minutes+' 分钟，考察 '+b.visits+' 次。</p>')+
-      (modern?'':'<p class="sub">球探沿用潜力预测口径，与位置总评分开计算。中位数是中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>');
+      (modern?'':'<p class="sub" data-hint>球探沿用潜力预测口径，与位置总评分开计算。中位数是中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>');
   }
   const measurements=Object.entries({height:[s.projection?.measurementBasis?.height==='combine'?'体测身高（裸足）':'身高',' 英寸'],
     listedHeight:['名单身高',' 英寸'],weight:['体重',' 磅'],wingspan:['臂展',' 英寸'],reach:['站立摸高',' 英寸'],
@@ -358,12 +358,12 @@ export function finances(w){
   const coverage=w.coverage?.length?card('全联盟薪资与交易限制',table(['球队','登记人数','已知年薪','其中模拟签约','测试估算已入账','已确认到期待处理','已到期/保留权利','选项待处理','在约薪资缺失','其余缺项','其中仅有估算','帽账待核验','受限资产'],w.coverage.map(c=>row([
     esc(c.team),c.registered,c.known-c.modeled,c.signed,c.modeled,c.expiring,c.expired,c.pending,c.activeMissing,c.registered-c.known-c.expiring-c.pending-c.activeMissing,c.estimate,c.unresolved??'—',
     c.blocked.length?'<details><summary>'+c.blocked.length+'</summary>'+c.blocked.map(x=>'<div>'+esc(x.label+' · '+x.reason)+'</div>').join('')+'</details>':'—'
-  ])))+'<p class="sub">已知年薪为当前登记合同的已知金额。对手资产可用性仍须通过双方交易校验。</p>'):'';
+  ])))+'<p class="sub" data-hint>已知年薪为当前登记合同的已知金额。对手资产可用性仍须通过双方交易校验。</p>'):'';
   const projection=f?.payroll?.length?card('未来工资承诺',table(['赛季','合同金额','已保障','未执行选项','裁员承诺','估算来源'],f.payroll.map(r=>row([r.year,money(r.scheduled),money(r.guaranteed),money(r.options),money(r.dead),money(r.estimated)])))):'';
   const audit=w.office?.financialAudit;
   const obligations=audit?card('全联盟财务义务核对',table(['球队','工资帽账本','可用空间','生效中产','未解决义务','档案待核验'],audit.map(a=>row([
     esc(a.team),money(a.book),money(a.room),money(a.mle),a.unknown.length?esc(a.unknown.map(id=>w.players[id]?.name??id).join('、')):'—',
     a.review.length?'<details><summary>'+a.review.length+'</summary>'+esc(a.review.map(e=>w.players[e.id]?.name??e.id).join('、'))+'</details>':'—'
-  ])))+'<p class="sub">档案核验项保留来源和缺失情况。已登记的未解决义务会阻止依赖该金额的交易。</p>'):'';
+  ])))+'<p class="sub" data-hint>档案核验项保留来源和缺失情况。已登记的未解决义务会阻止依赖该金额的交易。</p>'):'';
   return '<div class="section">'+ledger+projection+obligations+coverage+card('裁员保障薪资',money(sum)+' · 当前赛季裁员承诺')+'</div>';
 }

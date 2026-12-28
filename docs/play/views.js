@@ -1,16 +1,16 @@
-import {portraits} from './portrait-credits.js?v=0.9.18.36';
-import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.36';
-import {isEnglish} from './locale.js?v=0.9.18.36';
-import {detailedScouting,groups as gradeGroups,fields as gradeFields} from './detailed-scouting.js?v=0.9.18.36';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.36';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.36';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.36';
-import {findDirectoryPlayers} from './player-search.js?v=0.9.18.36';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.36';
+import {portraits} from './portrait-credits.js?v=0.9.18.37';
+import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.37';
+import {isEnglish} from './locale.js?v=0.9.18.37';
+import {detailedScouting,groups as gradeGroups,fields as gradeFields} from './detailed-scouting.js?v=0.9.18.37';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.37';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows} from './stat-lines.js?v=0.9.18.37';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.37';
+import {findDirectoryPlayers} from './player-search.js?v=0.9.18.37';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.37';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
-import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.36';
+import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.37';
 export {team,clubDisplay,clubMark};
 function teamBadge(w,id){
   return '<span class="team-label">'+clubMark(w,id)+esc(clubDisplay(w,id).nickname)+'</span>';
@@ -22,7 +22,7 @@ export const player=p=>btn(p.name,'player',p.id,'name');
 const tag=x=>'<span class="pill">'+esc(x)+'</span>';
 const small=x=>'<small>'+esc(x)+'</small>';
 const empty=x=>'<div class="empty">'+esc(x)+'</div>';
-const head=(name,sub)=>'<div class="page-head"><h1 class="page-title">'+name+'</h1><div class="sub">'+sub+'</div></div>';
+const head=(name,sub,rules=false)=>'<div class="page-head"><h1 class="page-title">'+name+'</h1><div class="sub"'+(rules?' data-hint':'')+'>'+sub+'</div></div>';
 export const card=(title,body,link='')=>'<section class="card"><div class="panelhead"><h2>'+title+'</h2>'+link+'</div>'+body+'</section>';
 export const table=(cols,rows,kind='')=>'<div class="tablewrap'+(kind?' '+kind:'')+'"><table><thead><tr>'+cols.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 const tr=(cells,cls='')=>'<tr class="'+cls+'">'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
@@ -104,7 +104,7 @@ function scoutingDesk(w){
   const staff='<p>'+(d.taxYear?seasonLabel({year:d.taxYear})+' · ':'')+'计税工资 '+(d.unknown?'待核验':money(d.payroll))+'　'+
     (inactive?'当季未触发奢侈税 · 工资帽 '+money(d.reference):d.unverified?'税制待核验':'奢侈税线 '+(d.threshold?money(d.threshold):'未设'))+
     (!d.unknown&&(d.threshold||inactive)?(inactive?'　超帽幅度 ':'　超税线 ')+(100*(d.ratio??d.excess/d.threshold)).toFixed(2)+'%':'')+'　球探预算 <b>'+money(d.budget)+'</b>　已支出 '+money(d.paid)+'</p>'+
-    '<p class="sub">'+(inactive?'本季不收奢侈税。球探预算按球队工资帽管理，超帽 3% 起停签首席，8% 起只可签普通。升级只补差价，不占球员工资帽。':'每届签约一名球探，升级只补差价。超出税线 3% 起停签首席，8% 起只可签普通。球探经费独立核算，不占球员工资帽。')+'</p>'+
+    '<p class="sub" data-hint>'+(inactive?'本季不收奢侈税。球探预算按球队工资帽管理，超帽 3% 起停签首席，8% 起只可签普通。升级只补差价，不占球员工资帽。':'每届签约一名球探，升级只补差价。超出税线 3% 起停签首席，8% 起只可签普通。球探经费独立核算，不占球员工资帽。')+'</p>'+
     '<div class="scout-grid hires">'+d.choices.map(s=>'<div><strong>'+s.name+'</strong><b>'+money(s.salary)+'</b><small>初访能力区间约 ±'+s.error+' 分</small>'+
       (s.reason?'<button class="alt" disabled>'+esc(s.reason)+'</button>':btn((d.paid?'升级 ':'签约 ')+money(s.cost),'hireScout',s.id,'btn'))+'</div>').join('')+'</div>';
   const cols=['球员','暂定位置','总评估计','观察','球探报告'];
@@ -113,8 +113,8 @@ function scoutingDesk(w){
       p.locked?waitForScout(p.locked):d.hire&&!d.unavailable?btn('派球探','observeNext',p.id):'<button class="alt" disabled>'+esc(d.unavailable||'先签球探')+'</button>']));
   return last+card(d.year+' 届 · 提前球探',staff)+card('潜在参选名单 · '+rows.length+' 人',
     '<div class="controls"><label>查找球员 <input id="findRookie" type="search" placeholder="输入球员姓名"></label><label><input type="checkbox" id="onlySeen"> 只看已观察</label></div>'+
-    (d.stage?'<p class="sub">'+scoutingStages[d.stage]+' · 每名新秀最多观察三次。复查须间隔至少 28 天并进入下一阶段。仅使用观察日已公开的资料，缺少比赛或体测样本时区间仍会较宽。</p>':
-      '<p class="sub">含上届延后参选球员。名单仍有变化，每人可观察三次。复查会缩小区间，仍可能误判。</p>')+'<div id="earlyPool">'+table(cols,rows)+'</div>');
+    (d.stage?'<p class="sub">'+scoutingStages[d.stage]+'</p><p class="sub" data-hint>每名新秀最多观察三次。复查须间隔至少 28 天并进入下一阶段。仅使用观察日已公开的资料，缺少比赛或体测样本时区间仍会较宽。</p>':
+      '<p class="sub" data-hint>含上届延后参选球员。名单仍有变化，每人可观察三次。复查会缩小区间，仍可能误判。</p>')+'<div id="earlyPool">'+table(cols,rows)+'</div>');
 }
 export function draft(w,scouting=null) {
   const managed=w.draftStage!=null,pre=w.draftStage==='management',onClock=w.pickOwners[w.draft.length],ownGM=w.teams[w.club].office?.delegation.gm;
@@ -144,7 +144,7 @@ export function draft(w,scouting=null) {
       (canPick?btn('选择','pick',p.id):'')+btn(scouting.ids.includes(p.id)?'移除榜单':'加入榜单','boardToggle',p.id)+
       btn(w.market?.watch?.includes(p.id)?'取消关注':'关注','watchProspect',p.id)]);}), 'pinned-names')+
     (!scouting.rows.length?empty('没有符合筛选条件的候选人。'):''):prospectsTable(w,canPick);
-  return head('选秀与球探',w.phase!=='draft'?'提前评估新秀，已结束的选秀请查看联盟历史。':(w.year??2003)+' 年选秀大会 · 两轮 '+w.pickOwners.length+' 个顺位。球探初评是选秀前模型估计。')+optionsPanel+qualifying+
+  return head('选秀与球探',w.phase!=='draft'?'提前评估新秀，已结束的选秀请查看联盟历史。':(w.year??2003)+' 年选秀大会 · 两轮 '+w.pickOwners.length+' 个顺位。球探初评是选秀前模型估计。',w.phase!=='draft')+optionsPanel+qualifying+
   (w.phase==='draft'?'<section class="card actioncard"><div class="bar"><div><div class="eyebrow">'+(pre?'选秀前管理':'当前顺位')+'</div><h2>'+team(onClock)+' · 第 '+w.nextPick+' 顺位</h2></div>'+
     tag(pre?'可先洽谈交易':canPick&&!ownGM?'等待老板决定':'管理层决定')+'</div>'+(managed?controls:'')+candidates+'</section>':'')+
   (w.phase==='draft'?(scouting?.room??''):'')+scoutingDesk(w)+(managed?'':controls)+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?card('休赛期日程',[
@@ -155,7 +155,7 @@ export function draft(w,scouting=null) {
 export function trade(w,rival) {
   const picks=id=>w.pickOwners.flatMap((owner,i)=>owner===id && i>=29 && i>=w.draft.length?[i+1]:[]);
   const choose=(arr,side)=>arr.map(n=>'<label class="listrow"><input type="checkbox" name="'+side+'" value="'+n+'">2003 次轮 · 第 '+n+' 顺位</label>').join('')||empty('没有可交易的次轮签。');
-  return head('选秀权交易','限本届尚未使用的次轮签。对方管理层将按顺位、偏好和竞争关系评估报价。')+(w.phase!=='draft'?card('交易窗口关闭',empty('本届选秀已经结束。')) :
+  return head('选秀权交易','限本届尚未使用的次轮签。对方管理层将按顺位、偏好和竞争关系评估报价。',true)+(w.phase!=='draft'?card('交易窗口关闭',empty('本届选秀已经结束。')) :
     '<div class="controls"><label>交易对手<select id="tradeTeam">'+options(teamOptions(w).filter(([id])=>id!==w.club),rival)+'</select></label></div><div class="twocol">'+
     card('本队送出',choose(picks(w.club),'give'))+card(team(rival)+'送出',choose(picks(rival),'receive'))+'</div><div class="controls">'+btn('审阅报价','reviewTrade','','btn')+'</div>')+
     card('谈判记录',w.events.filter(e=>e.text.includes('回报不足')||e.text.startsWith('双方同意交易')).reverse().map(e=>list(e.date,e.text,'模拟谈判')).join('')||empty('尚无报价记录。'));
@@ -163,7 +163,7 @@ export function trade(w,rival) {
 export function rosterPage(w,id,comparison={}) {
   const rows=roster(w,id).sort((a,b)=>(b.mpg??0)-(a.mpg??0));
   if(w.roleCatalog)return compareRoster(w,id,rows,comparison);
-  return head('球队阵容','名单随本时间线的交易、签约及裁员更新。点击球员姓名查看技术档案与历史依据。')+'<div class="controls"><label>球队<select id="rosterTeam">'+options(teamOptions(w),id)+'</select></label></div>'+
+  return head('球队阵容','名单随本时间线的交易、签约及裁员更新。点击球员姓名查看技术档案与历史依据。',true)+'<div class="controls"><label>球队<select id="rosterTeam">'+options(teamOptions(w),id)+'</select></label></div>'+
   card(teamBadge(w,id)+' · '+rows.length+' 名球员',table(['球员','位置','终结','三分','传球','护框','篮板','登记状态'],rows.map(p=>tr([player(p),tag(p.pos),p.skills.inside,p.skills.three,p.skills.pass,p.skills.rim,p.skills.board,(p.health?.injury?.returnOn>w.date?(unavailableUntil(w,p)?'伤停至 '+esc(p.health.injury.returnOn):'带伤可出场'):status[p.status])]))));
 }
 export const skillNames={inside:'篮下终结',mid:'中距离',three:'三分',free:'罚球',pass:'传球',handle:'持球',
@@ -192,7 +192,7 @@ function compareRoster(w,id,rows,{kind='skills',sort=null,ascending=false}){
   const controls='<div class="controls"><label>球队<select id="rosterTeam">'+options(teamOptions(w),id)+'</select></label>'+
     '<label>比较项目<select id="rosterKind">'+options([['skills','基线能力'],['behavior','基线倾向'],['effective','预计场上行为']],kind)+'</select></label>'+
     '<label>排序<select id="rosterSort">'+options([['','球员'],...cols],sort??'')+'</select></label>'+btn(ascending?'升序':'降序','rosterOrder')+'</div>';
-  return head('球队阵容','技术能力与行为权重分别列出。实际场上职责可随战术和换人变化。')+controls+card(teamBadge(w,id),
+  return head('球队阵容','技术能力与行为权重分别列出。实际场上职责可随战术和换人变化。',true)+controls+card(teamBadge(w,id),
     table(['球员','登记位置','进攻职责','防守职责',...cols.map(([,n])=>n)],ordered.map(p=>tr([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')),
       esc(p.responsibilities?.off.map(r=>roleNames[r]??r).join(' / ')),esc(p.responsibilities?.def.map(r=>roleNames[r]??r).join(' / ')),
       ...cols.map(([k])=>source(p)?.[k]==null?'—':Math.round(source(p)[k]*(kind==='skills'?1:100)))]))));
@@ -315,7 +315,7 @@ export function playerDirectory(w,state,english=false,milestones=''){
     '<option value="playoffs"'+(phase==='playoffs'?' selected':'')+'>'+tr('Playoffs','季后赛')+'</option></select></label>'+
     '<label>'+tr('Season','赛季')+'<select id="playerDirectoryYear">'+options([['all',tr('Career (all seasons)','生涯（全部赛季）')],['current',tr('Current season','当前赛季')],
       ...years.map(year=>[String(year),seasonLabel({year})])],state.year??'all')+'</select></label></div>'+
-    '<p class="sub">'+tr('Per game except GP and shooting percentages. DNPs are excluded. Percentages use totals. A dash means unavailable or no attempts.',
+    '<p class="sub" data-hint>'+tr('Per game except GP and shooting percentages. DNPs are excluded. Percentages use totals. A dash means unavailable or no attempts.',
       '除出场数和命中率外均为场均。未出场不计入分母，命中率用命中和出手总数计算。— 表示缺数据或无出手。')+'</p>'+
     (state.data?error:'<p class="sub" role="status">'+tr('Reading completed-game archives…','正在读取已完成的比赛档案…')+'</p>')+
     statsTable+real+'</section>'+(state.data&&!state.data.error?shotChart(archivedRows.filter(r=>r.phase===chartPhase&&includeYear(r.year)),english,state.data.shotBenchmarks,
@@ -323,8 +323,8 @@ export function playerDirectory(w,state,english=false,milestones=''){
       playerSeasonRows(w,p.id,chartPhase,archivedRows).filter(r=>includeYear(r.year)&&!r.stint).reduce((n,r)=>n+(r.stats.fga??0),0),chartFilters):'')+milestones;
 }
 
-function rating(name,value){
-  return '<div class="rating"><span>'+esc(name)+'</span><div class="track" aria-hidden="true"><i style="width:'+value+
+function rating(name,value,help=false){
+  return '<div class="rating"><span'+(help?' data-hint-anchor="touch"':'')+'>'+esc(name)+'</span><div class="track" aria-hidden="true"><i style="width:'+value+
     '%"></i></div><b>'+value+'</b></div>';
 }
 
@@ -383,15 +383,15 @@ export function profile(w,p) {
   '<h3>'+(['0.9.15','0.9.16','0.9.17'].includes(w.engine)&&['prospect','rights','held','developing'].includes(p.status)?'当前能力 · 球探估计':['0.9.15','0.9.16','0.9.17'].includes(w.engine)?'当前模拟能力':'当前能力 · 模型估计')+'</h3>'+
   Object.entries(skillNames).map(([key,label])=>[label,ratings[key]])
     .filter(([,value])=>Number.isFinite(value)).map(([label,value])=>rating(label,value)).join('')+
-  (p.shooting?rating('投篮创造',p.shooting.shotCreation)+rating('投篮稳定性',p.shooting.shotStability)+
-    (p.shooting.tools?'<p class="sub">创造影响持球摆脱和低位出手。稳定性影响单场手感波动和受压时的动作质量，疲劳与对位会改变效果。</p>'+
+  (p.shooting?rating('投篮创造',p.shooting.shotCreation)+rating('投篮稳定性',p.shooting.shotStability,true)+
+    (p.shooting.tools?'<p class="sub" data-hint="touch">创造影响持球摆脱和低位出手。稳定性影响单场手感波动和受压时的动作质量，疲劳与对位会改变效果。</p>'+
       '<h3>对抗与终结</h3>'+Object.entries({speed:'速度',agility:'敏捷',strength:'力量',jump:'弹跳',dribbleSpeed:'带球速度',layup:'突破上篮',drivingDunk:'突破扣篮',standingDunk:'原地扣篮',postControl:'低位控制',close:'近距离投篮',touch:'手感',drawFoul:'制造犯规',shotIQ:'投篮意识',insideDefense:'内线防守'})
       .map(([key,label])=>rating(label,p.shooting.tools[key])).join('')+
       '<p class="sub">'+(p.shooting.tools.listed?'体型基于生涯登记资料和模拟变化。':p.shooting.tools.sizeKnown?'使用当前身高和体重。':'缺失的身高或体重按位置估计。')+'速度、敏捷、力量、弹跳有 '+p.shooting.tools.measured.length+' / 4 项参考体测，其余为估算。扣篮分项参与篮下判定，不代表扣篮统计。</p>'+evidence+catchUp:
-    '<p class="sub">投篮创造影响低位要球和自主出手受压时的质量。稳定性越高，每场手感对命中概率的波动越小。</p>'):'')+
+    '<p class="sub" data-hint="touch">投篮创造影响低位要球和自主出手受压时的质量。稳定性越高，每场手感对命中概率的波动越小。</p>'):'')+
   (p.simBody?'<p class="sub">本宇宙当前体型 · '+[p.simBody.height??p.simBody.listedHeight,p.simBody.weight].map((v,i)=>v==null?'—':v+(i?' 磅':' 英寸')).join(' / ')+'</p>':'')+
-  (conditioningRows(p).length?table(['身体能力','当前模拟值'],conditioningRows(p).map(row=>tr(row)))+
-    '<p class="sub">体能决定场内疲劳的累积速度。抗伤耐久越高，相同暴露下越不容易受伤。恢复率是每天消退的剩余负荷比例，伤停仍按预计复出日执行。</p>':'')+
+  (conditioningRows(p).length?table(['<span data-hint-anchor="conditioning">身体能力</span>','当前模拟值'],conditioningRows(p).map(row=>tr(row)))+
+    '<p class="sub" data-hint="conditioning">体能决定场内疲劳的累积速度。抗伤耐久越高，相同暴露下越不容易受伤。恢复率是每天消退的剩余负荷比例，伤停仍按预计复出日执行。</p>':'')+
   '<div data-scouting-profile></div>'+
   (w.roleCatalog?effectiveProfile(w,p):tendencies)+development+'<h3>历史依据</h3><p class="sub">'+
   (s?(p.priorSeason??'2002–03')+' 常规赛 · '+s.g+' 场 / '+s.pts+' 分 / '+s.ast+' 助攻 / '+s.trb+' 篮板。资料来源为 Sumitro Datta 赛季统计。':
@@ -436,7 +436,7 @@ function tacticalDirectives(w,plan,available,rival,postseason){
   const clutch=plan.clutch??{};
   const targets=rival?Object.values(w.players).filter(p=>p.team===rival&&p.status==='active').sort((a,b)=>a.pos.localeCompare(b.pos)||a.name.localeCompare(b.name)):[];
   const showPost=postseason&&targets.some(p=>w.post?.[p.id]?.gp);
-  const assignment=targets.length?'<section data-plan="match"><h3>对手名单与防守对位</h3><p class="sub">对位优先级 1 最高。不可用的首选会交给备用或自动防守人。</p>'+
+  const assignment=targets.length?'<section data-plan="match"><h3>对手名单与防守对位</h3><p class="sub" data-hint>对位优先级 1 最高。不可用的首选会交给备用或自动防守人。</p>'+
     table(['对手球员','位置',dual('常规赛 · 分 / 板 / 助','Reg. PTS / REB / AST'),...(showPost?[dual('季后赛 · 分 / 板 / 助','Playoff PTS / REB / AST')]:[]),'首选防守人','备用防守人','优先等级'],targets.map(p=>{
       const row=plan.matchups?.find(m=>m.target===p.id)??(plan.assignment?.target===p.id?{primary:plan.assignment.defender}:null);
       return '<tr data-match-target="'+esc(p.id)+'"><td>'+player(p)+(p.health?.injury?.returnOn>w.date?small((unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+p.health.injury.returnOn):'')+
@@ -503,14 +503,14 @@ export function coaching(w,seriesId,scope='regular',minutesReview={}) {
   const overlap=w.roleCatalog?'<details><summary>查看职责重叠与教练授权的规则</summary><p>'+roleGuide+'</p>'+
     (sharedRoles?'<ul>'+sharedRoles+'</ul>':'')+'<p>保存教练授权时会切到自动轮换，教练也可在定期复盘中调整主攻、组织、防守和节奏。球员职责保留。赛中换人仍会考虑犯规、伤病、疲劳和比分。</p></details>':'';
   return head(series?'本轮季后赛战术':'战术与轮换',(series?'对手 '+esc(team(rival))+' · 配置仅用于本轮系列赛。':'')+
-    (coached?'首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。':'前五个轮换席位担任首发。每场目标合计 240 分钟，比赛中可调整。'))+
-   selector+scopes+'<section data-plan="overview">'+(series?'':healthControls)+'<details class="resume"><summary>全队球员资料 · 包括未上场球员</summary><div class="controls">'+roster(w).map(p=>player(p)).join('')+'</div></details></section>'+card('教练战术板 · '+esc(scopeLabel),'<section data-plan="overview">'+previewNote+appliedMinutes+minuteChanges+'<p class="sub">主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。</p>'+overlap+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div></section><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
+    (coached?'首发席位按场上位置排列。目标分钟合计 240，实际换人随比赛调整。':'前五个轮换席位担任首发。每场目标合计 240 分钟，比赛中可调整。'),true)+
+   selector+scopes+'<section data-plan="overview">'+(series?'':healthControls)+'<details class="resume"><summary>全队球员资料 · 包括未上场球员</summary><div class="controls">'+roster(w).map(p=>player(p)).join('')+'</div></details></section>'+card('教练战术板 · '+esc(scopeLabel),'<section data-plan="overview">'+previewNote+appliedMinutes+minuteChanges+'<p class="sub" data-hint>主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。</p>'+overlap+'<div class="controls">'+btn('联系主教练','talk','coach')+'</div></section><form id="coachForm"'+(series?' data-series="'+series.id+'"':'')+
     (integrity&&rival?' data-opponent="'+esc(rival)+'"':'')+(integrity&&scope==='playoffs'&&!series?' data-scope="playoffs"':'')+'><section data-plan="overview"><div class="controls">'+
   [['tempo','比赛节奏',[['slow','控制节奏'],['balanced','均衡'],['fast','提速']]],
    ['attack',secondary?'主攻方向':'进攻侧重',[attackOptions[0],['balanced','均衡'],attackOptions[1]]],
    ['defense','防守策略',[['paint','保护禁区'],['balanced','均衡'],['pressure','外线施压']]],
    ['focus','进攻核心',[['','团队进攻'],...available.map(x=>[x.id,x.name])]]].map(([key,label,opts])=>'<label>'+label+'<select name="'+key+'">'+options(opts,p[key]??'')+'</select></label>').join('')+secondary+'</div>'+
-   (secondary?'<p class="sub">主攻优先，有副攻时会穿插使用。方向会影响出手选择，球员职责仍有效。</p>':'')+
+   (secondary?'<p class="sub" data-hint>主攻优先，有副攻时会穿插使用。方向会影响出手选择，球员职责仍有效。</p>':'')+
    schemeBoard(w,p,available)+tactical+'</section><section data-plan="rotation">'+table(['席位','球员','目标分钟',...(coached?['替补位置偏好',...(w.roleCatalog?['进攻职责','防守职责']:['进攻角色'])]:[])],ids.slice(0,12).map((id,i)=>tr([i<5?(coached?court[i]:'首发 '+(i+1)):'替补 '+(i-4),'<select aria-label="席位 '+(i+1)+' 球员" name="slot">'+options([['','不出场'],...available.map(x=>[x.id,x.name+(unavailableUntil(w,x)?' · 伤停至 '+unavailableUntil(w,x):'')+' · '+[x.pos,...(x.secondaryPositions??[])].join('/')])],i<p.rotation.length?id:'')+'</select> <button type="button" class="alt" data-action="slotProfile">球员资料</button>','<input aria-label="席位 '+(i+1)+' 分钟" type="number" name="minutes" min="0" max="48" value="'+(p.minutes[i]??0)+'">',...(coached?[
       i<5?court[i]:'<select name="courtPosition" aria-label="替补位置">'+options([['','自动'],...court.map(x=>[x,x])],p.positions?.[id]??'')+'</select>',
       ...(w.roleCatalog?duties(id,i):['<select name="offensiveRole" aria-label="进攻角色">'+options(roles,p.roles?.[id]??'')+'</select>'])
@@ -602,7 +602,7 @@ export function history(w,club,year) {
   const selected=w.history?.find(h=>String(h.year)===year);
   const display=selected?{...w,...selected}:w;
   const seasons=w.history?.length?'<label>赛季<select id="historyYear">'+options([['','当前赛季'],...w.history.map(h=>[String(h.year),seasonLabel(h)])],year)+'</select></label>':'';
-  return head('赛季档案','所有球队的比赛都保留逐人技术统计。选择球队或查看完整联盟记录。')+
+  return head('赛季档案','所有球队的比赛都保留逐人技术统计。选择球队或查看完整联盟记录。',true)+
   (display.champion?card(seasonLabel(display)+' 总冠军','<h2>'+esc(selected?.teams.find(t=>t.id===display.champion)?.name??w.teams[display.champion].name)+'</h2>'):'')+
   awardsPanel(w,selected?.awards??w.awardCalendar?.published??(w.champion?w.history?.at(-1)?.awards:null))+
   (display.series.length?'<div class="section">'+card('季后赛对阵',table(['轮次','对阵','系列赛'],display.series.map(s=>tr([s.round,s.teams.join(' / '),s.wins.join(' – ')]))))+'</div>':'')+
@@ -671,11 +671,11 @@ export function stats(w,post=false,scope='current',key='pts',averages=false,desc
     start+i+1,w.players[id]?player(w.players[id]):esc(id),w.players[id]?.team??'—',s.gp,signed(margin(id,s)),...statCells(s,averages),...board.cells(id)
   ]));
   if(milestones?.pager)Object.assign(milestones.pager,{total:players.length,rows});
-  return head('深度数据','常规赛与季后赛单独统计。命中率排行榜按已有出手排序。')+
+  return head('深度数据','常规赛与季后赛单独统计。命中率排行榜按已有出手排序。',true)+
     '<div class="controls"><select aria-label="统计阶段" id="statPhase">'+options([['reg','常规赛'],['post','季后赛']],post?'post':'reg')+
     '</select><select aria-label="统计范围" id="statScope">'+options([['current','当前赛季'],['career','生涯'],...(w.history??[]).map(h=>[String(h.year),seasonLabel(h)])],scope)+
     '</select><select aria-label="排名指标" id="statKey">'+options([...Object.entries(leaderFields),['plusMinus',dual('正负值','+/-')],...board.options],key)+'</select><select aria-label="统计方式" id="statAverage">'+options([['total','累计'],['average','场均']],averages?'average':'total')+'</select>'+btn(descending?'降序':'升序','leagueStatsDirection')+'</div>'+
-    card('联盟球员排行榜','<p class="sub" data-raw>'+dual('正负值按在场比分差计算，缺少完整轮换记录时显示 —。','Plus/minus requires complete stint data.')+'</p>'+board.controls+(players.length?table(['名次','球员','当前球队','场次',dual('正负值','+/-'),...statColumns,...board.options.map(([,label])=>label)],rows(0,milestones?.pager?1:players.length),'league-ranking'):empty('完成第一场比赛后即可查看。')));
+    card('联盟球员排行榜','<p class="sub" data-hint data-raw>'+dual('正负值按在场比分差计算，缺少完整轮换记录时显示 —。','Plus/minus requires complete stint data.')+'</p>'+board.controls+(players.length?table(['名次','球员','当前球队','场次',dual('正负值','+/-'),...statColumns,...board.options.map(([,label])=>label)],rows(0,milestones?.pager?1:players.length),'league-ranking'):empty('完成第一场比赛后即可查看。')));
 }
 const interruptionNames={injury:'本队伤退时暂停',trade:'对手交易报价',request:'核心球员交易请求',contract:'重要合同或选项',
   staff:'管理层变动',league:'联盟球队变迁投票',allStar:'全明星投票与阵容',award:'奖项公布',careerMilestone:'本队球员生涯里程碑',playoffMilestone:'本队季后赛里程碑'};
@@ -747,7 +747,7 @@ export function interruptBanner(w){
   return card('时间推进已暂停',list(next.date,esc(next.detail),interruptionNames[next.kind])+
     '<div class="controls">'+btn('确认事件','acknowledge','','btn')+btn('查看设置','nav','inbox')+'</div>');
 }
-import {eventPanel} from './event-log.js?v=0.9.18.36';
+import {eventPanel} from './event-log.js?v=0.9.18.37';
 export function inbox(w,filters={}) {
   const league=w.league;
   const styles={spaced:'空间',inside:'内线',defense:'防守',balanced:'均衡'};
@@ -764,7 +764,7 @@ export function inbox(w,filters={}) {
         o.games<30?dual('样本少','Small sample'):last?.games>=30?signed(100*(win-last.wins/last.games))+' pp':'—',signed(o.margin/o.games),o.adjustedMargin==null?'—':signed(o.adjustedMargin/o.games)])];
     }));
   };
-  const timeline=samples.length?'<p class="sub" data-raw>'+dual('每队每场计一次，含季后赛。校正值考虑双方上季战绩和主场，不能单独归因于战术。少于 30 场不比同比。','One observation per team per game, including playoffs. Adjusted for prior records and home court. Comparisons require 30 games per year and do not establish causation.')+'</p>'+trend(samples.at(-1))+
+  const timeline=samples.length?'<p class="sub" data-hint data-raw>'+dual('每队每场计一次，含季后赛。校正值考虑双方上季战绩和主场，不能单独归因于战术。少于 30 场不比同比。','One observation per team per game, including playoffs. Adjusted for prior records and home court. Comparisons require 30 games per year and do not establish causation.')+'</p>'+trend(samples.at(-1))+
     (samples.length>1?'<details><summary>'+dual('往季对照','Previous seasons')+'</summary>'+samples.slice(0,-1).reverse().map(trend).join('')+'</details>':''):'';
   const form=league?card('时间中断条件','<form id="interruptForm"><div class="controls">'+
     Object.entries(interruptionNames).slice(0,w.postseason?10:6).map(([k,v])=>'<label><input type="checkbox" name="kind" value="'+k+'" '+(league.interrupts.includes(k)?'checked':'')+'> '+v+'</label>').join('')+
@@ -772,7 +772,7 @@ export function inbox(w,filters={}) {
   const franchises=league?.franchises.length?card('联盟理事会',table(['年份','事项','地点','结果'],league.franchises.slice().reverse().map(v=>tr([
     v.year,esc(v.kind==='expansion'?'扩军':(v.kind==='rebrand'?'更名':'迁址')+' · '+v.team),esc(v.name??v.city),(v.approved?'通过':'未通过')+' '+v.yes+' / '+v.needed
   ])))):'';
-  return head('联盟消息','球队决策与赛季节点，按模拟日期归档。')+form+
+  return head('联盟消息','球队决策与赛季节点，按模拟日期归档。',true)+form+
     (timeline?card(dual('战术使用率与赛场表现','Style usage and results'),timeline):'')+franchises+eventPanel(w,filters,isEnglish(),esc);
 }
 function gradeBadge(w,p){
@@ -917,15 +917,15 @@ function campCard(w,s,reason){
 export function trainingGround(w,id){
   const own=roster(w).sort((a,b)=>a.name.localeCompare(b.name));
   const p=own.find(x=>x.id===id)??own[0],state=p?.practiceState;
-  const intro=head('训练场','专项加练按球员安排，全队计划在下方单独设置。')+leagueWorkouts(w);
+  const intro=head('训练场','专项加练按球员安排，全队计划在下方单独设置。',true)+leagueWorkouts(w);
   const teamPlan=w.lifecycle?trainingPanel(w):'';
   if(!state)return intro+empty('当前没有可加练的本队现役球员。')+teamPlan;
   const last=p.practice;
   return intro+card('个人专项','<div class="controls"><label>选择球员<select id="trainee">'+options(own.map(x=>[x.id,x.name+' · '+x.pos]),p.id)+'</select></label>'+
     gradeBadge(w,p)+btn('球员资料','player',p.id)+'</div>'+
     '<p>近期负荷 <b>'+state.load+' / 145</b>　体力储备 <b>'+state.reserve+'%</b>　本季已练 <b>'+state.used+' / 6</b></p>'+
-    '<p class="sub">每人间隔 7 天。额外疲劳影响开场体力，3 天消退，近期负荷按个人恢复率下降。技术成长受个人潜力限制，力量、冷静与专注各最多加练 5 点。</p>'+
-    developmentCard(p)+'<p class="sub" data-raw>'+dual('总评保留两位小数。技术与体能按位置权重计入，力量、冷静与专注影响比赛表现，不直接加总评。','OVR is shown to two decimals. Skills and stamina are weighted by position. Strength, composure and focus affect play without directly raising OVR.')+'</p>'+
+    '<p class="sub" data-hint>每人间隔 7 天。额外疲劳影响开场体力，3 天消退，近期负荷按个人恢复率下降。技术成长受个人潜力限制，力量、冷静与专注各最多加练 5 点。</p>'+
+    developmentCard(p)+'<p class="sub" data-hint data-raw>'+dual('总评保留两位小数。技术与体能按位置权重计入，力量、冷静与专注影响比赛表现，不直接加总评。','OVR is shown to two decimals. Skills and stamina are weighted by position. Strength, composure and focus affect play without directly raising OVR.')+'</p>'+
     (last?.year===w.year?practiceLog(p):'')+
     (last?.year===w.year&&(!last.log||last.used>last.log.length)?'<p class="sub" data-raw>'+dual('旧记录只存最后一次增量，未计入新版明细。','Earlier workouts lack a full log and are excluded from totals.')+'</p>':'')+
     (last?.year===w.year&&!last.log?'<p class="practice-log">'+esc(last.date)+' · '+esc(last.title)+'　'+esc(gainText(last.gains))+'</p>':'')+
@@ -976,7 +976,7 @@ function possessionReport(w,g){
   const spot=step=>{const a=byStep.get(step);return a?'Q'+a.period+' '+time(a.clock)+' · '+name(a.finisher??a.turnover??a.initiator)+' · '+a.score.join('–'):'—';};
   const top=counts=>Object.entries(counts).sort(([,a],[,b])=>b-a).slice(0,3)
     .map(([id,n])=>name(id)+' '+n).join(' · ')||'—';
-  const summary=clutch?'<h3>关键时段表现</h3><p class="sub">第四节及加时赛最后 5 分钟，回合开始时分差不超过 5 分。</p>'+
+  const summary=clutch?'<h3>关键时段表现</h3><p class="sub" data-hint>第四节及加时赛最后 5 分钟，回合开始时分差不超过 5 分。</p>'+
     (clutch.totals.some(x=>x.actions)?table(['球队','进攻事件','得分','出手','助攻','失误','主要发起人','主要终结人'],
       clutch.totals.map((x,i)=>tr([teams[i],x.actions,x.points,x.attempts,x.assists,x.turnovers,top(x.initiated),top(x.finished)]))):
       '<p class="sub">本场没有符合定义的关键时段回合。</p>')+
@@ -1075,7 +1075,7 @@ export function universes(w,u,all,otherSaveLibrary=null) {
     return tr([esc(x.name),esc(x.club??'—'),esc(x.date),phases[x.phase],esc(x.engine??'—'),x.revision,
       '<div class="timeline-actions">'+open+remove+'</div>']);
   });
-  return head('平行宇宙管理','每项决策自动存入 SQLite。保存节点会建立独立副本，原时间线可继续推进。')+
+  return head('平行宇宙管理','每项决策自动存入 SQLite。保存节点会建立独立副本，原时间线可继续推进。',true)+
   upgradeStatus+
     (otherSaveLibrary?'<div class="controls">'+btn(otherSaveLibrary,'openSaveLibrary')+'</div>':'')+
   ownership+card('时间线',tools+table(['名称','经营球队','日期','阶段','引擎','修订','操作'],rows,'timeline-list')+
@@ -1104,7 +1104,7 @@ export function branchTrash(branches,requested=0){
 // Career and season totals come from the ledger, not the subset of games with shot locations.
 export function comparePlayers(w,state){
   const pool=Object.values(w.players).filter(p=>p.currentOverall!=null&&p.status!=='prospect').sort((a,b)=>a.name.localeCompare(b.name));
-  const title=head('球员对比','左右可分别选择赛季。生涯显示当前能力，历史赛季优先显示季末快照。');
+  const title=head('球员对比','左右可分别选择赛季。生涯显示当前能力，历史赛季优先显示季末快照。',true);
   if(pool.length<2)return title+'<p>暂无足够的球员数据。</p>';
   const players=['left','right'].map((side,i)=>pool.find(p=>p.id===state[side])??pool.find(p=>p.id===['jamesle01','paulch01'][i])??pool[i]);
   if(players[0]===players[1]&&!state.right)players[1]=pool.find(p=>p!==players[0]);
@@ -1156,16 +1156,16 @@ export function comparePlayers(w,state){
   const axis=axes.map((k,i)=>{const [x,y]=point(i,123);return '<path d="M175 136L'+point(i,100).join(' ')+'"/><text x="'+x+'" y="'+y+'" dy=".35em">'+(isEnglish()?['PTS','REB','AST','FG%','STL','BLK'][i]:k)+'</text>';}).join('');
   const radar=stats.every(s=>s.fga)?'<svg viewBox="0 0 350 272" role="img" aria-label="场均数据雷达图"><g fill="none" stroke="#d7dce1">'+grid+axis+'</g>'+
     stats.map((s,i)=>'<g stroke="'+(i?'#00847f':'#d76421')+'" stroke-width="2" fill="'+(i?'#00847f':'#ef732f')+'" fill-opacity=".18">'+
-      poly([s.pts/40,s.reb/20,s.ast/15,s.fgm/s.fga/.8,s.stl/4,s.blk/5].map(v=>100*Math.min(1,v/s.gp)).map((v,j)=>j===3?100*Math.min(1,s.fgm/s.fga/.8):v))+'</g>').join('')+'</svg><p class="sub">雷达图按场均展示，六轴外圈依次为 40 分、20 板、15 助、80%、4 断、5 帽。</p>':'<p>所选时段缺少出手数据，暂不显示雷达图。</p>';
+      poly([s.pts/40,s.reb/20,s.ast/15,s.fgm/s.fga/.8,s.stl/4,s.blk/5].map(v=>100*Math.min(1,v/s.gp)).map((v,j)=>j===3?100*Math.min(1,s.fgm/s.fga/.8):v))+'</g>').join('')+'</svg><p class="sub" data-hint="duelScale">雷达图按场均展示，六轴外圈依次为 40 分、20 板、15 助、80%、4 断、5 帽。</p>':'<p>所选时段缺少出手数据，暂不显示雷达图。</p>';
   const detail={discipline:dual('自律','Discipline'),height:'身高（英寸）',weight:'体重（磅）',shotCreation:'投篮创造',shotStability:'投篮稳定性'};
   const skills=Object.entries({...skillNames,...detail}).map(([k,label])=>bars([label,...books.map(p=>k==='discipline'?p.discipline:p.shooting?.tools?.[k]??p.shooting?.[k]??abilityRatings(p)[k])],true)).join('');
   const breakdown=gradeGroups.map(([zh,en,keys],i)=>'<details class="directory-reference duel-grades"'+(!i?' open':'')+'><summary>'+zh+'</summary>'+
     keys.split(' ').map(k=>bars([gradeFields[k][0],...books.map(p=>p.grades?.[k])],true)).join('')+'</details>').join('');
   return title+'<section class="card duel"><div class="duel-pair">'+cards.join('')+'</div><div class="controls">'+
     select('phase','赛事',[['season','常规赛'],['post','季后赛']],state.phase)+select('mode','统计',[['avg','场均'],['total','总数']],state.mode)+'</div>'+
-    '<div class="duel-key"><b>'+esc(players[0].name)+' · '+wins[0]+' 项领先</b><b>'+esc(players[1].name)+' · '+wins[1]+' 项领先</b></div>'+
-    '<div class="duel-body"><div>'+radar+'<p class="sub">数据条按两人较高值缩放。失误和犯规越少越好，分钟、出手数、同值和缺失项不计领先。</p></div><div>'+lines+'</div></div>'+
-    '<h3>能力与体型</h3><p class="sub">'+books.map((p,i)=>esc(players[i].name)+' · '+(p===players[i]?'当前能力':'季末快照')).join('　/　')+'</p>'+skills+'<h3>细项球探评分</h3><p class="sub">评分含模型估算，现役球员的估算依据及区间见球员资料。</p>'+breakdown+'</section>';
+    '<div class="duel-key" data-hint-anchor="duelScale"><b>'+esc(players[0].name)+' · '+wins[0]+' 项领先</b><b>'+esc(players[1].name)+' · '+wins[1]+' 项领先</b></div>'+
+    '<div class="duel-body"><div>'+radar+'<p class="sub" data-hint="duelScale">数据条按两人较高值缩放。失误和犯规越少越好，分钟、出手数、同值和缺失项不计领先。</p></div><div>'+lines+'</div></div>'+
+    '<h3>能力与体型</h3><p class="sub">'+books.map((p,i)=>esc(players[i].name)+' · '+(p===players[i]?'当前能力':'季末快照')).join('　/　')+'</p>'+skills+'<h3>细项球探评分</h3><p class="sub" data-hint>评分含模型估算，现役球员的估算依据及区间见球员资料。</p>'+breakdown+'</section>';
 }
 
 // Each tendency is an action preference, never a shooting percentage.
@@ -1221,7 +1221,7 @@ export function playerStyle(w,p){
   return '<section class="style-panel"><h3>能力与打法倾向</h3><p>'+
     (hasPlan?'球队常规方案 · '+esc(labels[hasPlan.attack]??'均衡')+(labels[hasPlan.secondaryAttack]?' 为主 / '+labels[hasPlan.secondaryAttack]+' 辅助':'')+'　':'')+
     '个人三分权重 · 基础 '+scale(p.behavior.three)+' → 当前 '+scale(b.three)+observed+'</p>'+
-    '<p class="sub">倾向按 0–100 展示，数值越高越主动。个人权重含习惯与有效指令，未计入球队战术和对手防守。实际出手比例在上方单列。≈ 表示按现有属性或相关动作推估，未独立追踪勾手、后仰等动作。— 表示没有独立选择。</p>'+
+    '<p class="sub" data-hint>倾向按 0–100 展示，数值越高越主动。个人权重含习惯与有效指令，未计入球队战术和对手防守。实际出手比例在上方单列。≈ 表示按现有属性或相关动作推估，未独立追踪勾手、后仰等动作。— 表示没有独立选择。</p>'+
     '<div class="style-groups">'+groups.map(([name,rows])=>'<section><h4>'+name+'</h4><div class="style-row style-head"><span>分项</span><span>能力</span><span>行为</span><span>倾向</span></div>'+
       rows.map(([key,val,action,v,direct,estimate])=>'<div class="style-row"><span>'+key+'</span><span>'+(estimate?'≈':'')+bar(val,'skill')+'</span><span>'+action+'</span><span>'+(v==null?'—':(direct?'':'≈')+bar(scale(v),'habit'))+'</span></div>').join('')+'</section>').join('')+'</div></section>';
 }
@@ -1241,7 +1241,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.36';
+import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.37';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',

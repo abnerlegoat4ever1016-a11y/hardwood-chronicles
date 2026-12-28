@@ -185,11 +185,11 @@ export function createPager(main,english) {
     if(!key.startsWith(id+'/'))memo.clear();
     key=id+'/'+name;section=name;
     record=book(key);memo.set(key,record);record.leaders=leaders;
-    const mode=find('.desk-mode');
+    const heading=find('.route-head');
     area=document.createElement('div');area.className='leaf-area';
     clip=document.createElement('div');clip.className='leaf-clip';
     paper=document.createElement('div');paper.className='leaf-paper';
-    for(const node of [...main.childNodes])if(node!==mode)paper.append(node);
+    for(const node of [...main.childNodes])if(node!==heading)paper.append(node);
     // Opposing trade packages may have different text heights. Align
     // each pair on a common grid row so the pager can break between assets.
     if(name==='trade')for(const card of paper.querySelectorAll('.twocol>.card:has(.trade-option)')){
@@ -205,7 +205,7 @@ export function createPager(main,english) {
       x.type='button';x.dataset.action='backFromPlayer';x.ariaLabel=backLabel;x.className='alt trail-close';x.textContent='×';
       toolbar.append(back,x);
     }
-    const tabs=name==='stats'?[['league','联盟球员排行榜','League leaders'],['club','球队技术统计','Team stats']]:
+    const tabs=name==='stats'?[['league','球员','Players'],['club','球队','Teams']]:
       name==='coaching'?[['overview','进攻与战术','Game plan'],['rotation','轮换','Rotation'],['match','防守对位','Matchups'],['defense','防守与收官','Defense & closing'],['minutes','分钟复盘','Minutes review']]:[];
     const available=tabs.filter(([id])=>paper.querySelector('[data-plan="'+id+'"]'));
     for(const [id,cn,en] of available){
@@ -214,7 +214,7 @@ export function createPager(main,english) {
       toolbar.append(tab);
     }
     main.dataset.route=name;
-    if(toolbar.childElementCount)main.append(toolbar);
+    if(toolbar.childElementCount)(heading??main).append(toolbar);
     main.append(area,strip);
     if(available.length){
       const active=available.find(([id])=>record.tab===id);
@@ -258,5 +258,13 @@ export function createPager(main,english) {
     if(!['PageDown','PageUp'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]')||!record)return;
     e.preventDefault();show(record.at+(e.key==='PageDown'?1:-1));
   });
-  return {mount,reset,schedule,start(name){memo.delete(key.slice(0,key.lastIndexOf('/')+1)+name);},openTab(tab){reset();record.tab=tab;},resetAll(){memo.clear();}};
+  function reveal(el){
+    if(!paper?.contains(el))return;
+    measure();
+    const y=bounds(el,paper.getBoundingClientRect().top).top;
+    const index=pages.findIndex(p=>p.from<=y&&p.to>y);
+    if(index!==-1)show(index);
+    el.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  }
+  return {mount,reset,schedule,reveal,start(name){memo.delete(key.slice(0,key.lastIndexOf('/')+1)+name);},openTab(tab){reset();record.tab=tab;},resetAll(){memo.clear();}};
 }

@@ -44,7 +44,7 @@ export function lineupPreview(players,ids,plan){
 }
 
 export function playbookHint(dual){
-  return '<small data-raw>'+dual(
+  return '<small data-raw data-hint>'+dual(
     '指定战术是首选。教练会根据主副攻、在场球员和对方防守穿插其他战术。指定球员休息时暂停该组合。选“常规进攻”时不叫固定战术。关键回合优先执行终场指令。',
     'Your featured set gets priority. The coach mixes in counters based on your scoring options, lineup and the defense. Calls for a specific player stop when he sits. Freelance skips set plays. Late-game instructions take priority.')+'</small>';
 }
@@ -57,7 +57,7 @@ export function playBreakdown(g,{table,tr,gameTeam,dual,archivedName}){
   const records=code=>plays.filter(a=>a.side===(code===g.home?0:1)&&a.play&&!a.intentional&&a.play!=='putback');
   const team=code=>gameTeam(g,code);
   const h=(zh,en)=>'<h3 data-raw>'+dual(zh,en)+'</h3>';
-  const hint=(zh,en)=>'<p class="sub" data-raw>'+dual(zh,en)+'</p>';
+  const hint=(zh,en,fold=true)=>'<p class="sub" data-raw'+(fold?' data-hint':'')+'>'+dual(zh,en)+'</p>';
   const head=dual('球队','Team');
   const render=(columns,get)=>table([head,...columns],teams.map(code=>tr([team(code),...get(code)])));
   const counts=(list,key)=>list.filter(a=>a.play===key).length;
@@ -81,7 +81,7 @@ export function playBreakdown(g,{table,tr,gameTeam,dual,archivedName}){
   }));
   const targets=details.length?'<details><summary>'+dual('查看战术人选与对手预判','Featured players and defensive reads')+'</summary>'+
     table([head,dual('战术','Set'),dual('发起人／主要接球人','Ball handler or featured receiver'),dual('被预判','Anticipated')],details)+
-    hint('突破和挡拆列持球发起人，低位与无球掩护列主攻对象。被预判表示对手提前收缩或紧贴，进攻仍可能得分。','Drives and ball screens list the ball handler. Post-ups and off-ball screens list the intended receiver. A defensive read means early help or tighter coverage, not necessarily a stop.')+'</details>':'';
+    hint('突破和挡拆列持球发起人，低位与无球掩护列主攻对象。被预判表示对手提前收缩或紧贴，进攻仍可能得分。','Drives and ball screens list the ball handler. Post-ups and off-ball screens list the intended receiver. A defensive read means early help or tighter coverage, not necessarily a stop.',false)+'</details>':'';
   const defense=h('防守阵型','Defensive coverages')+render([dual('盯人','Man-to-man'),dual('2–3 联防','2–3 zone'),dual('3–2 联防','3–2 zone')],code=>shells.slice(1).map(k=>row(code)[k]??0));
   return motion+calls+note+targets+defense;
 }

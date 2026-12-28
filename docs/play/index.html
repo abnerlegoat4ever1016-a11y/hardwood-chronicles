@@ -13,9 +13,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Hardwood Chronicles · 浏览器试玩</title>
 
-  <link rel="stylesheet" href="./styles.css?v=0.9.18.36">
-  <script type="module" src="./app.js?v=0.9.18.36"></script>
-  <script type="module" src="./music.js?v=0.9.18.36"></script>
+  <link rel="stylesheet" href="./styles.css?v=0.9.18.37">
+  <script type="module" src="./app.js?v=0.9.18.37"></script>
+  <script type="module" src="./music.js?v=0.9.18.37"></script>
 </head>
 <body>
   <div class="shell">
@@ -26,12 +26,14 @@
       <div class="owner" id="ownerBadge"></div>
     </aside>
     <div class="work">
-      <header>
+      <header class="app-bar">
+        <div id="deskModes"></div>
         <span id="crumb"></span>
-        <div>
+        <div class="build-info">
           <span class="status-dot"></span>
           <span id="branch"></span>
-          <strong id="releaseBadge" class="release-badge"></strong>
+        </div>
+        <div class="quick-tools">
           <details id="soundtrack" class="soundtrack" hidden>
             <summary class="ghost">配乐</summary>
             <div class="soundtrack-menu">
@@ -55,6 +57,7 @@
           <button id="language" class="ghost" type="button" data-raw>English</button>
           <button id="save" class="ghost">保存节点</button>
         </div>
+        <strong id="releaseBadge" class="release-badge"></strong>
       </header>
       <main id="main" aria-live="polite">正在准备网页版联盟…</main>
     </div>

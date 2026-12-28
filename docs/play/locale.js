@@ -1073,6 +1073,8 @@ LeBron 生涯|LeBron’s Career
 应用版本|App version
 管理层统计|Owner analytics
 场有回合记录|tracked games
+场缺少有效球队归属。|games without a verified team.
+效率优先按回合记录计算，其余依据技术统计估算。— 表示不可用。|Efficiency metrics use tracked possessions when available and box score estimates otherwise. A dash indicates missing data.
 场缺少有效球队归属。效率优先按回合记录计算，其余依据技术统计估算。— 表示不可用。|games lacked usable team affiliation. Rates use tracked possessions when available and box-score estimates elsewhere. — means unavailable.
 在场与离场对照使用可确认名单的比赛。少量回合的效率波动较大。|On/off comparisons use games with roster attribution. Estimates fluctuate at low possession counts.
 BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。|BPM, OBPM, DBPM, VORP and WS are documented estimates. Club filters include players who appeared for that club. Player metrics retain the selected league sample.
@@ -2310,6 +2312,7 @@ function translateNode(node,raw){
   if(!han.test(raw))return raw;
   const parent=node.parentElement;
   const title=name=>/^(?:新宇宙|原始时间线|\d{4}-\d{2}-\d{2} · 分支)$/.test(name)?translate(name):name;
+  if(parent?.id==='timelineName')return title(raw);
   if(parent?.id==='branch'){
     const split=raw.lastIndexOf(' · 引擎 ');
     if(split>=0)return title(raw.slice(0,split))+translate(raw.slice(split));

@@ -1,5 +1,6 @@
-import {esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.36';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.36';
+import {isEnglish} from './locale.js?v=0.9.18.37';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.37';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.37';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -16,62 +17,130 @@ const availability={pressure:'外线施压',paint:'保护禁区',balanced:'均�
   'opponent-interior':'收缩保护禁区','ball-movement':'增加传切组织',spacing:'改善进攻空间',interior:'改打内线',
   fatigue:'降低比赛节奏以管理疲劳',matchup:'调整主要对位'};
 
+const tr=(zh,en)=>isEnglish()?en:zh;
+const phaseName={
+  ready:'Pregame',seriesStart:'Series preview',review:'Postgame',regularEnd:'Regular season complete',
+  seriesReview:'Series recap',migration:'Playoffs',eliminated:'Eliminated'
+};
+
 function clubControls(w){
-  const p=w.postseason,s=p.status,stop=p.stop,playoffs=w.phase==='playoffs';
+  const p=w.postseason,s=p.status,stop=p.stop;
   if(!s)return '';
   const inactive=['eliminated','playInEliminated','missed'].includes(s.kind);
-  const explicit=s.kind==='eliminated'?'<p>'+name(w,w.club)+' 在'+roundNames[s.round]+'以 '+s.wins+'–'+s.losses+' 负于 '+name(w,s.rival)+'。本赛季没有本队剩余比赛。</p>':
-    inactive?'<p>'+ (s.kind==='playInEliminated'?'本队在附加赛出局。':'本队未进入季后赛。')+'</p>':
-    s.kind==='champion'?'<p>'+name(w,w.club)+' 赢得 NBA 总冠军。</p>':'';
+  const abbr=id=>esc(clubDisplay(w,id).code);
   const game=stop?.game?w.schedule.find(g=>g.id===stop.game):null;
-  const fixture=game?'<p>'+game.date+' · '+summary(w,game)+(game.score?' · '+showGame(game):'')+'</p>':'';
   const series=w.series.find(x=>x.id===(p.active??stop?.series));
-  const links=(series?btn('对手球探与系列赛数据','seriesReview',w.year+':'+series.id):'')+
-    (p.active?btn('设置本轮战术','playoffTactics',p.active):'')+btn('与主教练讨论','talk','coach');
+  let status=tr(label[stop?.kind]??'球队季后赛状态',phaseName[stop?.kind]??'Playoffs');
+  if(s.kind==='champion')status=abbr(w.club)+' · '+tr('总冠军','NBA champions');
+  else if(s.kind==='eliminated')status=tr('出局','Eliminated')+' · '+abbr(w.club)+' '+s.wins+'–'+s.losses+' '+abbr(s.rival);
+  else if(inactive)status=s.kind==='playInEliminated'?tr('附加赛出局','Out in the Play-In'):tr('未进季后赛','Missed playoffs');
+  const fixture=game?esc(game.date.slice(5))+' · '+abbr(game.away)+' @ '+abbr(game.home):'';
+  const links=(series?btn(tr('对手球探','Scouting'),'seriesReview',w.year+':'+series.id):'')+
+    (p.active?btn(tr('本轮战术','Game plan'),'playoffTactics',p.active):'')+btn(tr('主教练','Coach'),'talk','coach');
   let controls='';
-  if(playoffs){
+  if(w.phase==='playoffs'){
     const hasLive=w.live&&(w.live.home===w.club||w.live.away===w.club);
-    if(inactive)controls=action('跟进下一场联盟比赛','follow','btn')+action('快进剩余季后赛','all');
-    else if(hasLive)controls=btn('返回比赛现场','nav','game','btn')+action('完成当前比赛','game');
-    else if(['ready','seriesStart'].includes(stop?.kind))controls=action('开始本场比赛','next','btn')+action('快进这场比赛','game');
-    else controls=action(stop?.kind==='review'?'完成复盘并准备下一场':'前往本队赛前准备','next','btn');
-    if(!inactive)controls+=(p.active?action('快进本轮系列赛','series'):'')+action('快进整个季后赛','all');
+    if(inactive)controls=action(tr('跟进下一场','Next game'),'follow','btn')+action(tr('快进剩余季后赛','Sim remaining games'),'all');
+    else if(hasLive)controls=btn(tr('返回现场','Resume'),'nav','game','btn')+action(tr('完成本场','Finish game'),'game');
+    else if(['ready','seriesStart'].includes(stop?.kind))controls=action(tr('开始本场比赛','Tip off'),'next','btn')+action(tr('快进本场','Sim game'),'game');
+    else controls=action(stop?.kind==='review'?tr('准备下一场','Next game'):tr('赛前准备','Pregame'),'next','btn');
+    if(!inactive)controls+=(p.active?action(tr('快进本轮','Sim series'),'series'):'')+action(tr('快进季后赛','Sim playoffs'),'all');
   }else if(w.phase==='complete'){
-    controls=pending(w.awardCalendar)?action('查看待公布奖项','ceremony','btn'):w.canContinue?btn('进入下一季休赛期','nextSeason','','btn'):'';
+    controls=pending(w.awardCalendar)?action(tr('查看待公布奖项','Awards'),'ceremony','btn'):
+      w.canContinue?btn(tr('进入休赛期','Offseason'),'nextSeason','','btn'):'';
   }
-  return card(label[stop?.kind]??'球队季后赛状态',explicit+fixture+'<div class="controls">'+controls+'</div>'+
-    '<div class="controls">'+links+'</div>');
+  return '<div class="po-commands" data-raw><div class="po-phase"><strong>'+status+'</strong>'+
+    (fixture?'<span>'+fixture+'</span>'+(game.score?showGame(game):''):'')+'</div>'+
+    '<div class="po-actions">'+controls+'</div><div class="po-actions po-links">'+links+'</div></div>';
 }
-function match(w,display,s){
-  const games=display.schedule.filter(g=>g.series===s.id&&!g.playIn);
-  const last=games.findLast(g=>g.score),next=games.find(g=>!g.score),winner=s.wins.indexOf(4);
-  const completion=winner>=0?'<small>'+name(w,s.teams[winner])+(s.round===4?' 夺冠':' 晋级')+' · '+name(w,s.teams[1-winner])+
-    ' 出局 · 第 '+games.filter(g=>g.score).length+' 场终结系列赛</small>':'';
-  return '<div class="playoff-match">'+s.teams.map((code,i)=>'<div class="playoff-team '+(winner===i?'won':'')+'"><span>'+
-    (s.seeds?.[i]?'<small>'+s.seeds[i]+'</small> ':'')+name(w,code)+'</span><strong>'+s.wins[i]+'</strong></div>').join('')+
-    '<small>主场优势 · '+name(w,s.homeCourt??s.teams[0])+'</small>'+completion+
-    (next?'<small>'+next.date+' · '+summary(w,next)+(Math.max(...s.wins)===3?' · 赛点':'')+'</small>':'')+
-    '<div class="controls">'+btn('系列赛详情','seriesReview',display.year+':'+s.id)+(last?btn('最近战报','box',last.id):'')+'</div></div>';
+
+// Round order follows the same pair sequence as nextRound in schedule.js.
+// Home court may swap a matchup's team order. Keep each winner on the side
+// of the series they came from, and carry their original wins and seed.
+function pathRows(series,feeders){
+  const slots=feeders.map(previous=>{
+    const i=previous?.wins.indexOf(4)??-1;
+    return i<0?null:{id:previous.teams[i],seed:previous.seeds?.[i]};
+  });
+  if(!series)return slots;
+  const rows=series.teams.map((id,i)=>({id,seed:series.seeds?.[i],wins:series.wins[i]}));
+  if(rows[1].id===slots[0]?.id||rows[0].id===slots[1]?.id)rows.reverse();
+  return rows;
 }
+
+function matchup(ctx,series,feeders=[null,null]){
+  const {season,identity,club,lastGame,nextGame}=ctx;
+  const rows=pathRows(series,feeders);
+  const abbr=id=>clubDisplay(identity,id).code;
+  const winner=rows.find(r=>r?.wins===4);
+  const score=rows.map(r=>r?abbr(r.id)+(r.wins==null?'':' '+r.wins):tr('待定','TBD')).join(' · ');
+  const lines=rows.map(r=>{
+    if(!r)return '<span class="po-line po-empty"><span></span><i></i><b>'+tr('待定','TBD')+'</b><strong>–</strong></span>';
+    return '<span class="po-line'+(r===winner?' po-won':'')+(r.id===club?' po-mine':'')+'">'+
+      '<span class="po-seed">'+esc(r.seed)+'</span>'+clubMark(identity,r.id)+
+      '<b>'+esc(abbr(r.id))+'</b><strong>'+esc(r.wins??'–')+'</strong></span>';
+  }).join('');
+  if(!series)return '<div class="po-pair po-later">'+lines+'</div>';
+  const last=lastGame.get(series.id),next=nextGame.get(series.id);
+  const hint=tr('系列赛详情','Series details')+' · '+score+' · '+tr('主场优势 ','Home court ')+abbr(series.homeCourt??series.teams[0])+
+    (winner?' · '+abbr(winner.id)+(series.round===4?tr(' 夺冠',' wins the title'):tr(' 晋级',' advances')):
+      next?' · '+next.date+' '+abbr(next.away)+' @ '+abbr(next.home)+(Math.max(...series.wins)===3?tr(' · 赛点',' · Closeout game'):''):'');
+  const review=btn(tr('最近战报','Box score'),'box',last?.id,'po-box');
+  return '<div class="po-pair'+(rows.some(r=>r.id===club)?' po-club':'')+'">'+
+    '<button type="button" class="po-review" data-action="seriesReview" data-value="'+esc(season.year+':'+series.id)+
+    '" aria-label="'+esc(hint)+'" title="'+esc(hint)+'">'+lines+'</button>'+(last?review:'')+'</div>';
+}
+
+function conference(ctx,side){
+  const east=side==='E';
+  const byRound=n=>ctx.season.series.filter(s=>s.round===n&&ctx.identity.teams[s.teams[0]]?.conf===side).sort((a,b)=>a.id-b.id);
+  const first=byRound(1),semis=byRound(2),final=byRound(3)[0];
+  const opener='<div class="po-round po-openers"><div class="po-title">'+(east?tr('东部','East'):tr('西部','West'))+
+    '<span>'+tr('首轮','Round 1')+'</span></div><div class="po-slots">'+
+    [0,1,2,3].map(i=>matchup(ctx,first[i])).join('')+'</div></div>';
+  const next='<div class="po-round po-inner"><div class="po-title">'+tr('分区半决赛','Semifinals')+'</div><div class="po-slots">'+
+    matchup(ctx,semis[0],[first[0],first[1]])+
+    '<div class="po-decider"><span class="po-tag">'+tr('分区决赛','Conf. finals')+'</span>'+
+    matchup(ctx,final,[semis[0],semis[1]])+'</div>'+
+    matchup(ctx,semis[1],[first[2],first[3]])+'</div></div>';
+  return {final,html:'<div class="po-side '+(east?'po-east':'po-west')+'">'+opener+next+'</div>'};
+}
+
+const trophy='<svg class="po-trophy" viewBox="0 0 64 78" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">'+
+  '<circle cx="32" cy="22" r="18"/><path d="M14 22h36M32 4v36M19 10q15 12 0 24m26-24q-15 12 0 24M21 41l6 17h10l6-17M23 59h18v6H23zM18 65h28v8H18z"/>'+
+  '<path d="M7 32q5 16 17 18m33-18q-5 16-17 18M7 25v-5m50 5v-5"/></svg>';
+
+function tree(w,season,past){
+  const identity=past?{teams:Object.fromEntries(past.teams.map(t=>[t.id,t]))}:w;
+  const ctx={identity,season,club:w.club,lastGame:new Map(),nextGame:new Map()};
+  for(const g of season.schedule){
+    if(!g.series||g.playIn)continue;
+    if(g.score)ctx.lastGame.set(g.series,g);
+    else if(!ctx.nextGame.has(g.series))ctx.nextGame.set(g.series,g);
+  }
+  const east=conference(ctx,'E'),west=conference(ctx,'W');
+  const final=season.series.find(s=>s.round===4);
+  const champion=final?.teams[final.wins.indexOf(4)];
+  return '<div class="po-board" data-raw>'+east.html+
+    '<div class="po-round po-finals"><div class="po-title">'+seasonLabel(season)+'</div><div class="po-slots">'+
+    '<div class="po-trophy-wrap">'+trophy+'<span>'+tr('NBA 总决赛','NBA Finals')+'</span></div>'+
+    matchup(ctx,final,[east.final,west.final])+
+    (champion?'<div class="po-champ">'+tr('总冠军','Champions')+' · '+esc(clubDisplay(identity,champion).code)+'</div>':'')+
+    '</div></div>'+west.html+'</div>';
+}
+
 export function bracket(w,selected){
   const archives=(w.history??[]).filter(s=>s.year!==w.year||!w.series.length);
   const past=archives.find(s=>String(s.year)===selected),season=past??w;
-  const conf=code=>past?.teams.find(t=>t.id===code)?.conf??w.teams[code]?.conf;
-  const rounds=c=>'<div class="bracket-columns">'+[1,2,3].map((n,i)=>{
-    const series=season.series.filter(s=>s.round===n&&conf(s.teams[0])===c);
-    return '<div class="bracket-column"><h3>'+roundNames[n]+'</h3><div class="bracket-round">'+
-      (series.length?series.map(s=>match(w,season,s)).join(''):Array.from({length:4>>i},()=>'<div class="playoff-match bracket-placeholder">待确定</div>').join(''))+'</div></div>';
-  }).join('')+'</div>';
-  const final=season.series.find(s=>s.round===4);
   const selectors=archives.length?'<label>赛季<select id="bracketYear"><option value="">当前赛季</option>'+archives.map(a=>
     '<option value="'+a.year+'" '+(String(a.year)===selected?'selected':'')+'>'+seasonLabel(a)+'</option>').join('')+'</select></label>':'';
   const playIn=season.schedule.filter(g=>g.playIn);
   const canRun=!past&&w.postseason;
-  return '<div class="page-head"><h1 class="page-title">季后赛</h1><p class="sub">'+seasonLabel(season)+'</p>'+selectors+'</div>'+
-    (canRun?clubControls(w):'')+(playIn.length?card('附加赛',table(['日期','对阵','比分'],playIn.map(g=>row([g.date,summary(w,g),showGame(g)])))):'')+
-    '<div class="section">'+card('东部季后赛',rounds('E'))+'</div>'+
-    '<div class="section">'+card('西部季后赛',rounds('W'))+'</div>'+
-    '<div class="section">'+card('NBA 总决赛',final?match(w,season,final):'<p>东西部分区冠军确定后生成对阵。</p>')+'</div>'+
+  return '<div class="page-head po-heading"><h1 class="page-title" data-hint-anchor="季后赛">季后赛</h1>'+
+    '<p class="sub">'+seasonLabel(season)+'</p>'+selectors+
+    '<p data-hint="季后赛">'+tr('每轮七场四胜。数字从左到右是种子和系列赛胜场。点击对阵查看赛程、主场优势与数据。','The first team to four wins advances. Seed is on the left and series wins on the right. Select a matchup for the schedule, home court and stats.')+'</p></div>'+
+    '<section class="po-stage">'+(canRun?clubControls(w):'')+tree(w,season,past)+'</section>'+
+    (playIn.length?card('附加赛',table(['日期','对阵','比分'],playIn.map(g=>row([g.date,summary(w,g),showGame(g)])))):'')+
     (canRun?card('季后赛暂停设置','<form id="playoffPauses"><div class="controls">'+
       Object.entries({series:'新系列赛前',pre:'本队赛前',post:'本队赛后'}).map(([k,text])=>
         '<label><input type="checkbox" name="'+k+'" '+(w.postseason.pauses[k]?'checked':'')+'> '+text+'</label>').join('')+
@@ -93,7 +162,7 @@ export function awardPanel(w,cal,archived){
     return row([esc(text),esc(cal?.announced[key]??cal?.schedule[key]??(key==='fmvp'?'冠军产生后':'—')),
       r&&!r.flat().length?'样本不足':cell,esc(criteria[key]??'—')]);
   });
-  return card('赛季奖项日历',(cal?'<p class="sub">常规赛证据已于 '+cal.frozen+' 冻结。'+
+  return card('<span data-hint-anchor="awards">赛季奖项日历</span>',(cal?'<p data-hint="awards" class="sub">常规赛证据已于 '+cal.frozen+' 冻结。'+
     '早期赛季主要奖项使用模拟出勤门槛。2023–24 起，适用主要奖项采用 65 场合格出场门槛。</p>':'')+
     (cal?.leaders.length?'<div class="controls">'+cal.leaders.map(p=>'<span>'+esc(p.label)+' · '+person(w,p.id)+' '+p.value.toFixed(1)+'</span>').join('')+'</div>':'')+
     table(['奖项','公布日期','结果','评分与资格'],rows));
