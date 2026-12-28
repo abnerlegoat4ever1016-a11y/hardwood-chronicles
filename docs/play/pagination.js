@@ -137,7 +137,7 @@ export function createPager(main,english) {
     if(!area?.isConnected||!area.clientHeight)return;
     for(const {el} of panelBounds)el.style.removeProperty('clip-path');
     panelBounds.length=0;
-    const adaptive=!['dashboard','legacy','playoffs'].includes(section);
+    const adaptive=!['legacy','playoffs'].includes(section);
     const old=paper.querySelector('.repeat-head');
     if(old){old.classList.remove('repeat-head');old.style.removeProperty('transform');}
     // Try a full-height page first. Show a footer only if there is content to turn.

@@ -353,6 +353,7 @@ LeBron 生涯|LeBron’s Career
 球队治理|Team governance
 授权教练调整战术|Delegate coaching decisions
 授权总经理签约|Delegate personnel decisions
+授权总经理签约、交易与选秀|Let the GM handle signings, trades and the draft
 球队授权已更新|Delegation updated
 教练战术板|Coach’s Playbook
 联系主教练|Talk to head coach
@@ -2247,6 +2248,8 @@ const originals=new WeakMap();
 // Translate sentences with variable data before looking up individual terms.
 function phrases(value){
   return value
+    .replace(/揭幕前请登记至少 (\d+) 名球员/g,'Opening-night roster minimum: $1 players')
+    .replace(/常规赛开赛需要 (\d+)–15 人（至少 8 人可出赛），请在自由市场完成名单/g,'needs $1–15 players on opening night, with at least eight available. Complete the roster in free agency.')
     .replace(/(\d{4}) 年 (\d+) 分钟/g,'$1 · $2 min')
     .replace(/^席位 (\d+) (球员|分钟)$/,(_,slot,type)=>'Slot '+slot+' · '+(type==='球员'?'Player':'Minutes'))
     .replace(/^目标合计 (\d+) 分钟$/,'Total minutes $1')

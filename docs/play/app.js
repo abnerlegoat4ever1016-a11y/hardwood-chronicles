@@ -1,18 +1,18 @@
-import {browserRequest} from './client.js?v=0.9.18.39';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.39';
-import {installComparisonSearch} from './player-search.js?v=0.9.18.39';
-import {eventPanel} from './event-log.js?v=0.9.18.39';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.39';
-import * as M from './manager.js?v=0.9.18.39';
-import * as A from './analytics.js?v=0.9.18.39';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.39';
-import * as F from './frontoffice.js?v=0.9.18.39';
-import * as V from './views.js?v=0.9.18.39';
-import * as I from './interaction.js?v=0.9.18.39';
-import * as P from './playoffs.js?v=0.9.18.39';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.39';
-import {createPager} from './pagination.js?v=0.9.18.39';
-import * as D from './draft-room.js?v=0.9.18.39';
+import {browserRequest} from './client.js?v=0.9.18.40';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.40';
+import {installComparisonSearch} from './player-search.js?v=0.9.18.40';
+import {eventPanel} from './event-log.js?v=0.9.18.40';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.40';
+import * as M from './manager.js?v=0.9.18.40';
+import * as A from './analytics.js?v=0.9.18.40';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.40';
+import * as F from './frontoffice.js?v=0.9.18.40';
+import * as V from './views.js?v=0.9.18.40';
+import * as I from './interaction.js?v=0.9.18.40';
+import * as P from './playoffs.js?v=0.9.18.40';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.40';
+import {createPager} from './pagination.js?v=0.9.18.40';
+import * as D from './draft-room.js?v=0.9.18.40';
 let traineeId,injurySort='grade';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['compare','⇆','球员对比'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['training','↗','训练场'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
@@ -40,9 +40,11 @@ function preference(key,fallback){
 }
 function remember(key,value){localStorage.setItem('hardwood.'+key+'.'+u.id,JSON.stringify(value));}
 const draftBoardKey=()=> 'board.'+w.year;
+let draftFocus40;
 function drafting(){
   if(!w.office||!['draft','contracts'].includes(w.phase))return V.draft(w);
   const ids=preference(draftBoardKey(),[]),filters=preference('draftFilters',{});
+  if(w.phase==='draft'&&w.draftStage)return D.liveRoom40(w,ids,filters,preference('mockDraft',false),isEnglish(),draftFocus40);
   return V.draft(w,{ids,filters:D.draftFilters(filters),rows:D.rankProspects(w,filters),
     room:D.draftRoom(w,ids,preference('mockDraft',false))});
 }
@@ -104,7 +106,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.39').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.40').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -203,7 +205,7 @@ async function api(path,body) {
   if(!response.ok) throw new Error(result.error||'读取失败');
   return result;
 }
-async function load(id) {
+async function load(id,advanced=false) {
   all=await api('list');
   id=all.some(x=>x.id===id)?id:all[0].id;
   const prior=u;
@@ -221,6 +223,19 @@ async function load(id) {
   }
   if(u?.id!==id)inboxLogFilters={};
   u=await api('world?id='+id);w=u.w;
+  if(advanced&&prior?.id===id){
+    const receipt=M.openingReceipt(prior.w,w);
+    if(receipt)try{remember('openingReceipt',receipt);}catch{} // A full browser cache must not interrupt simulation.
+  }
+  if(w.phase==='draft'&&w.draftStage&&(prior?.id!==u.id||prior.w.year!==w.year||prior.w.draftStage!==w.draftStage||prior.w.draft.length!==w.draft.length||prior.w.pickOwners[w.draft.length]!==w.pickOwners[w.draft.length])){
+    draftFocus40=null;
+    pager.start('draft');
+    // A previous search may have no remaining matches when the clock returns to us.
+    if(w.pickOwners[w.draft.length]===w.club&&w.draftStage==='live'){
+      const filters=preference('draftFilters',{});
+      if(filters.query||filters.position)remember('draftFilters',{sort:filters.sort});
+    }
+  }
   if(prior?.id!==u.id&&u.careerArchives&&w.players[careerPath()])selectCareer(careerPath());
   if(prior?.id!==u.id){
     rosterTeam=w.club;historyClub=w.club;historyYear='';
@@ -381,6 +396,36 @@ function activateTrade39(){
     list.addEventListener('scroll',()=>{if(list.clientHeight)list.dataset.savedTop=list.scrollTop},{passive:true});
     list.addEventListener('change',count);count();
   });
+  const output=el.querySelector('.matching40');
+  let retry,generation=0;
+  const update=()=>{
+    if(!output)return;
+    const current=++generation;
+    clearTimeout(retry);
+    const checked=name=>[...el.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+    const give=checked('give'),receive=checked('receive');
+    const label=(zh,en)=>isEnglish()?en:zh;
+    if(!give.length||!receive.length){
+      output.textContent=label('勾选双方资产后，自动核对交易规则。','Select assets on both sides to check the trade.');
+      return;
+    }
+    const offer={type:'trade',team:tradeTeam,give,receive};
+    const valid=()=>el.isConnected&&u.id+'/'+u.revision===owner&&current===generation;
+    output.textContent=label('核对中…','Checking…');
+    retry=setTimeout(async()=>{
+      if(!valid())return;
+      try{
+        const result=await api('trade-preview',{id:u.id,revision:u.revision,offer});
+        if(!valid())return;
+        const terms=F.tradeVerdict40(result);
+        if(terms)output.innerHTML=terms;
+        else if(result.reason)output.textContent=label('暂不可提交 · 请审阅限制条件','Unavailable · Review trade restrictions');
+        else output.textContent=label('规则通过 · ','Trade eligible · ')+(result.recipient?.willing===false?
+          label('对手认为回报不足','Partner wants more'):label('审阅后再决定是否提交','Review before submitting'));
+      }catch{if(valid())output.textContent=label('暂时无法核对，请点击审阅交易。','Preview unavailable. Select Review trade.')}
+    },220);
+  };
+  el.addEventListener('change',update);update();
   requestAnimationFrame(restoreAssetPositions39);
 }
 function restoreAssetPositions39(){
@@ -424,7 +469,7 @@ function render(){
   }
   const simple=preference('managerView',w.simulationRules>=2?'simple':'full')==='simple';
   const runKey='sprint.'+w.year;
-  const views={compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:()=>simple?M.desk(w,preference(runKey,null),isEnglish()):V.dashboard(w)+I.briefing(w,u.briefing),draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
+  const views={compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:()=>M.desk(w,preference(runKey,null),isEnglish(),simple,preference('openingReceipt',null)),draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
     players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
       A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):''),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
     analytics:()=>A.dashboard(w,analytics),'milestone-leaders':()=>A.milestoneLeaders(w,milestones.query,milestones.data),ecosystem:()=>A.ecosystem(w,ecosystem.data,ecosystem.edition?.key===ecosystem.key?ecosystem.edition:null),game:()=>V.game(w),playoffs:()=>P.bracket(w,bracketYear),training:()=>V.trainingGround(w,traineeId),coaching:()=>V.coaching(w,tacticsSeries,coachScope,minutesReview),
@@ -451,7 +496,7 @@ function render(){
   const alerts=I.voteBanner(w)+V.interruptBanner(w)+(page==='injuries'?'':V.medicalSummary(w));
   if(alerts){
     const stage=main.querySelector('.po-stage');
-    if(stage||!['dashboard','legacy'].includes(page)){
+    if(stage||page!=='legacy'){
       const notices=document.createElement('section');
       notices.className='route-notices';
       notices.innerHTML=alerts;
@@ -606,7 +651,7 @@ async function action(data,message) {
     }
   }else await api('action',request);
   if(dialog.open)dialog.close();
-  await load(u.id);
+  await load(u.id,data.type==='advance');
   if(data.type==='advance'&&playingStars){
     if(!w.live?.exhibition&&w.starFinal)await openStarArchive(w.year);
     return;
@@ -626,7 +671,7 @@ async function action(data,message) {
   else if(w.postseason&&w.postseason.stop?.kind==='review'&&phase==='playoffs'&&w.cursor>before&&page==='game')navigate('playoffs');
   if((data.type==='advance' && ['game','quarter','possession'].includes(data.mode)||data.type==='postseason'&&data.mode==='game') && w.cursor>before) {
     const g=await api('game?id='+u.id+'&game='+w.schedule[before].id);
-    show('<h2>终场战报</h2>'+V.boxView(w,g),'game');
+    show('<h2>终场战报</h2>'+V.boxView(w,g,{justPlayed:true}),'game');
   } else if(message){
     const dissent=w.events.slice(eventCount).find(event=>event.text.includes('管理层对老板的指令提出异议'));
     notice(dissent?.text??message);
@@ -751,6 +796,10 @@ async function handle(button){
       history.replaceState(null,'','#'+hash);
       page=target;render();break;
     }
+    case 'deskAuthority':if(w.teams[w.club].office)show(V.governancePanel(w),'deskAuthority');break;
+    case 'deskCalendar':show(V.monthGrid(w,id.slice(0,7),true,id),'deskCalendar');break;
+    case 'deskAlert':$('.notice-jump')?.click();break;
+    case 'deskRotation':tacticsSeries=w.postseason?.active??null;coachScope='regular';pager.target('coaching','rotation');navigate('coaching');break;
     case 'deskLink':{
       const dest=id==='cap'?'finance':id;
       if(dest==='roster')rosterTeam=w.club;
@@ -803,7 +852,20 @@ async function handle(button){
     case 'logPage':inboxLogFilters={...inboxLogFilters,page:Number(id)};refreshLog('page');break;
     case 'legacyAverage':legacyAverage=id==='1';render();break;
     case 'leagueStatsDirection':pager.reset();leagueColumns.descending=!leagueColumns.descending;render();break;
-    case 'draftFilterReset':remember('draftFilters',{});render();break;
+    case 'draftOrder40':$('#main [data-leaf-tab="order"]')?.click();break;
+    case 'draftFocus40':{
+      draftFocus40=id;
+      const focus=$('.dr40-focus');
+      if(!focus||w.players[id]?.status!=='prospect')break;
+      focus.innerHTML=D.focus40(w,w.players[id],preference(draftBoardKey(),[]),isEnglish());
+      for(const row of document.querySelectorAll('.dr40-list .dr40-row')){
+        const name=row.querySelector('[data-action=draftFocus40]');
+        row.dataset.current=String(name===button);
+        name.setAttribute('aria-pressed',row.dataset.current);
+      }
+      break;
+    }
+    case 'draftFilterReset':draftFocus40=null;remember('draftFilters',{});render();break;
     case 'mockDraft':remember('mockDraft',!preference('mockDraft',false));render();break;
     case 'boardUp':case 'boardDown':case 'boardToggle':{
       const key=draftBoardKey(),ids=preference(key,[]),index=ids.indexOf(id),p=w.players[id];
@@ -978,7 +1040,11 @@ async function handle(button){
     }
     case 'doRelease':await action({type:'waive',id});notice(w.events.at(-1).text);break;
     case 'counter':await reviewTrade(w.market.counter,'确认接受还价','接受还价');break;
-    case 'pick':show('<h2>确认第 '+w.nextPick+' 顺位</h2><p>'+V.esc(w.teams[w.club].name)+' 选择 <b>'+V.esc(w.players[id].name)+'</b>。'+(w.draftStage?'提交本次选择后可继续交易或推进。':'提交后其他球队将选到骑士的下一次决策。')+'</p>'+V.btn('确认提交选秀','confirmPick',id,'btn'));break;
+    case 'pick':
+      if(isEnglish()){
+        show('<div data-raw><h2>Confirm pick #'+w.nextPick+'</h2><p>'+V.esc(w.teams[w.club].name)+' select <b>'+V.esc(w.players[id].name)+'</b>.</p>'+V.btn('Confirm pick','confirmPick',id,'btn')+'</div>');break;
+      }
+      show('<h2>确认第 '+w.nextPick+' 顺位</h2><p>'+V.esc(w.teams[w.club].name)+' 选择 <b>'+V.esc(w.players[id].name)+'</b>。'+(w.draftStage?'提交本次选择后可继续交易或推进。':'提交后其他球队将选到骑士的下一次决策。')+'</p>'+V.btn('确认提交选秀','confirmPick',id,'btn'));break;
     case 'confirmPick':await action({type:'draft',id},'选秀决定已存档');if(w.phase==='contracts')navigate('finance');break;
     case 'offer':offer(id);break;
     case 'reviewTrade':{
@@ -994,6 +1060,22 @@ async function handle(button){
     case 'submitTrade':{const n=w.events.length;await action(JSON.parse(id));notice(w.events[n].text);break;}
     case 'confirmHold':show('<h2>保留签约权</h2><p>'+V.esc(w.players[id].name)+' 将不参加本赛季轮换。</p>'+V.btn('确认保留','hold',id,'btn'));break;
     case 'hold':await action({type:'contract',id,hold:true},'已保留签约权');break;
+    case 'recapTab':{
+      const key=id==='key'?'replay':id;
+      const panel=dialog.querySelector('#recap-'+key);
+      if(!panel)break;
+      const collapse=id!=='key'&&!panel.hidden;
+      for(const section of dialog.querySelectorAll('.recap-panel'))section.hidden=collapse||section!==panel;
+      for(const item of dialog.querySelectorAll('.recap-tabs button'))item.setAttribute('aria-pressed',String(!collapse&&item.dataset.value===key));
+      const row=id==='key'?panel.querySelector('.recap-key'):null;
+      if(row){
+        row.closest('details').open=true;
+        row.tabIndex=-1;row.focus({preventScroll:true});
+        row.scrollIntoView({block:'center',inline:'nearest'});
+      }else if(collapse)dialog.scrollTop=0;
+      else button.parentElement.scrollIntoView({block:'start'});
+      break;
+    }
     case 'liveDecision39':$('#main .notice-jump')?.click();break;
     case 'gameExtras39':if(w.live)show('<h2>'+(isEnglish()?'Schedule & results':'战报与日程')+'</h2>'+V.game(w,true),'game');break;
     case 'matchStats39':if(w.live)show('<h2>'+(isEnglish()?'Live box score':'本场技术统计')+'</h2>'+V.boxView(w,w.live),'game');break;
@@ -1040,8 +1122,19 @@ async function handle(button){
     case 'watchProspect':await action({type:'watchProspect',id});break;
     case 'openMarket':await action({type:'openMarket'});break;
     case 'matchSheet':case 'declineSheet':await action({type:'offerSheet',id,match:a==='matchSheet'});break;
+    case 'draftSkip40':{
+      if(w.phase!=='draft'||w.draftStage!=='live'||w.pickOwners[w.draft.length]===w.club)break;
+      const universe=u.id,clock=w.draft.length;
+      await action({type:'draftPause',enabled:false});
+      // Recheck after the write. Fast sim stops at our pick even with GM delegation.
+      if(u.id!==universe||w.phase!=='draft'||w.draft.length!==clock||w.pickOwners[clock]===w.club||w.draftPause!==false)break;
+      await action({type:'draftForward',fast:true});
+      if(w.phase==='contracts')navigate('finance');
+      else notice(isEnglish()?'Offer pauses are off. Use Resume offer stops to turn them back on.':'已跳过报价。需要时可随时恢复报价暂停。');
+      break;
+    }
     case 'draftPause':await action({type:'draftPause',enabled:id==='yes'});break;
-    case 'draftForward':await action({type:'draftForward',fast:id!=='one',...(id==='all'?{all:true}:{})});break;
+    case 'draftForward':await action({type:'draftForward',fast:id!=='one',...(id==='all'?{all:true}:{})});if(w.phase==='contracts')navigate('finance');break;
     case 'export':{
       const data=await api('export?id='+u.id),href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
       const link=document.createElement('a');link.href=href;link.download='hardwood-'+w.date+'-'+u.id.slice(0,8)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(href),1500);break;
@@ -1111,7 +1204,7 @@ document.addEventListener('submit',e=>{
     if(form.id==='starBallot'){
       await action({type:'allStarVote',ballot:{E:f.getAll('E'),W:f.getAll('W')}},'All-Star ballot recorded');return;
     }
-    if(form.id==='draftFilters'){remember('draftFilters',Object.fromEntries(f));render();return;}
+    if(form.id==='draftFilters'){draftFocus40=null;remember('draftFilters',Object.fromEntries(f));render();return;}
     if(form.id==='tradeFinderForm'){
       const give=[...document.querySelectorAll('input[name="give"]:checked')].map(x=>x.value);
       const filters={give,rival:f.get('rival'),position:f.get('position'),archetype:f.get('archetype'),playerName:String(f.get('playerName')??'').trim()};
@@ -1305,7 +1398,7 @@ document.addEventListener('keydown',event=>{
 $('#language').addEventListener('click',()=>{if(!w)return;
   if(page==='coaching')rememberBoard();
   $('#crumb').textContent=isEnglish()?V.clubDisplay(w).name+' Front Office':V.clubDisplay(w).short+'管理中心';
-  if(['dashboard','ecosystem','compare','players','game','training','coaching','stats','trade','playoffs','inbox'].includes(page))render();
+  if(['dashboard','ecosystem','compare','players','game','training','coaching','stats','trade','playoffs','inbox','draft'].includes(page))render();
   else {pager.schedule();const el=$('.desk-mode');if(el)el.outerHTML=M.modeBar(w,el.querySelector('[data-value=simple]').getAttribute('aria-pressed')==='true',isEnglish());}});
 const launchUrl=new URL(location.href);
 const launchUniverse=launchUrl.searchParams.get('universe');

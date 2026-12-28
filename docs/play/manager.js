@@ -1,6 +1,6 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.39';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.39';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.40';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.40';
 
 const own=(w,g)=>g.home===w.club||g.away===w.club;
 const regular=(w,g)=>own(w,g)&&!g.playIn&&!g.series;
@@ -132,44 +132,20 @@ export function confirmDraft(w,en){
   const t=(zh,eng)=>en?eng:zh;
   return '<section data-raw><h2>'+t('委托总经理完成选秀？','Delegate the draft?')+'</h2><p>'+esc(clubDisplay(w).name)+' · '+t('按现有经营目标完成余下选秀并处理新秀合同。已完成的顺位保留。总经理将继续负责签约和交易，直到你在管理层授权中收回。教练权限保持原样。','The GM will finish this draft and handle rookie contracts under your current plan. Existing picks stand. The GM keeps authority over deals and signings until you revoke it. Coaching authority stays unchanged.')+'</p><p>'+t('每一步都会保存。想试另一条路线，先保存节点。','Each step autosaves. Save a checkpoint first to try both paths.')+'</p><div class="controls">'+btn(t('确认委托','Delegate to GM'),'delegateNow','','btn')+btn(t('我自己选','Make my picks'),'nav','draft')+'</div></section>';
 }
-export function desk(w,run,en){
-  const t=(zh,eng)=>en?eng:zh;
-  const club=w.teams[w.club],brand=clubDisplay(w);
-  const team=Object.values(w.players).filter(p=>p.status==='active'&&p.team===w.club);
-  const injured=team.filter(p=>p.unavailable||p.health?.injury?.returnOn>w.date||w.live?.medical?.out?.[p.id]);
-  const next=w.schedule.slice(w.cursor).find(g=>own(w,g));
-  const nav=(label,to,cls)=>btn(label,'nav',to,cls);
-  const plan=nav(t('调整轮换和打法','Set rotation & tactics'),'coaching');
-  const center=nav(t('比赛中心','Game center'),'game');
-  let heading,why,links;
-  if(w.league?.paused?.length){
-    heading=t('推进已暂停','Action needed');why=t('请先处理上方中断事件。比赛进度已保留。','Review the alert above to resume. Your progress is saved.');links=center;
-  }else if(w.live?.exhibition){
-    heading=t('全明星赛','All-Star Game');why=w.live.date+' · '+t('东部对阵西部','East vs. West');
-    links=nav(t('返回全明星现场','Resume All-Star Game'),'game','btn');
-  }else if(w.phase==='draft'){
-    heading=t('从选秀室开始','Start in the draft room');why=t('亲自挑选未来核心，或把选秀和合同交给总经理，直接进入布阵。','Choose a prospect yourself or hand the draft and contracts to the GM, then set your lineup.');
-    links=(w.draftStage&&club.office?btn(t('委托选秀与签约','Delegate draft & contracts'),'delegate','','btn'):'')+nav(t('亲自选秀','Draft manually'),'draft');
-  }else if(w.phase==='regular'&&next){
-    const rival=w.teams[next.away===w.club?next.home:next.away];
-    heading=(next.home===w.club?'vs. ':'@ ')+(rival?.name??next.away);
-    why=next.date+' · '+(w.live?t('继续进行中的比赛。','Continue the game in progress.'):t('先分配 240 分钟。提速会增加回合，外线施压会给禁区留下空间。推进会先模拟此前的联盟赛程，遇待办暂停。','Allocate 240 minutes. Playing faster adds possessions. Pressuring the perimeter can expose the paint. Earlier games run first. Alerts pause play.'));
-    links=btn(w.live&&!own(w,w.next??{})?t('前往本队比赛','Go to team game'):t('模拟本队全场','Sim team game'),'teamGame','','btn')+plan+center;
-    if(w.canJumpAllStar)links+=btn(t('跳入全明星赛','Jump In · All-Star Game')+' · '+w.starGame,'advance','jumpAllStar');
-  }else{
-    const choices={
-      leagueVote:[t('理事会表决','League vote'),t('审议可能改变联盟规则的提案。','Review proposed rule changes.'),'inbox'],
-      offseason:[t('休赛期','Offseason'),t('决定是否执行球队选项，再进入选秀。','Review team options before drafting.'),'draft'],
-      contracts:[t('新秀合同','Rookie contracts'),t('选择签下新秀或保留签约权。','Sign your picks or retain their rights.'),'finance'],
-      playoffs:[t('季后赛','Playoffs'),t('查看系列赛进度和赛前决策。','Check the bracket and review series decisions.'),'playoffs'],
-      complete:w.canContinue?[t('赛季落幕','Season complete'),t('核对奖项和休赛期选项。','Review awards and enter the offseason.'),'draft']:[t('查看历史','Review your season'),t('暂无下一季数据。','No further seasons available.'),'history']
-    };
-    let to;[heading,why,to]=choices[w.phase]??[t('联盟赛程','League schedule'),t('本队暂无待赛，请继续推进联盟赛程。','Your schedule is clear. Advance the league.'),'game'];links=nav(t('继续','Continue'),to,'btn');
-  }
-  const recent=w.schedule.filter(g=>g.score&&own(w,g)).slice(-3).reverse();
-  return '<div data-raw class="desk"><section class="hero"><div class="court" aria-hidden="true"><i></i><b></b></div><div class="hero-team-mark" aria-hidden="true">'+clubMark(w)+'</div><div class="eyebrow">HARDWOOD &nbsp; / &nbsp; '+esc(w.date)+' &nbsp; · &nbsp; '+btn(club.w+'–'+club.l,'deskLink','standings','desk-record38')+'</div><h1>'+esc(brand.name)+'</h1><div class="controls">'+btn(t('新建宇宙 · 选择球队','New universe · Choose team'),'new')+nav(t('切换时间线','Switch timeline'),'universes')+'</div></section>'+
-    '<div class="desk-split"><section class="card"><div class="eyebrow">'+t('下一步','Up next')+'</div><h2>'+esc(heading)+'</h2><p>'+esc(why)+'</p><div class="controls">'+links+'</div></section>'+
-    '<section class="card"><div class="eyebrow">'+t('阵容速览','Team snapshot')+'</div><h2>'+btn(team.length+t(' 人在册',' on roster'),'deskLink','roster','name')+' · '+injured.length+t(' 人伤停或受限',' injured or limited')+'</h2><p>'+t('总经理','GM')+' · '+(club.office?.delegation.gm?t('已授权','Delegated'):t('手动','Manual'))+' &nbsp; / &nbsp; '+t('教练','Coach')+' · '+(club.office?.delegation.coach?t('已授权','Delegated'):t('手动','Manual'))+'</p><div class="controls">'+nav(t('管理层授权','Delegation'),'coaching')+nav(t('医疗报告','Injuries'),'injuries')+nav(t('自由市场','Free agency'),'market')+'</div></section></div>'+
-    challenge(w,run,en)+(recent.length?'<section class="card"><h2>'+t('最近三场 · 客队在前','Recent results · visitors first')+'</h2><div class="controls">'+recent.map(g=>btn(g.away+' '+g.score[1]+' – '+g.score[0]+' '+g.home,'box',g.id)).join('')+'</div></section>':'')+
-    '<small>'+t('切换深度管理可查看完整日历、财政、战术诊断及全部历史。两种视图使用相同模拟规则。','Switch to Advanced for the calendar, finances, diagnostics and archives. Both views use the same rules.')+'</small></div>';
+export function desk(w,run,en,simple=true,receipt=null){
+  return dashboard(w,{en,simple,receipt,sprint:challenge(w,run,en)});
+}
+// Compare actual registrations on either side of a delegated advance. No
+// assumptions about which free agents the GM will sign or how many.
+export function openingReceipt(before,after){
+  if(!before.market||before.cursor||before.live||before.phase!=='regular'||!before.teams[before.club].office?.delegation?.gm||
+    before.club!==after.club||before.year!==after.year)return null;
+  const squad=w=>Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active');
+  const old=squad(before),now=squad(after);
+  if(now.length<=old.length)return null;
+  const arrivals=now.filter(p=>!old.some(q=>p.id===q.id));
+  const signings=new Set((after.market.moves??[]).slice(before.market.moves?.length??0).filter(e=>e.team===before.club&&e.type==='contract').map(e=>e.id));
+  const ids=arrivals.filter(p=>signings.has(p.id)).map(p=>p.id);
+  if(!ids.length)return null;
+  return {year:before.year,club:before.club,from:old.length,to:now.length,ids};
 }

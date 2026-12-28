@@ -1,4 +1,4 @@
-import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.39';
+import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.40';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -64,4 +64,97 @@ export function draftRoom(w,ids,showMock){
     table(['顺位','球队','预测人选','位置','同位置登记人数'],mockPicks(w).map(({pick,code,p,depth})=>row([pick,team(code),player(p),p.pos,depth]))):
     '<p class="sub">查看当前签位和剩余候选人的首轮预测。</p>',btn(showMock?'收起模拟选秀':'查看模拟选秀','mockDraft','','link')):'';
   return board+comparison+mock;
+}
+
+// An owner's decision and the player list share one viewport. The draft order,
+// personal board, and next year's scouting remain reachable without scrolling past them.
+const label40=en=>(zh,us)=>en?us:zh;
+const range40=a=>Array.isArray(a)?a.join('–'):'—';
+export function draftOffers40(w){
+  const current='d:'+(w.draft.length+1);
+  return (w.agency?.inquiries??[]).filter((o,i)=>w.office?.inquiryStatus?.[i]?.current!==false&&
+    (o.give.includes(current)||o.receive.includes(current)));
+}
+
+export function focus40(w,p,ids,en){
+  const t=label40(en),s=report(w,p);
+  const key={inside:'Finishing',mid:'Mid-range',three:'3PT',free:'FT',pass:'Passing',handle:'Handles',
+    perimeter:'Perimeter D',rim:'Rim protection',board:'Rebounding',stamina:'Stamina',usage:'Scoring',vision:'Vision',help:'Help D'};
+  const strengths=(s?.strengths??[]).map(k=>(en?key[k]:skillNames[k])??k).join(' · ');
+  const info=[p.pos,p.age!=null?p.age+t(' 岁',' yrs'):null,p.school].filter(Boolean).join(' · ');
+  const metric=(a,b)=>'<div><small>'+a+'</small><strong>'+esc(b)+'</strong></div>';
+  return '<small class="dr40-kicker">'+t('当前查看','Prospect report')+'</small>'+
+    player(p)+'<div class="dr40-info">'+esc(info)+'</div>'+
+    '<div class="dr40-grades">'+metric(t('即战力估计','Est. OVR'),s?.estimate??p.grade??'—')+
+    metric(t('潜力区间','Upside'),range40(s?.projection?.potential))+metric(t('观察次数','Visits'),(s?.visits??0)+' / 3')+'</div>'+
+    (strengths?'<div class="dr40-traits">'+t('特长　','Strengths · ')+esc(strengths)+'</div>':'')+
+    '<div class="dr40-links">'+btn(ids.includes(p.id)?t('移除榜单','Remove'):t('加入榜单','Shortlist'),'boardToggle',p.id)+
+    btn(w.market?.watch?.includes(p.id)?t('取消关注','Unfollow'):t('关注','Follow'),'watchProspect',p.id)+
+    btn(t('球员资料','Profile'),'player',p.id,'link')+'</div>';
+}
+
+function pool40(w,ids,filters,en,focus,canPick){
+  const t=label40(en),rows=rankProspects(w,filters);
+  const first=rows.find(p=>p.id===focus)??rows[0];
+  const form='<div class="dr40-filter"><form id="draftFilters">'+
+    '<input name="query" type="search" maxlength="80" aria-label="'+t('候选搜索','Find prospect')+'" placeholder="'+t('姓名或学校','Search')+'" value="'+esc(filters.query)+'">'+
+    '<select name="position" aria-label="'+t('位置','Position')+'">'+options([['',t('位置','All')],...positions.map(p=>[p,p])],filters.position??'')+'</select>'+
+    '<select name="sort" aria-label="'+t('排序','Sort')+'">'+options([['forecast',t('潜力','Upside')],['grade',t('初评','OVR')],['confidence',t('观察','Visits')]],filters.sort??'forecast')+'</select>'+
+    '<button class="alt">'+t('筛选','Apply')+'</button></form>'+btn(t('重置','Reset'),'draftFilterReset','','link')+'</div>';
+  const list=rows.map(p=>{
+    const s=report(w,p);
+    return '<div class="dr40-row" data-current="'+(p===first)+'">'+
+      '<button class="name" data-action="draftFocus40" data-value="'+esc(p.id)+'" aria-pressed="'+(p===first)+'">'+esc(p.name)+'</button>'+
+      '<span>'+esc(p.pos)+'</span><span>'+scoutBand(w,s,p.grade)+'</span><span class="dr40-ceiling">'+esc(range40(s?.projection?.potential))+'</span>'+
+      (canPick?btn(t('选择','Draft'),'pick',p.id,'btn'):btn(t('查看','View'),'player',p.id,'link'))+'</div>';
+  }).join('');
+  return '<div class="dr40-grid" data-raw><div class="dr40-pool">'+form+
+    '<div class="dr40-row dr40-label"><span>'+t('可选球员','Available')+' · '+rows.length+'</span><span>'+t('位置','Pos')+'</span><span>'+t('即战力估计','Est. OVR')+'</span><span class="dr40-ceiling">'+t('潜力','Upside')+'</span><span>'+t('操作','Action')+'</span></div>'+
+    '<div class="dr40-list" tabindex="0" aria-label="'+t('可选球员','Available players')+'">'+(list||'<p class="empty">'+t('没有符合筛选条件的候选人。','No matching players.')+'</p>')+'</div></div>'+
+    (first?'<section class="dr40-focus" aria-live="polite">'+focus40(w,first,ids,en)+'</section>':'')+'</div>';
+}
+
+export function liveRoom40(w,ids,filters,showMock,en,focus){
+  const t=label40(en),n=w.draft.length,owner=w.pickOwners[n],home=owner===w.club,pre=w.draftStage==='management';
+  const gm=w.teams[w.club].office?.delegation.gm;
+  const next=w.pickOwners.indexOf(w.club,n+1);
+  const club=clubDisplay(w,owner),offers=draftOffers40(w),pause=w.draftPause!==false;
+  const status=pre?t('选秀前管理','Pre-draft'):home?t('轮到本队决定','Your pick'):offers.length&&pause?
+    t('收到本签报价，可审阅或继续','Offer on this pick · Review or advance'):t('正在选秀','On the clock');
+  const nextLabel=next>=0?t('本队下一签 #','Your next pick #')+(next+1):home?t('本队最后一签','Your final pick'):t('本队无剩余签位','No picks left for your team');
+  const skip=!pre&&!home&&pause&&next>=0;
+  const advance=pre?btn(t('开启现场选秀','Start draft'),'openDraft','','btn'):
+    (!home?btn(next>=0?t('推进到本队顺位','Sim to my pick'):t('推进至结束','Sim to end'),'draftForward','fast','btn'):'')+
+    (!home||gm?btn(home?t('让总经理选择','GM picks'):t('下一顺位','Next pick'),'draftForward','one'):'')+
+    (gm?btn(t('委托完成选秀','Delegate draft'),'draftForward','all'):'');
+  const banner='<header class="dr40-clock" data-raw>'+clubMark(w,owner)+
+    '<div><div class="dr40-kicker">'+w.year+t(' 年选秀大会',' NBA Draft')+'　/　'+status+'</div>'+
+    '<strong>#'+(n+1)+' · '+esc(en?club.name:club.nickname)+'</strong><small>'+nextLabel+'</small></div>'+
+    '<div class="dr40-actions">'+advance+(offers.length?btn(t('审阅报价','Review offer')+' · '+offers.length,'rivalOffer',JSON.stringify(offers[0]),'alt'):'')+
+    (skip?btn(t('跳过报价，到本队','Skip offers to my pick'),'draftSkip40','','link'):
+      !pre?btn(pause?t('取消报价暂停','Skip offer stops'):t('恢复报价暂停','Resume offer stops'),'draftPause',pause?'no':'yes','link'):'')+'</div></header>';
+  const pickText=d=>'#'+d.pick+' '+esc(clubDisplay(w,d.team).code)+' · '+esc(w.players[d.id]?.name);
+  const recent=w.draft.slice(-3).reverse().map(d=>'<span>'+pickText(d)+'</span>').join('');
+  const order=w.pickOwners.map((id,i)=>{
+    const d=w.draft[i];
+    return '<div class="dr40-order-row" data-current="'+(i===n)+'"><b>#'+(i+1)+'</b><span>'+esc(clubDisplay(w,id).code)+'</span>'+
+      (d?player(w.players[d.id]):'<span>'+(i===n?status:'—')+'</span>')+
+      (d?'<span>'+esc(w.players[d.id]?.pos)+'</span>':btn(t('洽谈签位','Trade pick'),'draftTrade',i+1,'link'))+'</div>';
+  }).join('');
+  const market='<div class="dr40-links" data-raw>'+btn(t('征询选秀报价','Request offers'),'draftOffers')+
+    btn(t('交易中心','Trade center'),'nav','trade')+
+    (skip?btn(t('取消报价暂停','Skip offer stops'),'draftPause','no','link'):'')+
+    offers.map(o=>btn(esc(clubDisplay(w,o.team).code)+' · '+t('审阅报价','Review offer'),'rivalOffer',JSON.stringify(o),'link')).join('')+'</div>';
+  const calendar=[['draft','选秀','Draft'],['market','自由市场','Free agency'],['finance','合同审阅','Contracts'],['game','揭幕战','Opening night']].map(([to,zh,us],i)=>{
+    const date=w.calendar?.[['draft','sign','sign','open'][i]];
+    return date?btn(date+' · '+t(zh,us),'nav',to,'link'):'';
+  }).join('');
+  const pane=(key,zh,us,html,extra='')=>'<section data-plan="'+key+'" data-tab-zh="'+zh+'" data-tab-en="'+us+'" class="dr40-pane '+extra+'">'+html+'</section>';
+  return '<div class="page-head"><h1 class="page-title">'+t('选秀与球探','Draft & Scouting')+'</h1></div>'+
+    '<div class="dr40" data-local39>'+banner+
+    pane('prospects','候选球员','Prospects',pool40(w,ids,filters,en,focus,home&&!pre),'dr40-picks')+
+    pane('shortlist','我的榜单','My board',draftRoom(w,ids,showMock))+
+    pane('order','顺位与交易','Picks & trades','<div data-raw>'+market+order+'</div>')+
+    pane('next','球探与日程','Scouting','<div class="dr40-links" data-raw>'+calendar+'</div>'+scoutingDesk(w))+
+    '<footer data-raw><b>'+t('最近顺位','Latest picks')+'</b>'+(recent||'<span>'+t('尚未选人','No picks yet')+'</span>')+btn(t('全部顺位 →','All picks →'),'draftOrder40','','link')+'</footer></div>';
 }
