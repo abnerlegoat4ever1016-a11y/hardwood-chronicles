@@ -1,9 +1,9 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.37';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.37';
+import {isEnglish as english31} from './locale.js?v=0.9.18.38';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.38';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
-export function exchange(w,rival,finder=null,selected=null) {
+export function exchange(w,rival,finder=null,selected=null,tradeSeason=null) {
   const negotiation=['0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine);
   const assets=(code,side)=>w.office.assets[code].map(a=>'<div class="listrow"><label class="trade-option"><input type="checkbox" name="'+side+'" value="'+esc(a.id)+'" '+(a.reason?'disabled':selected?.code===code&&selected.id===a.id?'checked':'')+'><div>'+
     tradeAsset(w,code,a.id)+(a.player?.ability!=null?'<small>总评 '+(w.players[a.id.slice(2)]?.currentOverall??a.player.ability)+'</small>':'')+
@@ -16,6 +16,7 @@ export function exchange(w,rival,finder=null,selected=null) {
   const current=incoming.filter(({status})=>status?.current!==false);
   const stale=incoming.filter(({status})=>status?.current===false);
   return '<div class="page-head"><h1 class="page-title">交易中心</h1><p class="sub" data-hint>组合球员、签约权、本届和未来选秀权。双方分别核算薪资、名额与连续首轮保障。</p></div>'+
+    '<section data-plan="deals" data-tab-zh="交易协商" data-tab-en="Trade desk">'+
     (open?'<div class="controls"><label>交易对手<select id="tradeTeam">'+Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>'<option value="'+t.id+'" '+(t.id===rival?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label></div><div class="twocol">'+card('本队送出',assets(w.club,'give'))+card(team(rival)+'送出',assets(rival,'receive'))+'</div><div class="controls">'+btn('审阅交易','reviewTrade','','btn')+'</div>':'<p class="note">当前不在可交易时段。</p>')+
     (open?tradeFinder(w,finder):'')+
     (open&&['0.9.4','0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.contractMode!=='estimated'?'<div class="controls">'+btn('建立估算合同测试分支','fork')+'</div>':'')+
@@ -26,7 +27,7 @@ export function exchange(w,rival,finder=null,selected=null) {
         '<small>'+esc(offer.date??'')+' · '+esc(status.reason)+'</small></div>').join('')+'</details>'):'')+
     (open&&w.market.tradeFeedback?card('上次交易答复',negotiationView(w.market.tradeFeedback.recipient)):'')+
     (open && counter?card(team(counter.team)+'的还价',terms(w,counter)+btn('审阅还价','counter','','btn')):'')+
-    card('交易记录',tradeHistory(w));
+    '</section><section data-plan="transactions" data-tab-zh="交易记录" data-tab-en="Trade history">'+card('交易记录',tradeHistory(w,tradeSeason))+'</section>';
 }
 function tradeFinder(w,search){
   const value=(key,defaultValue='')=>search?.filters?.[key]??defaultValue;
@@ -152,14 +153,50 @@ export function terms(w,a,{archived=false}={}){
     ids.map(id=>'<div class="trade-asset">'+tradeAsset(w,code,id,archived?a.date:null,assessed?.find(x=>x.id===id))+(archived?'':tradeRatings(w,id))+'</div>').join('')+'</div>';
   return '<div class="trade-terms">'+side(club,a.give,a.assessed?.give)+side(a.team,a.receive,a.assessed?.receive)+'</div>';
 }
-function tradeHistory(w){
-  const moves=w.market.moves.filter(move=>move.type==='trade');
-  const dates=new Set(moves.map(move=>move.date));
+const text38=(zh,en)=>english31()?en:zh;
+
+export function archivedTrade(w,index){
+  const move=w.market.moves[index];
+  if(move?.type!=='trade')return '';
+  return '<h2>'+text38('交易记录','Trade history')+' · '+esc(move.date)+'</h2><p class="sub" data-raw>'+
+    text38('位置与年龄取自当前球员档案，薪资以成交时保存的记录为准。','Position and age are current. Salaries reflect the archived trade.')+'</p>'+terms(w,move,{archived:true});
+}
+export function tradeHistory(w,filter){
+  const moves=w.market.moves.map((move,index)=>({move,index,date:move.date})).filter(x=>x.move.type==='trade');
+  const dates=new Set(moves.map(x=>x.date));
   const notes=w.events.filter(e=>/管理层提交了还价|拒绝报价/.test(e.text)||/交易达成|双方同意交易/.test(e.text)&&!dates.has(e.date));
-  return [...notes.map(e=>({date:e.date,text:e.text})),...moves.map(move=>({date:move.date,move}))]
-    .reverse().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10)
-    .map(entry=>'<div class="listrow trade-row"><span class="stamp">'+esc(entry.date)+'</span>'+
-      (entry.move?terms(w,entry.move,{archived:true}):esc(entry.text))+'</div>').join('')||'暂无谈判记录';
+  // Trades resume on draft night in the new league year. Use the saved
+  // calendar date, not the year a pick being traded will be exercised.
+  const season=date=>Number(date.slice(0,4))-Number(date.slice(5,7)<'06');
+  const history=[...moves,...notes].reverse().sort((a,b)=>b.date.localeCompare(a.date));
+  const first=Math.min(w.year,...history.map(e=>season(e.date)));
+  const year=filter==='all'?'all':Number(filter)>=first&&Number(filter)<=w.year?Number(filter):w.year;
+  const selected=history.filter(e=>year==='all'||season(e.date)===year);
+  const yearButton=(value,label)=>'<button class="alt" data-action="tradeYear38" data-value="'+value+'" aria-pressed="'+(year===value)+'">'+label+'</button>';
+  const seasons=Array.from({length:w.year-first+1},(_,i)=>w.year-i);
+  const bar='<div class="season38" data-raw>'+seasons.slice(0,4).map(y=>yearButton(y,seasonLabel(y))).join('')+
+    (seasons.length>4?'<select id="tradeSeason38" aria-label="'+text38('往季','Earlier seasons')+'"><option value="">'+text38('往季','Earlier seasons')+'</option>'+
+      seasons.slice(4).map(y=>'<option value="'+y+'"'+(y===year?' selected':'')+'>'+seasonLabel(y)+'</option>').join('')+'</select>':'')+
+    yearButton('all',text38('全部赛季','All seasons'))+'<strong>'+selected.filter(e=>e.move).length+text38(' 笔成交',' trades')+'</strong></div>';
+  const asset=(id,move)=>{
+    const who=w.players[id.replace(/^[rp]:/,'')];
+    if(who)return esc(who.name)+(id.startsWith('r:')?text38('（签约权）',' (rights)'):'');
+    if(id.startsWith('d:'))return season(move.date)+' #'+esc(id.slice(2));
+    if(id.startsWith('f:')){
+      const right=w.market.rights?.find(p=>p.id===id.slice(2));
+      const [year,code,round]=right?[right.year,right.origin,right.round]:id.slice(2).split('-');
+      if(!/^\d{4}$/.test(year))return text38('受保护选秀权','Protected pick');
+      return esc(code+' '+year+' '+(english31()?'Rd. '+round:'第 '+round+' 轮')+(right?.protection?text38('（保护）',' (protected)'):''));
+    }
+    return esc(id);
+  };
+  const side=(move,code,assets)=>'<div><b>'+esc(code)+'</b> '+assets.map(id=>asset(id,move)).join(' · ')+'</div>';
+  const records=selected.map(({date,move,index,text})=>'<div class="deal38" data-whole38><time>'+esc(date)+'</time>'+
+    (move?side(move,move.club??w.club,move.give)+'<span aria-hidden="true">⇄</span>'+side(move,move.team,move.receive)+
+      btn(text38('明细','Details'),'tradeDetails38',index,'link')+
+      '<template id="tradeDetail38-'+index+'">'+archivedTrade(w,index)+'</template>':'<span class="memo38">'+esc(text)+'</span>')+'</div>').join('');
+  return bar+'<div class="deal38 dealHead38" data-raw><span>'+text38('日期','Date')+'</span><span>'+text38('球队送出','Sent')+'</span><span></span><span>'+
+    text38('对方送出','Received')+'</span></div>'+(records||'<p class="sub">'+text38('暂无谈判记录','No trade activity')+'</p>');
 }
 const routeNames={minimum:'年资底薪',room:'帽下空间',mle:'中产特例',own:'本队续约权'};
 const positions=['PG','SG','SF','PF','C'];
@@ -213,26 +250,25 @@ function marketList(w,free,actionable,filters){
     (filtered.length?table(['球员','位置 · 年龄','类型','估算能力 · 潜力','上季场均分 / 板 / 助 · TS%','年资底薪','估算市值','经纪人报价',''],filtered.map(p=>{
       const o=w.office.free[p.id],s=p.marketScout;
       const previous=['pts','reb','ast'].map(k=>stat(o,k)?.toFixed(1)??'—').join(' / ')+' · '+(stat(o,'ts')==null?'—':(stat(o,'ts')*100).toFixed(1)+'%');
-      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+(p.age??'—')),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
+      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+(p.ageEstimated?'≈':'')+(p.age??'—')),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):'<p>没有符合筛选条件的球员。</p>');
 }
 export function freeAgency(w,filters={}){
   if(!w.office)return card('自由市场','此时间线沿用 0.1 引擎。');
-  const f=w.finance;
   const free=Object.values(w.players).filter(p=>p.status==='free'&&!p.team&&!p.contract&&w.office.free[p.id]).sort((a,b)=>Number(w.office.free[b.id].minimumReady)-Number(w.office.free[a.id].minimumReady)||(b.mpg??0)-(a.mpg??0));
-  const actionable=['contracts','regular'].includes(w.phase)&&!w.live;
+  const actionable=signingWindow(w).open;
   const own=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active');
-  const teamData=w.teams[w.club];
   const expected=Object.values(w.players).filter(p=>p.team===w.club && ['restricted','unrestricted'].includes(p.expiry));
   return '<div class="page-head"><h1 class="page-title">自由市场</h1><p class="sub" data-hint>双方确认后登记合同。模拟报价、原队匹配与保障薪资写入本时间线。</p></div>'+
+    '<section data-plan="agents" data-tab-zh="签约市场" data-tab-en="Free agents" class="agents38">'+
     (['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.phase==='regular'&&!w.cursor&&!w.market.marketYears?.includes(w.year)?btn('开启自由市场报价轮次','openMarket'):'')+
     (Object.keys(w.market.offers??{}).length?card('待匹配报价单',Object.entries(w.market.offers).map(([id,o])=>'<div class="listrow">'+player(w.players[id])+' · '+esc(team(o.rival))+' · '+o.due+' 截止 · '+money(o.salary)+' / 年'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&o.rival===w.club?btn('匹配','matchSheet',id)+btn('放弃匹配','declineSheet',id):'')+'</div>').join('')):'')+
-    card('球队名额',own.length+' / 15 人 · 常规赛至少 '+(['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.year>=2017?14:12)+' 人。'+(['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?mleStatus(f):((w.finance?.mleAvailable??teamData.mleConfirmed)?' 剩余中产额度 '+money(w.finance?.mleRemaining??teamData.mle):' 中产资格待核验。')))+
+    rosterWindows(w,own.length)+
     (w.phase==='draft'?card('资质报价决定',own.filter(p=>p.expiry==='qualifying').map(p=>'<div class="listrow">'+player(p)+btn(p.tender?'撤回预设意向':'选秀后保留匹配权','tender',p.id)+'</div>').join('')||'暂无'):'')+
     '<div class="section">'+card('可谈判球员 · '+free.length,['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&free.length?marketList(w,free,actionable,filters):free.length?table(['球员','位置','类别','年资底薪','经纪人参考价',''],free.map(p=>{
       const o=w.office.free[p.id];return row([player(p),p.pos,o.restricted?'受限':o.minimumReady?'可谈一年底薪':'完全自由',money(o.minimum),money(o.asking),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):w.phase==='draft'?'签约窗口 '+ (w.calendar?.sign??'2003-07-16')+' 开启。本队到期名单：'+expected.map(p=>esc(p.name)).join('、'):'暂无球员')+'</div>'+
-    '<div class="section">'+card('本队名单管理',table(['球员','保障年薪','操作'],own.map(p=>row([player(p),money(p.salary),actionable&&(p.contract||(w.finance?w.office.records[p.id]?.guaranteed:w.office.records[p.id]?.through===2004))&&p.salary!=null?btn('审阅裁员','release',p.id):'—']))))+'</div>';
+    '</section><section class="sheet38" data-plan="roster" data-tab-zh="名单管理" data-tab-en="Roster management">'+card('本队名单管理',table(['球员','保障年薪','操作'],own.map(p=>row([player(p),money(p.salary),actionable&&(p.contract||(w.finance?w.office.records[p.id]?.guaranteed:w.office.records[p.id]?.through===2004))&&p.salary!=null?btn('审阅裁员','release',p.id):'—']))))+'</section>';
 }
 function incentiveForm(w){
   const t=(a,b)=>english31()?b:a;
@@ -251,7 +287,7 @@ export function offerForm(w,id){
     const enabled=(o.quoteYears&&allowed.find(([,r])=>r.max>=o.asking&&r.minYears<=o.quoteYears&&r.maxYears>=o.quoteYears))||allowed[0];
     const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?(method===enabled?.[0]?'selected':''):'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
     const routes=table(['签约通道','最高首年薪资','保障年限','最高年涨幅','状态'],Object.entries(o.routes).map(([method,r])=>
-      row([routeNames[method]+(r.rights?' · '+r.rights:''),money(r.max),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])));
+      row([routeNames[method]+(r.rights?' · '+r.rights:'')+(method==='mle'?'<small>'+signingWindow(w).mle+'</small>':''),money(r.max),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])));
     return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+routes+
       (enabled?'<form id="freeForm" data-id="'+esc(id)+'"><div class="controls"><label>签约通道<select name="method">'+options+'</select></label>'+
       '<label>首年薪资（美元）<input name="salary" type="number" min="'+o.minimum+'" step="1" value="'+Math.min(enabled[1].max,o.asking)+'" required></label>'+
@@ -268,9 +304,32 @@ export function offerForm(w,id){
     (w.year?'<div class="controls"><label>每年涨幅（%）<input name="raise" type="number" min="0" max="12.5" step="0.1" value="0"></label><label>额外选项年<select name="option"><option value="">无</option><option value="team">球队</option><option value="player">球员</option></select></label></div>':'')+
     '<p class="note">底薪按年资计算。确认后，球员可接受或拒绝；受限球员的原队可匹配。</p><button class="btn">确认提交报价</button>'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?'<button name="preview" value="yes">预览报价</button><p class="note" id="offerPreview" aria-live="polite"></p>':'')+'</form>';
 }
-function mleStatus(f){
-  if(!f?.mleRetained)return ' · 本队当前未保留中产额度。';
-  return ' · 保留中产额度 '+money(f.mleBalance)+(f.mleAvailable?'，当前可用。':f.mleOpens?'，于 '+f.mleOpens+' 生效。':'，当前不可使用。');
+export function signingWindow(w){
+  const f=w.finance??{}, from=w.calendar?.sign, to=w.calendar?.last;
+  // In June the cap sheet can still describe the closing season. Show
+  // the upcoming schedule but never pair it with last season's balance.
+  const stale=!!from&&f.taxYear!=null&&f.taxYear!==Number(from.slice(0,4));
+  const start=stale&&w.year>=2003&&w.year<=2004?w.year+'-08-01':stale?null:f.mleOpens;
+  const opens=start&&(!from||start>from)?start:from;
+  const closed=!!(to&&w.date>to)||['playoffs','offseason','complete'].includes(w.phase);
+  const open=!closed&&['contracts','regular'].includes(w.phase)&&!w.live&&(!from||w.date>=from);
+  const normal=closed?text38('窗口已关闭','Closed'):w.live?text38('比赛中暂停','Game in progress'):open?text38('开放','Open'):text38('尚未开放','Not yet open');
+  const retained=f.mleRetained??f.mleAvailable??w.teams[w.club].mleConfirmed;
+  const amount=stale?null:f.mleBalance??f.mleRemaining??w.teams[w.club].mle;
+  const full=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active').length>=15;
+  const status=closed?normal:stale?text38('新赛季额度待结算','Pending annual reset'):!retained?text38('未保留额度','Not retained'):
+    amount===0?text38('已用完','Exhausted'):!open?normal:opens&&w.date<opens?text38('尚未开放','Not yet open'):
+    full?text38('名额已满','Roster full'):f.mleAvailable?text38('可申请，须逐笔审核','Subject to review'):text38('当前不可用','Unavailable');
+  const range=day=>(day??'—')+' – '+(to??'—');
+  return {open,normal,status,from,to,opens,amount,signing:range(from),mle:range(opens)};
+}
+const block38=(name,value,note='')=>'<div><small>'+name+'</small><b>'+value+'</b>'+(note?'<span>'+note+'</span>':'')+'</div>';
+function rosterWindows(w,count){
+  const d=signingWindow(w);
+  return '<div class="line38" data-whole38 data-raw>'+
+    block38(text38('球队名额','Roster spots'),count+' / 15',text38('常规赛至少 ','Regular-season minimum · ')+(w.year>=2017?14:12))+
+    block38(text38('合同签约期','Signing window'),d.signing,d.normal+' · '+w.date)+
+    block38(text38('中产特例使用期','Mid-level exception window'),d.mle,d.status+(d.amount>0?' · '+money(d.amount):''))+'</div>';
 }
 export function scouting(w,p){
   if(!w.office)return '';
@@ -344,17 +403,22 @@ export function finances(w){
   const f=w.finance;
   const labels={estimatedSalary:['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?'宇宙合同 · 估算来源':'估算薪资 · 测试',salary:'登记薪资',unresolved:'待核验',dead:'死钱',emptyRoster:'空名单占位',freeHold:'自由球员占位',rookieHold:'首轮签占位',exception:'中产占位',tradeException:'交易特例',offer:'报价单',mleOffer:'中产报价单'};
   const mayRenounce=['regular','contracts'].includes(w.phase)&&!w.live;
-  const ledger=f?card('工资帽与奢侈税', '<p>已核算 '+money(f.counted)+' · 可用空间 '+money(f.capSpace)+' · 待核验 '+f.unresolved.length+' 项</p>'+
-    (f.ceiling!=null?'<p>工资帽 '+money(f.ceiling)+' · 特例占位前账本 '+money(f.base)+mleStatus(f)+'</p>'+
-    (f.capSpace===0&&f.mleRetained?'<p class="sub">保留的中产占位计入帽账。可在账本中审阅放弃权利后的空间。</p>':''):'')+
-    '<p>'+(f.taxYear?f.taxYear+'–'+String(f.taxYear+1).slice(-2)+' · ':'')+(f.taxStatus==='inactive'?'当季未触发奢侈税':f.taxStatus==='unknown'?'税制待核验':'税线 '+money(f.taxThreshold))+' · 预计税额 '+money(f.tax)+' · 已知薪资对应下限 '+money(f.taxFloor)+'</p>'+
-    (f.mleType?'<p>中产类型 '+({room:'帽下',nonTaxpayer:'非纳税',taxpayer:'纳税'})[f.mleType]+(f.hardCap?' · 硬工资帽 '+money(f.hardCap):'')+'</p>':'')+
-    table(['项目','类型','金额',''],f.lines.map(l=>{
+  const sheet=f?table(['项目','类型','金额',''],f.lines.map(l=>{
       const p=w.players[l.id];
       const drop=mayRenounce&&(l.kind==='exception'&&!w.teams[w.club].mleType||l.kind==='tradeException'||(l.kind==='freeHold'&&p?.status==='free'&&p.expiry!=='restricted'));
       return row([esc(p?.name??l.id),labels[l.kind]+(l.kind==='freeHold'&&p?.holdSalaryEvidence==='estimated'?' · 估算来源':''),money(l.amount),
         drop?btn('放弃权利','renounce',l.id):l.canWithdrawQualifying?btn('撤回资质报价','withdrawQualifying',l.id):'—']);
-    }))):'';
+    })):'';
+  const d=signingWindow(w);
+  const taxLine=f?.taxStatus==='inactive'?text38('当季未触发','Not triggered'):f?.taxStatus==='unknown'?text38('待核验','Unverified'):money(f?.taxThreshold);
+  const type={room:text38('帽下','Room'),nonTaxpayer:text38('非纳税','Non-taxpayer'),taxpayer:text38('纳税','Taxpayer')};
+  const ledger=f?'<div class="line38 cap38" data-whole38>'+
+    block38(text38('工资帽','Salary cap')+(f.taxYear?' · '+seasonLabel(f.taxYear):''),money(f.ceiling??w.cap),text38('特例占位前 ','Before exceptions ')+money(f.base))+
+    block38(text38('已计入帽账','Cap charges'),money(f.counted),text38('含裁员承诺 ','Dead money ')+money(sum))+
+    block38(text38('可用空间','Cap space'),money(f.capSpace),text38('待核验项目 ','Unresolved ')+f.unresolved.length)+
+    block38(text38('奢侈税线','Luxury tax line'),taxLine,f.hardCap?text38('硬工资帽 ','Hard cap ')+money(f.hardCap):'')+
+    block38(text38('预计税额','Projected tax'),money(f.tax),text38('已知税额下限 ','Tax floor ')+money(f.taxFloor))+
+    block38(text38('中产特例','Mid-level exception')+(type[f.mleType]?' · '+type[f.mleType]:''),money(f.mleBalance??f.mleRemaining),d.status+' · '+d.mle)+'</div>':'';
   const coverage=w.coverage?.length?card('全联盟薪资与交易限制',table(['球队','登记人数','已知年薪','其中模拟签约','测试估算已入账','已确认到期待处理','已到期/保留权利','选项待处理','在约薪资缺失','其余缺项','其中仅有估算','帽账待核验','受限资产'],w.coverage.map(c=>row([
     esc(c.team),c.registered,c.known-c.modeled,c.signed,c.modeled,c.expiring,c.expired,c.pending,c.activeMissing,c.registered-c.known-c.expiring-c.pending-c.activeMissing,c.estimate,c.unresolved??'—',
     c.blocked.length?'<details><summary>'+c.blocked.length+'</summary>'+c.blocked.map(x=>'<div>'+esc(x.label+' · '+x.reason)+'</div>').join('')+'</details>':'—'
@@ -365,5 +429,10 @@ export function finances(w){
     esc(a.team),money(a.book),money(a.room),money(a.mle),a.unknown.length?esc(a.unknown.map(id=>w.players[id]?.name??id).join('、')):'—',
     a.review.length?'<details><summary>'+a.review.length+'</summary>'+esc(a.review.map(e=>w.players[e.id]?.name??e.id).join('、'))+'</details>':'—'
   ])))+'<p class="sub" data-hint>档案核验项保留来源和缺失情况。已登记的未解决义务会阻止依赖该金额的交易。</p>'):'';
-  return '<div class="section">'+ledger+projection+obligations+coverage+card('裁员保障薪资',money(sum)+' · 当前赛季裁员承诺')+'</div>';
+  return '<section data-plan="cap" data-tab-zh="工资帽与奢侈税" data-tab-en="Cap &amp; tax" class="capDesk38">'+
+    (ledger||card('裁员保障薪资',money(sum)+' · 当前赛季裁员承诺'))+projection+'</section>'+
+    (sheet?'<section data-plan="ledger" data-tab-zh="帽账明细" data-tab-en="Cap breakdown" class="sheet38">'+
+      card(text38('帽账明细','Cap breakdown'),sheet)+'</section>':'')+
+    (obligations||coverage?'<section class="league38" data-plan="leagueFinance" data-tab-zh="联盟财政" data-tab-en="League finances">'+
+      (coverage?'<details><summary>'+text38('展开薪资与交易限制','Salary and trade restrictions')+'</summary>'+coverage+'</details>':'')+obligations+'</section>':'');
 }

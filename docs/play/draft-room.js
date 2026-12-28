@@ -1,22 +1,27 @@
-import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.37';
+import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.38';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
 const options=(items,current)=>items.map(([id,label])=>'<option value="'+esc(id)+'"'+(current===id?' selected':'')+'>'+esc(label)+'</option>').join('');
 const report=(w,p)=>w.office?.reports[p.id];
 const projection=(w,p)=>report(w,p)?.estimate??p.grade??0;
+const board=(w,p)=>{
+  const scout=report(w,p)?.projection, immediate=projection(w,p);
+  const upside=scout?.potentialMedian??immediate;
+  return .58*upside+.42*immediate+(scout?.scoutingReport?1.5:0)+.4*(21-(p.age??21));
+};
 export function rankProspects(w,filters={}){
   const query=(filters.query??'').trim().toLocaleLowerCase();
   const prospects=Object.values(w.players).filter(p=>p.status==='prospect'&&(!filters.position||p.pos===filters.position)&&
     (!query||[p.name,p.school].some(value=>value?.toLocaleLowerCase().includes(query))));
-  return prospects.sort((a,b)=>(filters.sort==='name'?a.name.localeCompare(b.name):
+  return prospects.sort((a,b)=>(filters.sort==='grade'?projection(w,b)-projection(w,a):
     filters.sort==='confidence'?(report(w,b)?.visits??0)-(report(w,a)?.visits??0):0)||
-    projection(w,b)-projection(w,a)||a.name.localeCompare(b.name));
+    board(w,b)-board(w,a)||projection(w,b)-projection(w,a)||a.id.localeCompare(b.id));
 }
 export function draftFilters(filters){
   return '<form id="draftFilters" class="controls"><label>候选搜索<input name="query" type="search" maxlength="80" value="'+esc(filters.query)+'"></label>'+
     '<label>位置<select name="position">'+options([['','全部位置'],...positions.map(p=>[p,p])],filters.position??'')+'</select></label>'+
-    '<label>排序<select name="sort">'+options([['grade','球探初评'],['confidence','观察次数'],['name','姓名']],filters.sort??'grade')+'</select></label>'+
+    '<label>排序<select name="sort">'+options([['forecast','潜力预测'],['grade','球探初评'],['confidence','观察次数']],filters.sort??'forecast')+'</select></label>'+
     '<button class="alt">应用筛选</button>'+btn('重置','draftFilterReset')+'</form>';
 }
 export function mockPicks(w){

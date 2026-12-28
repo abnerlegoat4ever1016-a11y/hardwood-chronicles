@@ -1,6 +1,6 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.37';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.37';
+import {btn,esc,clubDisplay,clubMark} from './views.js?v=0.9.18.38';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.38';
 
 const own=(w,g)=>g.home===w.club||g.away===w.club;
 const regular=(w,g)=>own(w,g)&&!g.playIn&&!g.series;
@@ -167,9 +167,9 @@ export function desk(w,run,en){
     let to;[heading,why,to]=choices[w.phase]??[t('联盟赛程','League schedule'),t('本队暂无待赛，请继续推进联盟赛程。','Your schedule is clear. Advance the league.'),'game'];links=nav(t('继续','Continue'),to,'btn');
   }
   const recent=w.schedule.filter(g=>g.score&&own(w,g)).slice(-3).reverse();
-  return '<div data-raw class="desk"><section class="hero"><div class="court" aria-hidden="true"><i></i><b></b></div><div class="hero-team-mark" aria-hidden="true">'+clubMark(w)+'</div><div class="eyebrow">HARDWOOD &nbsp; / &nbsp; '+esc(w.date)+' &nbsp; · &nbsp; '+club.w+'–'+club.l+'</div><h1>'+esc(brand.name)+'</h1><div class="controls">'+btn(t('新建宇宙 · 选择球队','New universe · Choose team'),'new')+nav(t('切换时间线','Switch timeline'),'universes')+'</div></section>'+
+  return '<div data-raw class="desk"><section class="hero"><div class="court" aria-hidden="true"><i></i><b></b></div><div class="hero-team-mark" aria-hidden="true">'+clubMark(w)+'</div><div class="eyebrow">HARDWOOD &nbsp; / &nbsp; '+esc(w.date)+' &nbsp; · &nbsp; '+btn(club.w+'–'+club.l,'deskLink','standings','desk-record38')+'</div><h1>'+esc(brand.name)+'</h1><div class="controls">'+btn(t('新建宇宙 · 选择球队','New universe · Choose team'),'new')+nav(t('切换时间线','Switch timeline'),'universes')+'</div></section>'+
     '<div class="desk-split"><section class="card"><div class="eyebrow">'+t('下一步','Up next')+'</div><h2>'+esc(heading)+'</h2><p>'+esc(why)+'</p><div class="controls">'+links+'</div></section>'+
-    '<section class="card"><div class="eyebrow">'+t('阵容速览','Team snapshot')+'</div><h2>'+team.length+t(' 人在册',' on roster')+' · '+injured.length+t(' 人伤停或受限',' injured or limited')+'</h2><p>'+t('总经理','GM')+' · '+(club.office?.delegation.gm?t('已授权','Delegated'):t('手动','Manual'))+' &nbsp; / &nbsp; '+t('教练','Coach')+' · '+(club.office?.delegation.coach?t('已授权','Delegated'):t('手动','Manual'))+'</p><div class="controls">'+nav(t('管理层授权','Delegation'),'coaching')+nav(t('医疗报告','Injuries'),'injuries')+nav(t('自由市场','Free agency'),'market')+'</div></section></div>'+
+    '<section class="card"><div class="eyebrow">'+t('阵容速览','Team snapshot')+'</div><h2>'+btn(team.length+t(' 人在册',' on roster'),'deskLink','roster','name')+' · '+injured.length+t(' 人伤停或受限',' injured or limited')+'</h2><p>'+t('总经理','GM')+' · '+(club.office?.delegation.gm?t('已授权','Delegated'):t('手动','Manual'))+' &nbsp; / &nbsp; '+t('教练','Coach')+' · '+(club.office?.delegation.coach?t('已授权','Delegated'):t('手动','Manual'))+'</p><div class="controls">'+nav(t('管理层授权','Delegation'),'coaching')+nav(t('医疗报告','Injuries'),'injuries')+nav(t('自由市场','Free agency'),'market')+'</div></section></div>'+
     challenge(w,run,en)+(recent.length?'<section class="card"><h2>'+t('最近三场 · 客队在前','Recent results · visitors first')+'</h2><div class="controls">'+recent.map(g=>btn(g.away+' '+g.score[1]+' – '+g.score[0]+' '+g.home,'box',g.id)).join('')+'</div></section>':'')+
     '<small>'+t('切换深度管理可查看完整日历、财政、战术诊断及全部历史。两种视图使用相同模拟规则。','Switch to Advanced for the calendar, finances, diagnostics and archives. Both views use the same rules.')+'</small></div>';
 }

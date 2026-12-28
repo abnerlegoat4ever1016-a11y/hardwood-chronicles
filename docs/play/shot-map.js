@@ -1,5 +1,5 @@
 // Deliberately keep coarse historical attempts out of this court.
-export function shotMap(rows,benchmarks,t,ledger=0){
+export function shotMap(rows,benchmarks,t,ledger=0,compact=false){
   const zones={},league={},seen=new Set();
   let detailed=0,total=0;
   function merge(map,key,data){
@@ -62,6 +62,8 @@ export function shotMap(rows,benchmarks,t,ledger=0){
     '<circle cx="400" cy="82" r="20"/></g><g fill="#10233c" text-anchor="middle" font-weight="750" pointer-events="none">'+labels.join('')+'</g></svg>';
   const legend=keys.map((k,i)=>i<4||Object.keys(zones).some(k=>!league[k]?.attempts)?
     '<span><i style="background:'+colors[i]+'"></i>'+k+'</span>':'').join('');
+  if(compact)return '<div class="shot-court">'+svg+'</div><div class="shot-legend">'+legend+
+    '<span title="'+t('有落点记录的出手 / 总出手','Mapped shots / total attempts')+'">'+detailed+' / '+Math.max(total,ledger)+'</span></div>';
   return '<div class="shot-layout"><div><div class="shot-court">'+svg+'</div><div class="shot-legend">'+legend+'</div></div>'+
     '<div><h4>'+t('细分落点','Shot locations')+' · '+detailed+' / '+Math.max(total,ledger)+'</h4><p class="sub">'+
     t('出手占比以有十四区落点的出手为分母。按所选赛季与赛事的联盟同区命中率着色，差距在 3 个百分点内为接近平均。图中显示实际命中率与命中/出手。分区为模拟示意，早期比赛不补造落点。','Compared to the same zone, seasons and competition. Within 3 percentage points is near average. Labels show FG% and FGM/FGA. Simulated locations only, no retroactive estimates.')+

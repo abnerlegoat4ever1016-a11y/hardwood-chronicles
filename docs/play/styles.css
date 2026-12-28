@@ -1332,5 +1332,537 @@ button.rule-hint:is(:hover,:focus-visible,[aria-expanded=true])::before{
  .po-champ{font-size:10px}
  .po-won strong{line-height:1.1}
 }
+/* Desk 38 */
+/* Fixed desk: align titles, filters, section switching and numeric grids. */
+#main:has(.leaf-area):not(:is([data-route=legacy],[data-route=playoffs],[data-route=dashboard])){
+  padding-block:clamp(14px,2.3vh,26px) clamp(10px,1.8vh,20px);gap:clamp(9px,1.4vh,16px)
+}
+#main .leaf-controls.single-sheet {display:none}
+#main .leaf-tools:not(:has(.trail)){align-items:center;align-self:center;gap:3px;flex:0 1 auto;margin-left:auto;padding:3px;border:1px solid var(--line);background:var(--panel);border-radius:9px;scrollbar-width:thin}
+#main .leaf-tools button[data-leaf-tab]{font-weight:650;line-height:1.2;font-size:13px;padding:7px 13px;border:0;border-radius:6px;color:var(--navy);background:none}
+#main .leaf-tools button[data-leaf-tab]:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+#main .leaf-tools button[data-leaf-tab][aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 1px 3px #0001}
+#main:is([data-route=analytics],[data-route=stats],[data-route=history],[data-route=archive],[data-route=roster],[data-route=ecosystem]) .controls:has(label){align-items:flex-end;gap:10px}
+#main:is([data-route=analytics],[data-route=stats],[data-route=history],[data-route=archive],[data-route=roster],[data-route=ecosystem]) .controls:has(label) :is(select,input:not([type=checkbox],[type=radio]),button){font:inherit;font-size:13px;min-height:34px;height:34px;padding-block:5px;border-radius:6px;line-height:1.25}
+#main :is(#analyticsForm,#historyForm,.controls) button:is([data-action=clubStatsDirection],[data-action=leagueStatsDirection],[data-action=rosterOrder]),#main :is(#analyticsForm,#historyForm) .btn{border:1px solid color-mix(in srgb,var(--club-primary) 36%,var(--line));color:var(--navy);font-weight:700;background:color-mix(in srgb,var(--club-accent) 10%,var(--panel));padding-inline:15px}
+#main :is(#analyticsForm,#historyForm) .btn:hover,#main .controls button:is([data-action=clubStatsDirection],[data-action=leagueStatsDirection],[data-action=rosterOrder]):hover{color:white;background:var(--navy)}
+#main .route-notices:not(.po-stage+*){margin-top:12px}
+@media (max-width:850px),(max-height:660px){
+ #main:has(.leaf-area):not(:is([data-route=legacy],[data-route=playoffs],[data-route=dashboard])){padding-block:9px;gap:6px}
+ #main .leaf-tools button[data-leaf-tab]{padding:6px 9px;font-size:12px}
+}
+@media(max-width:720px){#main .leaf-tools:not(:has(.trail)){flex-basis:100%;margin-inline:0;scrollbar-width:none}}
+/* Dashboard: only the data strip is interactive. */
+.metrics.shortcuts38{grid-template-columns:repeat(5,minmax(0,1fr));padding-block:10px}
+button.metric.desk-link{background:none;color:var(--navy);position:relative;border:0;border-radius:0;border-right:1px solid var(--line);padding:5px clamp(11px,1.35vw,24px);min-width:0;text-align:left;cursor:pointer;font-family:inherit}
+button.metric.desk-link:last-child{border:0}
+.desk-link span{font-size:12px;color:var(--muted);font-weight:600}
+.desk-link span:after{content:' ↗';color:var(--wine);font-weight:bold}
+.desk-link strong{font-size:clamp(18px,1.8vw,29px);font-variant-numeric:tabular-nums}
+.desk-link small{font-weight:400}
+button.metric.desk-link:is(:hover,:focus-visible){background:color-mix(in srgb,var(--gold) 12%,var(--panel));box-shadow:inset 0 -3px var(--wine)}
+button.desk-record38{font:inherit;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:820px){.metrics.shortcuts38{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.metrics.shortcuts38{grid-template-columns:1fr 1fr}}
+/* Conference and division tables. */
+.stand38{display:grid;gap:clamp(8px,1.2vw,18px);align-content:center;grid-template-columns:repeat(2,minmax(0,1fr));min-height:var(--desk-room);font-variant-numeric:tabular-nums}
+.stand-divisions:is([data-count="6"],[data-count="5"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#main .stand38 .card{margin:0;padding:clamp(8px,1.35vh,17px) clamp(8px,1vw,16px);min-width:0}
+.stand38 .panelhead h2{font-size:clamp(14px,1.12vw,19px)}
+.stand38 .team-label{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.stand38 .team-label>b,.stand-divisions .team-label>span:not(.club-badge){display:none}
+.stand-divisions .team-label>b{display:inline}
+#main .stand38 :is(td,th){white-space:nowrap;font-size:clamp(12px,1.04vw,15px);padding:1px clamp(4px,.6vw,10px);line-height:1.15;height:clamp(24px,calc((var(--desk-room) - 80px)/16),48px);text-align:right}
+#main .stand38 :is(td,th):nth-child(2){text-align:left}
+#main .stand38 :is(td,th):first-child{text-align:center;width:8%}
+#main .stand38 .club-badge{width:clamp(17px,2.4vh,26px);height:clamp(17px,2.4vh,26px)}
+#main .stand38 .teamrow td{background:color-mix(in srgb,var(--gold) 19%,var(--panel));font-weight:bold}
+#main .stand38 .teamrow td:first-child{box-shadow:inset 3px 0 var(--wine)}
+#main .stand-divisions:is([data-count="6"],[data-count="5"]) :is(td,th){padding-inline:4px;font-size:clamp(11px,.96vw,14px)}
+#main .stand-divisions :is(td,th){height:clamp(22px,calc((var(--desk-room) - 150px)/18),42px)}
+#main .stand-divisions:is([data-count="6"],[data-count="5"]) :is(td,th){height:clamp(24px,calc((var(--desk-room) - 160px)/12),48px)}
+@media(max-width:1320px){.stand-conference .team-label>span:not(.club-badge){display:none}.stand-conference .team-label>b{display:inline}}
+@media(max-width:1120px){#main .stand-divisions :is(td,th):last-child{display:none}}
+@media(max-width:970px){#main .stand38 :is(td,th):last-child{display:none}.stand38 .team-label{gap:3px}}
+@media(max-width:710px){
+ #main .stand38 .card{padding:5px}
+ .stand38{gap:6px}
+ #main .stand38 :is(td,th){font-size:11px;padding-inline:2px;height:clamp(21px,calc((var(--desk-room) - 64px)/16),35px)}
+ #main .stand38 .club-badge{display:none}
+ #main .stand38 .team-label{font-size:10px}
+ #main .stand38 .panelhead h2{font-size:12px}
+ #main .stand38 :is(td,th):first-child{display:none}
+ .stand-divisions:is([data-count="6"],[data-count="5"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .stand-divisions:is([data-count="6"],[data-count="5"]) :is(td,th){font-size:11px;padding-inline:1px;height:clamp(18px,calc((var(--desk-room) - 148px)/18),30px)}
+ #main .stand-divisions .panelhead{padding-bottom:4px;margin-bottom:3px}
+}
+#main[data-route=stats] [data-plan=club] .card{padding-block:clamp(12px,2.2vh,26px)}
+#main[data-route=stats] [data-plan=club] .controls{margin-block:12px}
+#main[data-route=stats] [data-plan=club] td{height:clamp(28px,calc((var(--desk-room) - 238px)/15),52px);padding-block:4px}
+#main[data-route=stats] [data-plan=club] .card>.panelhead{margin-bottom:8px}
+#main #analyticsForm{padding:0 0 12px;border-bottom:1px solid var(--line);margin:0 0 10px}
+#main #analyticsForm label{flex:1 1 auto}
+#main #analyticsForm select{max-width:100%;min-width:64px;width:100%}
+#main #analyticsForm label:has([name=team]){flex:1.4 1 145px;min-width:110px}
+
+.purge-targets38{max-height:32dvh;overflow-y:auto;padding:0 14px;border-inline-start:3px solid var(--gold);background:var(--panel)}
+.purge-targets38 p{margin:7px 0;font-size:14px}
+.trash-tools label{display:flex;gap:8px;align-items:center}
+.trash-tools{padding-block:8px}.trash-tools input,.timeline-list input[type=checkbox]{accent-color:var(--navy);width:17px;height:17px}
+.opponent38{display:none}
+#main[data-route=game] .schedule38{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(12px,1.3vw,24px);align-items:start}
+#main[data-route=game] :is(.schedule38,.game-now38) .card{padding:clamp(12px,1.9vh,24px)}
+#main[data-route=game] .stack{gap:clamp(10px,1.6vh,20px);min-width:0}
+#main[data-route=game] .season-grid{padding:0}
+#main[data-route=game] .season-grid .controls b{font-size:1.22em;font-variant-numeric:tabular-nums;margin-inline:6px}
+#main[data-route=game] .season-grid .controls [data-value=club]{margin-inline-start:auto}
+#main[data-route=game] .cal-days{gap:clamp(3px,.55vh,8px)}
+#main[data-route=game] .cal-days small{color:var(--navy);font-weight:700;text-align:center;padding-block:4px}
+#main[data-route=game] .cal-days button{display:grid;grid-template-columns:auto 1fr;align-content:space-between;align-items:center;justify-items:start;position:relative;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-variant-numeric:tabular-nums;font-size:clamp(12px,1.7vh,17px);min-width:0;min-height:0;height:clamp(41px,calc((var(--desk-room,590px) - 253px) / 6),100px);background:var(--panel);color:var(--navy)}
+#main[data-route=game] .game-now38 .cal-days button{height:clamp(37px,calc((var(--desk-room,620px) - 332px) / 6),88px);padding:3px}
+#main[data-route=game] .cal-days button:has(.opponent38){border-color:color-mix(in srgb,var(--navy) 22%,var(--line));background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+#main[data-route=game] .cal-days button[aria-current=date]{box-shadow:inset 0 0 0 2px var(--gold)}
+#main[data-route=game] .cal-days button:is([aria-pressed=true],:hover){background:var(--navy);color:white}
+#main[data-route=game] .cal-days button span{justify-self:end;margin:0;gap:3px;display:flex;align-items:center;flex-wrap:wrap;justify-content:end}
+#main[data-route=game] .opponent38{display:block;font-size:clamp(10px,1.3vh,14px);font-style:normal;grid-column:1/-1;white-space:nowrap;line-height:1.1;font-weight:700}
+#main[data-route=game] .cal-detail:not(:has(*)){display:none}
+#main[data-route=game] .cal-detail{display:flex;flex-wrap:wrap;gap:4px}
+#main[data-route=game] .cal-detail span{padding:3px 6px;border-radius:5px;border:1px solid var(--line);font-size:12px}
+#main[data-route=game] .stack table :is(th,td){padding:clamp(5px,1.1vh,15px) 6px;font-size:clamp(11px,1.03vw,15px)}
+#main[data-route=game] .stack .controls{gap:5px}
+#main[data-route=game] :is(button,input){font-size:13px}
+#main[data-route=game] input,#main[data-route=game] button:not([data-action=calDate],.link){padding:6px 9px;min-height:30px}
+#main .archive-strip38{justify-content:space-between;align-items:center}
+#main:is([data-route=history],[data-route=archive],[data-route=ecosystem],[data-route=inbox]) .card{padding:clamp(11px,1.65vh,22px) clamp(12px,1.5vw,24px)}
+#main:is([data-route=history],[data-route=archive],[data-route=ecosystem]) :is(td,th){font-variant-numeric:tabular-nums;padding:clamp(5px,.84vh,11px) 7px;font-size:clamp(12px,.99vw,15px)}
+#main[data-route=archive] .leaf-paper>.controls{gap:6px;margin:0 0 10px}
+#main[data-route=archive] #historyForm{padding-bottom:10px;border-bottom:1px solid var(--line)}
+#main[data-route=archive] .leaf-paper>.controls button,#main[data-route=archive] #historyForm :is(a,button){font-size:13px;min-height:32px;padding:6px 11px}
+#main[data-route=archive] #historyResults h3{margin:12px 0 6px}
+#main[data-route=archive] #historyResults p{margin-block:5px}
+#main[data-route=archive] #historyResults>div[hidden],#main [data-plan][hidden]{display:none!important}
+@media(max-width:950px){
+  #main[data-route=game] .schedule38,#main[data-route=game] .game-now38{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  #main[data-route=game] .cal-days button{padding:3px;grid-template-columns:1fr}
+  #main[data-route=game] .cal-days button span{position:absolute;top:5px;right:3px}
+  #main[data-route=game] .cal-days .opponent38{font-size:9px}
+  #main .leaf-tools:not(:has(.trail)) button[data-leaf-tab]{padding:7px 9px;font-size:12px;white-space:nowrap}
+}
+
+#main[data-route=game] .season-grid{margin:4px 0 0;border:0;background:transparent}
+#main[data-route=game] .season-grid .controls{margin:0 0 6px}
+#main[data-route=game] .cal-key{margin:7px 0}
+#main[data-route=game] .schedule38>.card{display:flex;flex-direction:column;min-height:calc(var(--desk-room) - 12px)}
+#main[data-route=game] .schedule38 .season-grid{display:flex;flex-direction:column;flex:1}
+#main[data-route=game] .schedule38 .cal-days{flex:1;grid-template-rows:auto;grid-auto-rows:1fr}
+#main[data-route=game] .schedule38 .cal-days button{height:auto;min-height:38px}
+#main[data-route=game] .cal-detail{margin-block:6px 0}
+#main[data-route=game] .schedule38 .stack{align-content:start;gap:clamp(10px,1.8vh,24px)}
+#main[data-route=game] .schedule38 .stack .card{margin:0}
+#main[data-route=game] .star-box38:empty{display:none}
+#main[data-route=game] .star-box38>*{margin:0;padding:9px 14px}
+#main[data-route=game] .star-box38 :is(p,.controls){margin-block:3px}
+#main[data-route=game] .schedule38 .stack tbody td{height:clamp(27px,calc((var(--desk-room) - 338px)/6),70px);padding-block:4px}
+#main[data-route=game] .schedule38 .stack .card h2{font-size:clamp(15px,1.9vh,20px)}
+#main[data-route=game] .schedule38 .stack .card .panelhead{margin-bottom:6px;padding-bottom:5px}
+#main[data-route=game] .cal-detail:has(span:nth-child(4)){max-height:94px;overflow:auto}
+#main[data-route=archive] .card:has(#historyForm)>.panelhead,#main[data-route=archive] .card:has(#historyForm)>h2{display:none}
+#main[data-route=archive] #historyResults [data-plan=results] :is(td,th){padding-block:2px;height:clamp(20px,calc((var(--desk-room) - 242px) / 16),38px);font-size:clamp(11px,1.46vh,15px)}
+#main[data-route=archive] #historyResults [data-plan=results] :is(button,a){padding-block:0;line-height:1.2;min-height:0}
+#main[data-route=archive] #historyResults [data-plan=results] h3{display:inline-block;margin:0 10px 8px 0;font-size:14px}
+#main[data-route=archive] #historyResults [data-plan=results] p{display:inline;font-weight:700}
+#main[data-route=ecosystem] [data-plan=power] :is(td,th){padding-block:3px;height:clamp(22px,calc((var(--desk-room) - 95px)/15),48px)}
+#main[data-route=ecosystem] [data-plan=power] .twocol{gap:14px}
+#main[data-route=ecosystem] [data-plan=races] .twocol{align-items:start;gap:10px}
+#main[data-route=ecosystem] [data-plan=races] .card{margin:0;padding:8px 12px}
+#main[data-route=ecosystem] [data-plan=races] :is(td,th){padding-block:2px}
+#main[data-route=ecosystem] [data-plan=races] .panelhead{margin-bottom:3px;padding-bottom:4px}
+#main[data-route=ecosystem] [data-plan=races] h2{font-size:14px}
+#main:not(:is([data-route=dashboard],[data-route=playoffs],[data-route=legacy])) .leaf-controls:has(select option:only-child) :is([data-turn=first],[data-turn=prev],select,[data-turn=next],[data-turn=last]){display:none}
+@media(max-width:680px){
+ #main[data-route=game] .schedule38>.card{min-height:0}
+ #main[data-route=game] .schedule38 .cal-days button{min-height:44px}
+}
+#main[data-route=game] .game-now38:not(.game-live38){align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(10px,1.15vw,24px)}
+#main[data-route=game] .game-now38:not(.game-live38)>.stack{align-content:start;gap:clamp(8px,1.3vh,16px)}
+#main[data-route=game] .game-now38:not(.game-live38) .card{margin:0;padding:clamp(10px,1.5vh,19px)}
+#main[data-route=game] .game-now38:not(.game-live38) .panelhead{padding-bottom:4px;margin-bottom:4px}
+#main[data-route=game] .game-now38:not(.game-live38) .score{padding-block:clamp(8px,1.55vh,19px);min-height:0}
+#main[data-route=game] .game-now38:not(.game-live38) .score strong{font-size:clamp(24px,4vh,42px)}
+#main[data-route=game] .game-now38:not(.game-live38) .stack .card .controls{margin:7px 0 0}
+#main[data-route=game] .game-now38:not(.game-live38) .stack :is(td,th){padding-block:3px;height:clamp(27px,calc((var(--desk-room) - 393px) / 6),65px)}
+#main[data-route=game] .game-now38:not(.game-live38) .season-grid{margin-block:0}
+#main[data-route=game] .game-now38:not(.game-live38) .cal-days button{min-height:35px;height:clamp(35px,calc((var(--desk-room) - 328px)/6),104px)}
+#main[data-route=game] .game-now38:not(.game-live38) .cal-detail span{padding-block:1px}
+#main[data-route=game] .game-now38:not(.game-live38) .star-box38>*{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding-block:6px}
+#main[data-route=game] .game-now38:not(.game-live38) .star-box38 button{font-size:12px}
+#main[data-route=game] .game-now38:not(.game-live38) .star-box38 .controls{margin:0}
+#main[data-route=stats] [data-plan=club] .card td{height:clamp(21px,calc((var(--desk-room) - 244px)/15),54px);line-height:1.15;padding-block:2px}
+#main[data-route=stats] [data-plan=club] .card td button{line-height:1.15;padding-block:0}
+#main[data-route=stats] [data-plan=club] .card p.sub{margin:5px 0}
+#main[data-route=stats] [data-plan=club] .card details{margin:6px 0}
+#main[data-route=archive] [data-plan=honors] table,#main[data-route=history] [data-plan=honors] table{table-layout:fixed;min-width:0;width:100%}
+#main:is([data-route=archive],[data-route=history]) [data-plan=honors] :is(td,th){white-space:normal;overflow-wrap:anywhere;vertical-align:middle;padding-block:clamp(4px,.64vh,10px);font-size:clamp(11px,1.46vh,15px)}
+#main[data-route=archive] [data-plan=honors] :is(td,th):not(:nth-child(2)),#main[data-route=history] [data-plan=honors] :is(td,th):not(:last-child){width:clamp(95px,10vw,155px)}
+#main:is([data-route=archive],[data-route=history]) [data-plan=honors] :is(summary,button){font-size:inherit;line-height:1.35;white-space:normal}
+#main[data-route=archive] [data-plan=honors] details{margin:0;padding:0}
+#main[data-route=archive] [data-plan=honors] details>summary{color:var(--navy);font-weight:600}
+#main[data-route=ecosystem] [data-plan=power] :is(th,td){height:clamp(21px,calc((var(--desk-room) - 114px)/16),48px)}
+#main[data-route=ecosystem] [data-plan=races] .twocol{grid-template-columns:repeat(3,minmax(0,1fr))}
+#main[data-route=ecosystem] [data-plan=races] .twocol :is(td,th){height:clamp(20px,calc((var(--desk-room) - 149px)/16),38px);padding-inline:3px;font-size:clamp(11px,.91vw,14px)}
+@media(max-width:1140px){
+ #main[data-route=ecosystem] [data-plan=races] .twocol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:950px){
+ #main[data-route=game] .game-now38:not(.game-live38){grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ #main[data-route=ecosystem] [data-plan=races] .twocol{grid-template-columns:1fr}
+ #main[data-route=archive] [data-plan=honors] :is(td,th):not(:nth-child(2)),#main[data-route=history] [data-plan=honors] :is(td,th):not(:last-child){width:69px}
+}
+
+#main[data-route=ecosystem] [data-plan=races] .twocol .card :is(th,td){line-height:1.15;height:clamp(18px,calc((var(--desk-room) - 175px)/21),38px)}
+#main[data-route=ecosystem] [data-plan=races] :is(a,button){padding-block:0;line-height:1.2}
+#main[data-route=ecosystem] [data-plan=races] .twocol .card{padding:7px 9px}
+#main[data-route=ecosystem] [data-plan=races] .twocol .card h2{margin:0;line-height:1.2}
+#main[data-route=stats] [data-plan=club] .card>.tablewrap,#main[data-route=stats] [data-plan=club] .card>.table-wrap{position:relative}
+#main[data-route=stats] [data-plan=club] .card> :is(.tablewrap,.table-wrap)::after{content:'';position:absolute;top:0;left:var(--column-end,0);width:1px;height:1px;pointer-events:none}
+#main[data-route=stats] [data-plan=club] .card> :is(.tablewrap,.table-wrap) :is(td,th):first-child{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:1px 0 var(--line)}
+#main[data-route=stats] [data-plan=club] .card> :is(.tablewrap,.table-wrap) th:first-child{background:#f7edd8}
+@media(max-height:810px){
+ #main[data-route=stats] [data-plan=club] .card{padding:10px 12px}
+ #main[data-route=stats] [data-plan=club] .card .controls{margin:4px 0}
+ #main[data-route=stats] [data-plan=club] .card .panelhead{margin-bottom:5px;padding-bottom:4px}
+ #main[data-route=stats] [data-plan=club] .card details{margin:2px 0}
+ #main[data-route=stats] [data-plan=club] .card details summary{font-size:13px;line-height:19px}
+ #main[data-route=stats] [data-plan=club] .card td{height:clamp(19px,calc((var(--desk-room) - 195px)/15),32px);font-size:12px}
+ #main[data-route=stats] [data-plan=club] .card p.sub{margin-block:2px}
+}
+
+#main[data-route=dashboard] .hero .eyebrow .desk-record38{display:inline-flex;align-items:center;font:inherit;font-weight:800;font-size:12px;line-height:1.2;letter-spacing:.06em;padding:3px 9px;color:var(--gold);border:1px solid currentColor;border-radius:14px;background:transparent;cursor:pointer;vertical-align:middle}
+#main[data-route=dashboard] .hero .eyebrow .desk-record38:is(:hover,:focus-visible){color:var(--navy);background:var(--gold);border-color:var(--gold)}
+
+/* Team roster, injury report and player development */
+#main .controls.roster-filters{align-items:end;gap:10px;margin:clamp(8px,1.35vh,18px) 0 clamp(10px,1.7vh,20px)}
+#main .roster-filters :is(select,button){box-sizing:border-box;height:36px;min-height:36px;line-height:1.15;margin-bottom:0;padding-block:4px;border-radius:6px}
+#main[data-route=roster] .leaf-paper td{font-variant-numeric:tabular-nums;padding-block:1px;line-height:1.18;height:clamp(26px,calc((var(--desk-room,700px) - 204px)/15),49px)}
+#main[data-route=roster] .leaf-paper td:nth-child(2){white-space:nowrap}
+#main[data-route=roster] .leaf-paper :is(th,td){padding-inline:4px}
+#main[data-route=roster] .leaf-paper :is(th,td):nth-child(n+5){text-align:center}
+html:not([lang=en]) #main[data-route=roster] .leaf-paper th:nth-child(n+5){white-space:normal;min-width:calc(2em + 7px);padding:5px 3px;line-height:1.18;text-wrap:balance}
+#main .roster-role{display:block;font-size:clamp(12px,.91vw,14px);line-height:1.14;white-space:nowrap}
+#main .roster-role+.roster-role{color:var(--muted)}
+@media(min-width:1680px){
+ #main .roster-role{display:inline}
+ #main .roster-role+.roster-role::before{content:" / "}
+}
+@media(max-height:790px){
+ #main .roster-role{font-size:12px;line-height:1.08}
+ #main .controls.roster-filters{margin-block:2px 8px}
+ #main[data-route=roster] .leaf-paper .card{padding-block:9px}
+}
+#main[data-route=injuries] .panelhead:has(.inj-switch){justify-content:flex-start;align-items:center;gap:14px;flex-wrap:wrap}
+#main .panelhead .inj-switch{gap:2px;padding:2px;border-radius:7px;border:1px solid var(--line);background:var(--panel)}
+#main .panelhead .inj-switch button.alt{min-height:30px;line-height:1.2;padding:5px 13px;border:0;border-radius:5px;box-shadow:none;font-size:13px}
+#main .panelhead .inj-switch button.alt[aria-pressed=true]{background:var(--navy);color:white}
+#main .panelhead .inj-switch button.alt[aria-pressed=false]{background:transparent;color:var(--muted)}
+#main .panelhead .inj-switch button.alt[aria-pressed=false]:hover{color:var(--navy);background:color-mix(in srgb,var(--gold) 18%,var(--panel))}
+
+/* The scope, staff and preview controls use the same baseline as the lineup tools. */
+#main .board-scope,.board-tools,.board-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+#main .board-scope:has(.controls){margin:0 0 9px}
+#main .board-scope .controls{margin:0}
+#main .board-scope label{display:flex;align-items:center;flex-direction:row;gap:8px}
+#main .board-tools{padding:3px 0 9px;border-bottom:1px solid var(--line)}
+#main .board-tools details{margin:0;padding:0;border:none;background:none}
+#main .board-tools summary{font-size:14px;font-weight:600;color:var(--navy)}
+#main .board-tools details[open]{flex:1 0 100%;padding:8px 12px;background:color-mix(in srgb,var(--gold) 7%,var(--panel));border-radius:6px}
+#main .board-tools .board-links{margin-left:auto;gap:6px}
+#main[data-route=coaching] :is(.board-tools,.board-scope) :is(button.alt,select){font-size:13px;min-height:31px;padding:5px 10px}
+#coachForm [data-plan=overview] .controls,#coachForm [data-plan=defense] .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));align-items:end;gap:8px 12px}
+#coachForm :is([data-plan=overview],[data-plan=defense]) :is(label,select){min-width:0;width:100%;max-width:100%;margin:0}
+#coachForm :is([data-plan=overview],[data-plan=defense]) select{margin-top:3px}
+#coachForm .playbook{padding:12px 14px;margin:clamp(10px,1.6vh,20px) 0;background:color-mix(in srgb,var(--gold) 7%,var(--panel));border-top:3px solid var(--wine)}
+#coachForm .playbook h3{margin:0 0 6px;font-size:17px}
+#coachForm .set-fit{margin:12px 0 0;gap:12px}
+#coachForm .set-fit>div{padding:10px 14px;border-radius:5px;border-left:3px solid var(--gold)}
+#coachForm .set-fit>div+div{border-left-color:var(--wine)}
+#coachForm .set-fit :is(small,p){font-size:13px;line-height:1.42;margin:3px 0}
+#coachForm>.controls{margin:9px 0 0;align-items:center}
+#coachForm [data-plan=rotation] :is(th,td){padding-block:3px}
+#coachForm [data-plan=rotation] :is(select,input,button.alt){padding:4px 6px;min-height:30px;font-size:13px}
+
+/* One pane per training task. Keep the full workout artwork and a single cost line. */
+#main .workout-hero{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:10px 14px;margin-bottom:12px}
+#main .workout-hero .controls,#main .workout-history .controls,#trainingForm .controls{display:flex;align-items:center;margin:0;gap:12px}
+#main .workout-hero :is(select,button),#main .workout-history select{font-size:14px;padding:6px 9px;min-height:34px}
+#main .workout-hero label,#main .workout-history label{display:flex;align-items:center;flex-direction:row;gap:8px;min-width:0}
+#main .workout-vitals,#main .workout-vitals span{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;color:var(--muted);font-size:14px}
+#main .workout-vitals{margin-left:auto}
+#main .workout-vitals span{gap:7px}
+#main .workout-vitals b{color:var(--navy);font-size:16px;font-variant-numeric:tabular-nums}
+#main .workout-status{font-size:14px;font-weight:600;color:var(--wine-deep)}
+#main :is(.workout-hero,.workout-history) .grade27{display:inline-flex;flex-direction:row;align-items:baseline;gap:6px;padding:6px 10px 5px;border-bottom-width:2px}
+#main :is(.workout-hero,.workout-history) .grade27 b{font-size:19px}
+#main .workout-sessions .gym-grid{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#main .workout-sessions .camp-art{aspect-ratio:auto;height:clamp(72px,calc(var(--desk-room,720px)/2 - 178px),255px)}
+#main .workout-sessions .camp-body{padding:10px 12px}
+#main .workout-sessions .camp-body h3{font-size:clamp(14px,1.1vw,18px);margin:0;line-height:1.3}
+#main .workout-sessions .camp-body strong{font-size:clamp(13px,.94vw,16px);margin:5px 0 8px;line-height:1.4}
+#main .workout-sessions .camp-body footer{gap:3px 6px;padding-top:7px}
+#main .workout-sessions .camp-body footer .btn{padding:5px 9px;min-height:30px;font-size:13px}
+#main .workout-sessions .camp-body footer .sub{font-size:13px}
+html[lang=en] #main .workout-sessions .camp-art{height:clamp(72px,calc(var(--desk-room,720px)/2 - 203px),255px)}
+#trainingForm .controls{align-items:flex-end;margin-block:10px 14px}
+#trainingForm .controls h3{font-size:14px;margin:0 0 5px}
+#trainingForm select{min-width:155px}
+#main .workout-load table{font-variant-numeric:tabular-nums}
+#main .workout-load :is(th,td){height:clamp(24px,calc((var(--desk-room,700px) - 176px)/16),46px);padding-block:2px;line-height:1.2}
+#main .workout-load :is(th,td):not(:first-child){text-align:center}
+#main .workout-load .panelhead{margin-bottom:4px}
+@media(max-width:1400px),(max-height:820px){
+ #main .workout-sessions .gym-grid{gap:9px}
+ #main .workout-sessions .camp-body{padding:7px 9px}
+ #main .workout-sessions .camp-body footer .sub{font-size:12px}
+ #main .workout-sessions .camp-body footer .btn{padding:5px 7px;font-size:12px}
+ #main .workout-vitals,#main .workout-hero{gap:7px 10px}
+ #main .workout-hero{padding:8px 10px;margin-bottom:9px}
+ #main .workout-vitals b{font-size:14px}
+ #main .workout-hero .controls{gap:8px}
+ #coachForm .playbook{padding:8px 10px;margin:8px 0}
+ #coachForm .set-fit{margin-top:8px;gap:8px}
+ #coachForm .set-fit>div{padding:6px 10px}
+}
+@media(min-width:1191px){
+ #coachForm [data-plan=overview]>.controls{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-height:790px){
+ #main[data-route=coaching] .leaf-paper .card{padding:10px 12px}
+ #coachForm [data-plan=rotation] :is(th,td){padding-block:2px}
+ #coachForm [data-plan=rotation] :is(select,input,button.alt){min-height:27px;padding-block:3px}
+ #main .board-tools{gap:5px 10px}
+}
+@media(max-width:1190px){
+ #coachForm [data-plan=overview]>.controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #main .workout-sessions .gym-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .workout-sessions .camp-art,html[lang=en] #main .workout-sessions .camp-art{aspect-ratio:16/7;height:auto}
+ #main .workout-vitals{margin-left:0}
+}
+@media(max-width:760px){
+ #main .workout-hero label,#main .workout-history label{flex-wrap:wrap}
+ #main .workout-sessions .gym-grid{grid-template-columns:1fr}
+ #main .workout-sessions .camp-art{aspect-ratio:16/9}
+ #coachForm [data-plan=overview]>.controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .board-tools .board-links{margin-left:0}
+}
+
+.pd-title,.pd-title .controls,.pd-player,.pd-tools,.pd-tools .controls,.pd-player .toolbar,.pd-positions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#main .route-head.pd-title .controls,#main .route-head.pd-title .player-search{margin:0 0 0 auto;min-width:0}
+#main .pd-title :is(select,input,button),#main .pd38 :is(select,button),#main .match38 select{font-size:13px;min-height:30px;height:32px;padding:5px 9px;line-height:1.15}
+#main .pd-title label,.pd-tools label{margin:0}
+#main .pd-title input{width:clamp(180px,24vw,350px)}
+.pd38,.match38{display:grid;height:calc(var(--desk-room,74vh) - 2px);grid-template-rows:auto minmax(0,1fr);gap:clamp(7px,1.25vh,14px);min-width:0;font-variant-numeric:tabular-nums}
+#main .pd-player{flex-wrap:nowrap;padding:clamp(8px,1.25vh,14px) 16px;gap:14px;margin:0;border-left:4px solid var(--wine)}
+.pd-player>div:not(.toolbar){min-width:0}
+#main .pd-player h2{font-size:clamp(18px,1.9vw,25px);margin:0;line-height:1.2}
+#main .pd-player p{font-size:13px;margin:4px 0 0}
+#main .pd-player .photo-credit{margin:2px 0 0;font-size:10px;max-width:29vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pd-player .toolbar{margin:0 0 0 auto;justify-content:flex-end;gap:6px}
+.pd-player .player-avatar{width:clamp(64px,9vh,96px);height:clamp(60px,8vh,84px)}
+.pd-player .grade27{min-width:52px;width:auto;padding:5px 7px;border-bottom-width:3px;line-height:1.1}
+.pd-player .grade27 b{font-size:24px}
+.pd-player .grade27 small{font-size:10px}
+.pd-body{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,1vw,14px)}
+#main .pd-body>.card{margin:0;display:grid;min-width:0;min-height:0;padding:clamp(8px,1vw,15px);gap:9px;grid-template-rows:auto minmax(0,1fr)}
+#main .pd-body>.pd-heat{grid-template-rows:auto minmax(0,1fr) auto;position:relative}
+.pd-tools{justify-content:space-between;gap:6px}
+#main .pd-tools .controls{margin:0;gap:4px}
+#main .pd-tools h3,#main .pd-group h3{font-size:clamp(14px,1.2vw,17px);line-height:1.15;margin:0;padding:0;border:none}
+#main .pd-tools :is(select,button){font-size:12px;min-height:28px;height:30px;padding-inline:7px}
+#main .pd-body .pd-sheet{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#main .pd-sheet table{width:100%;height:100%;min-width:0;border-collapse:separate;border-spacing:0}
+#main .pd-sheet :is(th,td){padding:0 clamp(4px,.7vw,10px);font-size:clamp(12px,1.5vh,15px);text-align:right;line-height:1.15;white-space:nowrap}
+#main .pd-sheet th:first-child{position:sticky;left:0;text-align:left;color:var(--navy);background:var(--panel)}
+#main .pd-sheet thead th{height:3em;background:#f7edd9;color:var(--navy)}
+.pd-sheet thead th small{display:block;color:var(--muted);font-size:.85em}
+.pd-sheet .all,.pd-sheet tbody tr:nth-child(3) td{font-weight:750;color:var(--wine-deep)}
+.pd-sheet .all{background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.pd-sheet .prior,.pd-sheet .split{color:var(--muted);background:#f7f3eb}
+#main .pd-heat .shot-court{min-width:0;min-height:0;overflow:visible;display:flex;align-items:center;justify-content:center}
+#main .pd-heat .shot-court svg{width:100%;height:100%!important;min-width:0;min-height:0}
+#main .pd-heat .shot-legend{margin:0;gap:4px 9px;justify-content:center;padding-right:68px;align-items:center;min-height:22px}
+#main .pd-heat .shot-legend span{font-size:11px;gap:4px}
+.pd-heat .shot-legend i{width:10px;height:10px}
+#main .pd-heat .pd-report{position:absolute;right:8px;bottom:10px;height:23px;min-height:23px;font-size:11px;padding:2px 4px}
+.pd-positions{border-block:1px solid var(--line);padding:12px 0;margin:12px 0;gap:10px 20px;font-size:14px}
+.pd-positions strong{color:var(--wine)}
+.match38{grid-template-rows:auto auto minmax(0,1fr)}
+.match38 .duel-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.match38 .duel-card{padding:10px 12px;border-top-width:3px;border-radius:8px;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;min-width:0}
+.match38 .duel-card .player-avatar{width:clamp(56px,8vh,78px);height:clamp(56px,8vh,78px);grid-row:span 2}
+.match38 .duel-card>div{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.match38 .duel-card>div button{padding:0;text-align:left;font-size:clamp(15px,1.25vw,19px);font-weight:800;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--a)}
+.match38 .duel-card+.duel-card>div button{color:var(--b)}
+.match38 .duel-card p{margin:0;color:var(--muted);font-size:12px;white-space:nowrap}
+.match38 .duel-card select{min-width:0;max-width:100%;width:100%}
+.match38 .duel-key{margin:0;padding:4px 8px;font-size:clamp(12px,1.55vh,15px);border-radius:6px;border:1px solid var(--line)}
+.pd-groups{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr);min-height:0}
+.pd-group{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:0 clamp(9px,1.2vw,20px) 5px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#main .pd-group h3{text-align:center;padding:clamp(6px,1vh,12px) 0;border-bottom:1px solid var(--line)}
+.pd-group>div{display:grid;grid-auto-rows:minmax(0,1fr)}
+.pd-group .duel-row,.pd-award{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 5.6em minmax(0,1fr);gap:6px;font-size:clamp(12px,1.55vh,15px);line-height:1.08;padding:0;text-align:center}
+.pd-group .duel-row i{margin-top:3px;height:4px}
+.pd-award{grid-template-columns:1fr auto 1fr;border-bottom:1px solid #eee8df;font-size:clamp(11px,1.45vh,14px)}
+.pd-group .duel-row:last-child,.pd-award:last-child{border:none}
+.pd-award:nth-child(even){background:color-mix(in srgb,var(--line) 13%,var(--panel))}
+.pd-award b{color:var(--muted);font-weight:400}
+.pd-award b.earned{font-weight:800;color:var(--a)}
+.pd-award b.earned.d1{color:var(--b)}
+@media (max-width:1120px),(max-height:720px){
+ #main .pd-player{padding:6px 9px;gap:8px}
+ #main .pd-player .toolbar{max-width:45%}
+ #main .pd-player .toolbar button,#main .pd-tools :is(select,button){font-size:12px;height:27px;min-height:27px;padding:4px 6px}
+ #main .pd-body>.card{gap:6px;padding:8px}
+ .pd-group{padding-inline:8px}
+ .pd-group .duel-row{grid-template-columns:minmax(0,1fr) 4.6em minmax(0,1fr)}
+ .match38 .duel-card{padding:6px 8px;gap:4px 7px}
+ .match38 .duel-card p{font-size:11px}
+ .match38 .duel-key{padding-block:2px}
+ .pd-groups{gap:8px}
+}
+@media (max-width:740px){
+ #main .pd-title{gap:6px}
+ #main .pd-title :is(input,button,select),#main .match38 select{font-size:12px;min-height:27px;height:29px;padding:4px 6px;max-width:100%}
+ #main .pd-title input{width:100%;min-width:0}
+ #main .pd-title .controls{gap:4px}
+ #main .pd-title .player-search{flex:1 1 145px;flex-wrap:nowrap}
+ .pd-title .player-search label{min-width:0}
+ .pd-player .grade27{min-width:38px;padding:3px 6px}
+ .pd-player .grade27 b{font-size:20px}
+ .pd-player .player-avatar{width:52px;height:50px}
+ #main .pd-player{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:5px}
+ #main .pd-player .toolbar{grid-column:1/-1;justify-content:space-between;margin:0;max-width:none;gap:2px}
+ #main .pd-player .toolbar button{font-size:11px;flex:auto;padding-inline:2px}
+ #main .pd-player h2{font-size:16px}
+ #main .pd-player p{font-size:11px;margin:0}
+ #main .pd-player .photo-credit{max-width:57vw;font-size:9px}
+ .pd-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(244px,1fr) minmax(235px,1fr)}
+ .pd38{min-height:585px}
+ #main .pd-body>.card{padding:5px 7px;gap:4px}
+ #main .pd-tools h3,#main .pd-group h3{font-size:13px}
+ #main .pd-sheet :is(th,td){font-size:11px;padding-inline:4px}
+ #main .pd-sheet thead th{height:2.4em}
+ #main .pd-heat .shot-legend{gap:2px 5px}
+ #main .pd-heat .shot-legend span{font-size:10px}
+ .match38{min-height:470px;gap:5px}
+ .match38 .duel-pair,.pd-groups{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .match38 .duel-card{display:flex;flex-direction:column;align-items:center;padding:4px;gap:3px}
+ .match38 .duel-card>div{max-width:100%;flex-direction:column;gap:1px}
+ .match38 .duel-card>div button{font-size:13px;max-width:100%}
+ .match38 .duel-card .player-avatar{width:39px;height:39px}
+ .match38 .duel-key{font-size:11px;padding:2px;gap:3px}
+ .pd-groups{grid-template-rows:repeat(2,minmax(0,1fr))}
+ .pd-group{padding:0 5px 4px}
+ .pd-group.pd-awards{grid-column:2;grid-row:1/3}
+ #main .pd-group h3{padding:4px}
+ .pd-group .duel-row,.pd-award{font-size:11px;gap:2px}
+ .pd-group .duel-row{grid-template-columns:minmax(0,1fr) 4em minmax(0,1fr)}
+ .pd-group .duel-row i{height:2px;margin-top:1px}
+}
+
+.pd-expanded .shot-court{max-width:800px;margin:auto}
+.pd-expanded .shot-map{min-width:0}
+.pd-expanded .shot-legend{justify-content:center;gap:6px 10px}
+@media(max-width:740px){
+ #main .route-head.pd-title .page-title{font-size:18px}
+ #main .route-head.pd-title .player-search{flex-basis:125px}
+ #main .route-head.pd-title button{font-size:11px}
+ #main .pd-heat .shot-legend{padding-right:83px}
+ #main .pd-heat .pd-report{bottom:4px}
+ .pd38{min-height:0}
+ .pd-body{grid-template-rows:minmax(0,1.06fr) minmax(0,1fr)}
+ #main .pd-sheet :is(th,td){line-height:1.06}
+ .pd-heat .shot-map text{font-size:24px}
+ .pd-heat .shot-map text[font-size="15"]{font-size:17px}
+ .pd-heat .shot-map tspan{font-size:18px}
+ .pd-heat .shot-map tspan[font-size="13"]{font-size:15px}
+}
+@media(max-width:740px) and (max-height:760px){
+ .match38{min-height:0}
+ .match38 .duel-card .player-avatar{display:none}
+ .match38 .duel-card p{font-size:10px}
+ .match38 .duel-card>div{flex-flow:row nowrap}
+ .pd-group .duel-row,.pd-award{font-size:10px}
+ .pd-group .duel-row i{display:none}
+ #main .pd-sheet :is(th,td){font-size:10px;line-height:1.01}
+}
+
+/* Contracts, free agency, trade archive and projected draft board */
+#main .contracts38,.line38,.league38>details{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#main .contracts38{overflow:hidden}
+#main .summary38,.season38{display:flex;align-items:center;flex-wrap:wrap;gap:6px clamp(12px,2vw,30px);color:var(--navy);font-size:13px;font-variant-numeric:tabular-nums}
+#main .summary38{min-height:38px;padding:7px 15px;border-left:4px solid var(--club-primary)}
+#main .summary38>b{margin-right:auto}
+#main .salary38 table{table-layout:fixed;font-size:clamp(12px,1.55vh,15px)}
+#main .salary38 :is(th,td){padding:1px 10px;height:max(22px,calc((var(--desk-room,620px) - 48px)/16));line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+#main .salary38 th:nth-child(1){width:6%}
+#main .salary38 th:nth-child(2){width:30%}
+#main .salary38 th:nth-child(3){width:10%}
+#main .salary38 th:nth-child(4){width:19%}
+#main .salary38 button.name{font-size:inherit;max-width:100%;min-height:0;overflow:hidden;text-overflow:ellipsis;padding:0;line-height:1.2;vertical-align:middle}
+#main .salary38 tr td:first-child{color:var(--muted)}
+#main .salary38 tr.vacant38 td{background:color-mix(in srgb,var(--line) 11%,transparent)}
+.line38{display:grid;grid-template-columns:.8fr 1fr 1.3fr;margin-bottom:12px;font-variant-numeric:tabular-nums;overflow:hidden}
+.line38>div{padding:clamp(10px,1.8vh,20px) clamp(10px,1.4vw,22px);display:grid;gap:4px;align-content:start;border-left:1px solid var(--line)}
+.line38>div:nth-child(3n+1){border-left:none}
+.line38>div:nth-child(n+4){border-top:1px solid var(--line)}
+.line38 small,.line38 span{color:var(--muted);font-size:12px}
+.line38 b{font-weight:720;font-size:clamp(13px,1.23vw,21px);color:var(--navy)}
+.line38.cap38 b{font-size:clamp(16px,1.5vw,24px)}
+.line38.cap38 div:first-child{border-top:3px solid var(--club-primary)}
+.line38.cap38 div:nth-child(3){border-top:3px solid var(--club-accent)}
+#main :is(.capDesk38,.sheet38,.league38,.agents38) :is(th,td){padding:clamp(4px,.88vh,10px) 8px}
+#main :is(.sheet38,.agents38) td button.alt{min-height:0;padding:3px 9px;line-height:1.3}
+#main .league38>details{padding:10px 16px;margin-bottom:10px}
+#main .league38>details>summary{color:var(--navy);font-weight:650}
+#main :is(.agents38,.season38) :is(button.alt,button.btn,select,input){min-height:30px;line-height:1.22;padding:5px 11px;font-size:13px;border-radius:6px}
+#main .agents38 #faFilters .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
+#main .agents38 #faFilters :is(label,select,input){width:100%;min-width:0}
+#main .agents38 :is(.controls,#faCount){margin:8px 0}
+#main .season38{gap:6px;margin-bottom:12px}
+#main .season38 strong{margin-left:auto;font-variant-numeric:tabular-nums}
+#main .season38 button[aria-pressed=true]{background:var(--navy);color:white}
+#main .deal38{display:grid;grid-template-columns:92px minmax(0,1fr) 24px minmax(0,1fr) 62px;align-items:center;gap:10px;padding:clamp(10px,1.6vh,19px) 10px;border-bottom:1px solid var(--line);color:var(--navy);font-size:14px}
+#main .deal38 time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+#main .deal38 div b,.rank38{display:inline-block;min-width:35px;font-size:12px;color:var(--wine);font-variant-numeric:tabular-nums}
+#main .deal38 .memo38{grid-column:2/-1;color:var(--muted)}
+#main .dealHead38{font-size:12px;font-weight:700;background:color-mix(in srgb,var(--gold) 14%,var(--panel));padding-block:7px}
+.rankNote38{display:block;color:var(--muted);margin-bottom:8px;font-size:12px}
+@media(max-width:1050px){
+ #main .agents38 #faFilters .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #main .salary38 :is(th,td){padding-inline:5px}
+}
+@media(max-width:740px){
+ #main .agents38 #faFilters .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .line38{grid-template-columns:1fr 1fr}
+ .line38>div{padding:9px}
+ .line38:not(.cap38)>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .line38>div:nth-child(n+2){border-top:1px solid var(--line)}
+ #main .salary38 table{min-width:510px}
+ #main .deal38{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #main .deal38>div{grid-column:1/-1}
+ #main .deal38 .memo38{grid-column:1/-1}
+ #main .deal38>button{grid-column:2;grid-row:1}
+ #main .dealHead38,#main .deal38>[aria-hidden]{display:none}
+}
+@media(min-width:900px){
+ #main .capDesk38 .line38>div{padding-block:clamp(12px,calc(var(--desk-room,600px)*.042),42px)}
+ #main .capDesk38 :is(td,th){padding-block:clamp(5px,calc(var(--desk-room,600px)*.017),15px)}
+ #main .capDesk38 .line38{margin-bottom:clamp(12px,2vh,24px)}
+ #main .deal38:not(.dealHead38){padding-block:clamp(7px,1.06vh,13px)}
+}
+
 
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}

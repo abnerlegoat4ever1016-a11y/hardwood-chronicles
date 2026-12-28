@@ -8,14 +8,27 @@ const aliases={
   kiddja01:'贾森 基德 杰森基德',palacmi01:'米尔特 帕拉西奥'
 };
 export const playerSearchKey=text=>String(text).normalize('NFKD').toLowerCase().replace(/\p{Mark}|[^\p{Letter}\p{Number}]+/gu,'');
+const keys=new WeakMap();
+function searchTerms(player){
+  let item=keys.get(player);
+  if(!item||item.name!==player.name||item.id!==player.id){
+    item={name:player.name,id:player.id,full:playerSearchKey(player.name),code:playerSearchKey(player.id),
+      aliases:(aliases[player.id]??'').split(' ').filter(Boolean).map(playerSearchKey)};
+    keys.set(player,item);
+  }
+  return item;
+}
 export function playerNameMatches(player,key){
-  return !!key&&(playerSearchKey(player.name).includes(key)||playerSearchKey(player.id)===key||
-    (aliases[player.id]??'').split(' ').some(alias=>playerSearchKey(alias).includes(key)));
+  if(!key)return false;
+  const item=searchTerms(player);
+  return item.full.includes(key)||item.code===key||item.aliases.some(alias=>alias.includes(key));
 }
 export function findDirectoryPlayers(players,query){
   const key=playerSearchKey(query);
-  const rank=p=>playerSearchKey(p.name)===key||p.id===key||
-    (aliases[p.id]??'').split(' ').some(alias=>playerSearchKey(alias)===key)?0:
-    playerSearchKey(p.name).startsWith(key)?1:2;
+  if(!key)return [];
+  const rank=p=>{
+    const item=searchTerms(p);
+    return item.full===key||item.code===key||item.aliases.includes(key)?0:item.full.startsWith(key)?1:2;
+  };
   return Object.values(players).filter(p=>playerNameMatches(p,key)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
 }

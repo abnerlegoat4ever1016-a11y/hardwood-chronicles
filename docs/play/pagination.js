@@ -1,13 +1,13 @@
 // One viewport for the main desk. A page turn changes only what is shown,
 // never the controls in a coach's form or the selection in a table.
-export function packPages(height, total, blocks, rows) {
+export function packPages(height, total, blocks, rows, breaks=[]) {
   const pages=[];
   if(!(height>0))return pages;
   let from=0;
   do {
     const continued=rows.get(from);
     const header=continued?.height??0;
-    const end=Math.min(total,from+Math.max(1,height-header));
+    const end=Math.min(total,from+Math.max(1,height-header),breaks.find(x=>x>from)??Infinity);
     let to=end;
     if(end<total){
       // Find the nearest break before a row or a group of controls. For
@@ -46,12 +46,13 @@ export function createPager(main,english) {
   }
   // Keep player names pinned and land on whole column boundaries. A
   // small trailing space lets the final group start at a readable heading.
-  function alignLeaders(grid){
+  function alignLeaders(grid,nameColumn=1){
     const table=grid.querySelector('table'),head=table?.tHead?.rows[0];
     if(!head)return;
     const rect=table.getBoundingClientRect(), width=grid.clientWidth;
-    const name=head.cells[1].getBoundingClientRect().width;
-    const left=[...head.cells].slice(2).map(c=>Math.round(c.getBoundingClientRect().left-rect.left-name));
+    if(head.cells.length<=nameColumn+1)return;
+    const name=head.cells[nameColumn].getBoundingClientRect().width;
+    const left=[...head.cells].slice(nameColumn+1).map(c=>Math.round(c.getBoundingClientRect().left-rect.left-name));
     const end=left.find(px=>px>=Math.ceil(rect.width-width))??Math.ceil(rect.width-width);
     grid.style.setProperty('--column-end',rect.width>width?Math.max(0,end+width-1)+'px':'0px');
     const stops=[0];
@@ -62,6 +63,17 @@ export function createPager(main,english) {
       stops.push(Math.min(end,next));
     }
     grid.columnStops=stops;
+    if(nameColumn===0){
+      // Clip only the trailing partial column. The next stop starts on a complete stat.
+      const ends=[...head.cells].slice(1).map(c=>c.getBoundingClientRect().right-rect.left);
+      const cleanEdge=()=>{
+        const last=ends.filter(x=>x<=width+grid.scrollLeft+.9).at(-1);
+        const crop=last&&last<ends.at(-1)?width+grid.scrollLeft-last:0;
+        grid.style.clipPath=crop>1&&crop<width-name?'inset(0 '+Math.floor(crop)+'px 0 0)':'';
+      };
+      grid.onscroll=cleanEdge;
+      cleanEdge();
+    }
     if(grid.scrollLeft>0)grid.scrollLeft=stops.reduce((a,b)=>Math.abs(a-grid.scrollLeft)<Math.abs(b-grid.scrollLeft)?a:b);
   }
   function show(n){
@@ -111,10 +123,29 @@ export function createPager(main,english) {
   };
   function measure(){
     if(!area?.isConnected||!area.clientHeight)return;
-    const H=area.clientHeight;
+    const adaptive=!['dashboard','legacy','playoffs'].includes(section);
     const old=paper.querySelector('.repeat-head');
     if(old){old.classList.remove('repeat-head');old.style.removeProperty('transform');}
+    // Try a full-height page first. Show a footer only if there is content to turn.
+    if(adaptive)strip.classList.add('single-sheet');
+    function sizePaper(){
+      const h=area.clientHeight;
+      paper.style.setProperty('--desk-room',Math.max(0,h-8)+'px');
+      return h;
+    }
+    const hidden=el=>el.closest('details:not([open])>:not(summary),[hidden]');
+    let H=sizePaper();
+    if(adaptive){
+      const long=paper.getBoundingClientRect().height>H+0.5;
+      if(long||paper.querySelector('.league-ranking')?.clientWidth||[...paper.querySelectorAll('.tablewrap,.table-wrap')].some(e=>!hidden(e)&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)){
+        strip.classList.remove('single-sheet');H=sizePaper();
+      }
+    }
     const y=paper.getBoundingClientRect().top;
+    if(section==='stats'&&record.tab==='club'){
+      const teamGrid=paper.querySelector('[data-plan="club"] .card > :is(.tablewrap,.table-wrap)');
+      if(teamGrid)alignLeaders(teamGrid,0);
+    }
     const grid=paper.querySelector('.league-ranking');
     rowPage=null;
     if(section==='stats'&&record.tab==='league'&&grid&&record.leaders?.total){
@@ -134,8 +165,13 @@ export function createPager(main,english) {
         tbody.dataset.rows='full';
       }
     }
-    const rows=new Map(),blocks=[];
-    const hidden=el=>el.closest('details:not([open])>:not(summary),[hidden]');
+    const rows=new Map(),blocks=[],breaks=[];
+    if(adaptive)for(const el of paper.querySelectorAll('[data-chunk38]')){
+      if(el.offsetHeight&&!hidden(el)){
+        const top=bounds(el,y).top;
+        if(top>20)breaks.push(top);
+      }
+    }
     for(const table of paper.querySelectorAll('table')){
       if(hidden(table)||!table.offsetHeight||!table.tBodies.length)continue;
       const header=table.tHead, rect=header?bounds(header,y):{top:0,bottom:0};
@@ -143,26 +179,45 @@ export function createPager(main,english) {
       const data=[...table.tBodies[0].rows].filter(r=>r.offsetHeight);
       data.forEach((row,i)=>{
         const b=bounds(row,y);
-        b.atomic=true;
+        b.atomic=b.row=true;
         if(i>0&&h>0&&h<H*.45)rows.set(b.top,{el:header,height:h,top:rect.top});
         if(!i&&h>0&&b.bottom-rect.top<=H)b.top=rect.top;
         blocks.push(b);
       });
     }
-    for(const el of paper.querySelectorAll('.panelhead,.page-head,h1,h2,h3,h4,summary,.controls,.metrics,.listrow,.camp-card,.gym-grid>section,.directory-heading,.log-row,.player-result,.duel-row,.inj-group>summary,.score,.note,.season-grid,.playbook,.hero,.sub,button,label,p,img,svg,textarea,input,select,.news-story,.log-tabs,.card')){
+    for(const el of paper.querySelectorAll('.panelhead,.page-head,h1,h2,h3,h4,summary,.controls,.metrics,.listrow,.camp-card,.gym-grid>section,.directory-heading,.log-row,.player-result,.duel-row,.inj-group>summary,.score,.note,.season-grid,.playbook,.hero,.sub,button,label,p,img,svg,textarea,input,select,.news-story,.log-tabs,.card,.whole38,[data-whole38],.po-line38')){
       if(hidden(el)||!el.offsetHeight||el.closest('table'))continue;
       const b=bounds(el,y);
       b.atomic=el.matches('button,input,select,textarea,summary,h1,h2,h3,h4,p');
-      if(el.matches('.card')&&b.bottom-b.top>H*.75)continue;
+      if(el.matches('.card')&&b.bottom-b.top>H*(adaptive?1:.75))continue;
+      if(adaptive&&el.matches('.card,.news-story,.whole38,[data-whole38],.camp-card,.season-grid,.log-row,.listrow'))b.atomic=true;
+      if(adaptive&&el.matches('h2,h3,h4,.panelhead')&&el.nextElementSibling){
+        const next=el.nextElementSibling;
+        const first=next.querySelector('tbody tr,button,p')??next;
+        if(first.offsetHeight)b.bottom=Math.max(b.bottom,Math.min(bounds(first,y).bottom,b.bottom+82));
+      }
       if(b.bottom-b.top<=H)blocks.push(b);
     }
     blocks.sort((a,b)=>a.top-b.top||b.bottom-a.bottom);
     const total=Math.ceil(paper.getBoundingClientRect().height);
-    pages=packPages(H,total,blocks,rows);
+    // A nested panel close to the page height can pull a break back to
+    // the outer margin. Drop that grouping, keeping controls and rows intact.
+    const plan=items=>packPages(H,total,items,rows,breaks.sort((a,b)=>a-b));
+    pages=plan(blocks);
+    if(adaptive&&pages.slice(0,-1).some(p=>p.to-p.from<Math.min(82,H*.15))){
+      pages=plan(blocks.filter(b=>b.bottom-b.top<=H*.7||b.row));
+      if(pages.slice(0,-1).some(p=>p.to-p.from<Math.min(60,H*.12))){
+        pages=plan(blocks.filter(b=>b.row||b.atomic&&b.bottom-b.top<=H*.32));
+      }
+    }
     // Do not dedicate a last page to a panel's border or bottom padding.
     const last=pages.at(-1);
-    if(pages.length>1&&total-last.from<=20&&!blocks.some(b=>b.bottom>last.from)){
+    if(pages.length>1&&total-last.from<=(adaptive?36:20)&&!blocks.some(b=>b.bottom>last.from)){
       pages.pop();
+    }
+    if(adaptive&&pages.length===1&&!wideTables().length){
+      strip.classList.add('single-sheet');sizePaper();
+      pages[0].to=Math.min(area.clientHeight,Math.ceil(paper.getBoundingClientRect().height));
     }
     show(record.at);
   }
@@ -207,6 +262,10 @@ export function createPager(main,english) {
     }
     const tabs=name==='stats'?[['league','球员','Players'],['club','球队','Teams']]:
       name==='coaching'?[['overview','进攻与战术','Game plan'],['rotation','轮换','Rotation'],['match','防守对位','Matchups'],['defense','防守与收官','Defense & closing'],['minutes','分钟复盘','Minutes review']]:[];
+    for(const pane of paper.querySelectorAll('[data-plan][data-tab-zh]')){
+      const {plan,tabZh,tabEn}=pane.dataset;
+      if(!tabs.some(([key])=>key===plan))tabs.push([plan,tabZh,tabEn||tabZh]);
+    }
     const available=tabs.filter(([id])=>paper.querySelector('[data-plan="'+id+'"]'));
     for(const [id,cn,en] of available){
       const tab=document.createElement('button');
@@ -266,5 +325,7 @@ export function createPager(main,english) {
     if(index!==-1)show(index);
     el.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   }
-  return {mount,reset,schedule,reveal,start(name){memo.delete(key.slice(0,key.lastIndexOf('/')+1)+name);},openTab(tab){reset();record.tab=tab;},resetAll(){memo.clear();}};
+  return {mount,reset,schedule,reveal,
+    target(name,tab){const k=key.slice(0,key.lastIndexOf('/')+1)+name;memo.set(k,{at:0,first:0,tab});},
+    start(name){memo.delete(key.slice(0,key.lastIndexOf('/')+1)+name);},openTab(tab){reset();record.tab=tab;},resetAll(){memo.clear();}};
 }

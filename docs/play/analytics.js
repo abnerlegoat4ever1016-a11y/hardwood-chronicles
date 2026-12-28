@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.37';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.37';
-import {isEnglish} from './locale.js?v=0.9.18.37';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.37';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.38';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.38';
+import {isEnglish} from './locale.js?v=0.9.18.38';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.38';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -217,8 +217,10 @@ export function ecosystem(w,data,edition=null){
     table(cols,rows.map(p=>row([labelPlayer(w,p.id),esc(team(p.team)),p.gp,n(p.score,1)]))):'<p class="sub">比赛样本不足</p>')).join('');
   const weekly=card('周最佳',table(['周次','分区','球员','场次','PTS','AST','REB'],data.weekly.flatMap(week=>week.winners.map(p=>
     row([week.from,p.conf,labelPlayer(w,p.id),p.gp,p.pts,p.ast,p.reb])))));
-  const power=card('实力榜',table(['排名','球队','W','L','净胜分','近期胜率'],data.power.map((x,i)=>
-    row([i+1,esc(team(x.id)),x.w,x.l,n(x.margin,1),x.form==null?'—':n(x.form*100,1)+'%']))));
+  const midpoint=Math.ceil(data.power.length/2);
+  const power='<div class="twocol">'+[0,midpoint].filter((start,i)=>!i||start>0&&start<data.power.length).map(start=>
+    card('实力榜 · '+(start+1)+'–'+Math.min(start+midpoint,data.power.length),table(['排名','球队','W','L','净胜分','近期胜率'],data.power.slice(start,start+midpoint).map((x,i)=>
+      row([start+i+1,esc(team(x.id)),x.w,x.l,n(x.margin,1),x.form==null?'—':n(x.form*100,1)+'%']))))).join('')+'</div>';
   const language=isEnglish()?'en':'zh';
   const voices={results:['赛果编辑','Results desk'],scout:['球探专栏','Scouting column'],awards:['奖项记者','Awards desk'],
     market:['交易记者','Market desk'],availability:['伤停更新','Availability desk'],rivalry:['对位观察','Rivalry watch'],archive:['档案室','Archive desk']};
@@ -237,6 +239,8 @@ export function ecosystem(w,data,edition=null){
     (a.unavailable?'<p>'+esc(a.unavailable)+'</p>':'')+(a.mvp?'<p>MVP · '+name(w,a.mvp)+'</p>':'')+
     (a.score?starArchive(a.year,a.replay):'')+'</details>').join('');
   const ballot=starBallot(w,data);
-  return card('全明星赛日程',starEntry(w)+(c?'<p>比赛日期 '+c.game+' · 投票日期 '+c.voteOpen+' 至 '+c.voteClose+'</p>':'<p>当前引擎没有全明星记录。</p>')+ballot+events)+
-    '<div class="twocol">'+power+media+'</div><div class="twocol">'+races+'</div>'+weekly;
+  const pane=(id,cn,en,html)=>html?'<div data-plan="'+id+'" data-tab-zh="'+cn+'" data-tab-en="'+en+'">'+html+'</div>':'';
+  const star=card('全明星赛日程',starEntry(w)+(c?'<p>比赛日期 '+c.game+' · 投票日期 '+c.voteOpen+' 至 '+c.voteClose+'</p>':'<p>当前引擎没有全明星记录。</p>')+ballot+events);
+  return pane('stars','全明星','All-Star',star)+pane('press','联盟新闻','Headlines',media)+pane('power','实力榜','Power rankings',power)+
+    pane('races','奖项竞争','Award races','<div class="twocol">'+races+'</div>')+pane('weekly','周最佳','Players of the Week',weekly);
 }
