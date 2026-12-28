@@ -1,4 +1,4 @@
-import {btn,card,esc,player,table,team} from './views.js?v=0.9.18.32';
+import {btn,card,esc,player,scoutBand,table,team} from './views.js?v=0.9.18.33';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -44,13 +44,13 @@ export function draftRoom(w,ids,showMock){
   const shortlist=ids.flatMap(id=>w.players[id]?[w.players[id]]:[]);
   const board=card('个人候选榜',shortlist.length?table(['排名','球员','位置','当前状态','球探区间','观察次数','调整顺序'],shortlist.map((p,i)=>{
     const s=report(w,p);
-    return row([i+1,player(p),p.pos,p.status==='prospect'?'可选':'已离开候选池',s?s.low+'–'+s.high:'—',s?s.visits+' / 3':'—',
+    return row([i+1,player(p),p.pos,p.status==='prospect'?'可选':'已离开候选池',scoutBand(w,s),s?s.visits+' / 3':'—',
       (i?btn('上移','boardUp',p.id):'')+(i+1<shortlist.length?btn('下移','boardDown',p.id):'')+btn('移除','boardToggle',p.id)]);
   })):'<p class="sub">从候选名单加入球员。排序将保存在此浏览器的当前宇宙中。</p>');
   const comparison=shortlist.length>=2?card('候选比较',table(['评估项',...shortlist.slice(0,4).map(player)],[
     row(['位置',...shortlist.slice(0,4).map(p=>p.pos)]),
     row(['年龄',...shortlist.slice(0,4).map(p=>p.age??'待核验')]),
-    row(['当前贡献估计',...shortlist.slice(0,4).map(p=>{const s=report(w,p);return s?s.low+'–'+s.high:'—';})]),
+    row(['当前贡献估计',...shortlist.slice(0,4).map(p=>{const s=report(w,p);return scoutBand(w,s);})]),
     row(['潜力估计',...shortlist.slice(0,4).map(p=>report(w,p)?.projection?.potential.join('–')??'—')]),
     row(['观察次数',...shortlist.slice(0,4).map(p=>(report(w,p)?.visits??0)+' / 3')])
   ])+'<p class="sub">对比候选榜前四名。区间越宽，估计越不确定。</p>'):'';

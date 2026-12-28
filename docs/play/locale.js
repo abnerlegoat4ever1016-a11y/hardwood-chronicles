@@ -767,6 +767,7 @@ LeBron 生涯|LeBron’s Career
 选秀决定|Draft decisions
 来源|Source
 选择|Select
+教练可在常规赛为有恢复时间的球员安排专项训练。|During the regular season, the coach may schedule individual workouts when players have time to recover.
 模拟宇宙|Simulation universe
 两轮新秀选秀|Two-round rookie draft
 新秀签约窗口|Rookie signing window
@@ -1138,6 +1139,23 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 训练场|Practice Facility
 管理中心|Front Office
 新宇宙|New Universe
+时间线已建立|Timeline created
+已切换时间线|Timeline loaded
+选择新球队|Select your new team
+换队并建立独立分支|Switch teams in a new timeline
+执掌球队|Team to manage
+时间线名称|Timeline name
+从 2003 年选秀前开局。只开放当时已加入联盟的球队。|Start on the eve of the 2003 draft. Choose a team that played in the league that year.
+启用球队变迁故事|Allow franchise relocations and rebrands
+阵容、合同、比赛和历史按当前日期复制。新分支只接管所选球队，旧管理层待办和对话仍留在原档。|Carry over rosters, contracts, games and league history through today. Your previous front office’s tasks and conversations stay in the original timeline.
+夏洛特黄蜂|Charlotte Hornets
+俄克拉荷马城|Oklahoma City
+布鲁克林篮网|Brooklyn Nets
+堪萨斯城|Kansas City
+路易斯维尔|Louisville
+西雅图|Seattle
+鹈鹕|Pelicans
+雷霆|Thunder
 隔离试玩 · 关闭服务即丢弃|Sandbox · Changes expire when the server stops
 待确定|TBD
 个人专项|Individual Workouts
@@ -1527,7 +1545,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 项|items
 工资帽|Salary cap
 潜力|Potential
-正负值累计球员在场时本队与对手的得分差，缺少完整在场记录时显示 —。BPM、OBPM、DBPM、VORP 和 WS 为模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。|Plus/minus is the scoring margin while a player is on the floor. A dash indicates missing lineup data. BPM, OBPM, DBPM, VORP and WS are estimates. Team filters include former players and retain the selected league sample.
+正负值累计球员在场时本队与对手的得分差，缺少完整在场记录时显示 —。PER、BPM、OBPM、DBPM、VORP 和 WS 为模拟估计。球队筛选包含效力过的球员，指标保留所选联盟样本。|Plus/minus is the scoring margin while a player is on the floor. A dash indicates missing lineup data. PER, BPM, OBPM, DBPM, VORP and WS are estimates. Team filters include former players and retain the selected league sample.
 至|to
 模拟生涯累计|Career Totals
 逐年列出总量。生涯场均按出场数计算，命中率按合计出手计算。|Season totals are listed by year. Career averages use games played. Shooting percentages use total makes and attempts.
@@ -1885,4 +1903,3 @@ export function setupLanguage(){
     }
   }).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});
 }
-
