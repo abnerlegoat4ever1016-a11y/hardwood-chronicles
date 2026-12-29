@@ -1,18 +1,18 @@
-import {portraits} from './portrait-credits.js?v=0.9.18.42';
-import {ageText} from './age41.js?v=0.9.18.42';
-import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.42';
-import {isEnglish} from './locale.js?v=0.9.18.42';
-import {detailedScouting} from './detailed-scouting.js?v=0.9.18.42';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.42';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.42';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.42';
-import {findDirectoryPlayers,eligibleForComparison} from './player-search.js?v=0.9.18.42';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.42';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.42';
+import {portraits} from './portrait-credits.js?v=0.9.18.43';
+import {ageText} from './age41.js?v=0.9.18.43';
+import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.43';
+import {isEnglish} from './locale.js?v=0.9.18.43';
+import {detailedScouting} from './detailed-scouting.js?v=0.9.18.43';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.43';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.43';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.43';
+import {findDirectoryPlayers,eligibleForComparison} from './player-search.js?v=0.9.18.43';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.43';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.43';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
-import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.42';
+import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.43';
 export {team,clubDisplay,clubMark};
 function teamBadge(w,id){
   return '<span class="team-label">'+clubMark(w,id)+esc(clubDisplay(w,id).nickname)+'</span>';
@@ -951,7 +951,7 @@ export function interruptBanner(w){
   return card('时间推进已暂停',list(next.date,esc(next.detail),interruptionNames[next.kind])+
     '<div class="controls">'+btn('确认事件','acknowledge','','btn')+btn('查看设置','inboxSettings')+'</div>');
 }
-import {eventPanel} from './event-log.js?v=0.9.18.42';
+import {eventPanel} from './event-log.js?v=0.9.18.43';
 export function inbox(w,filters={}) {
   const league=w.league;
   const form=league?card('时间中断条件','<form id="interruptForm"><div class="controls">'+
@@ -1636,7 +1636,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.42';
+import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.43';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',

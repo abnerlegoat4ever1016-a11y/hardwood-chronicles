@@ -1,6 +1,6 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.42';
-import {ageText} from './age41.js?v=0.9.18.42';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.42';
+import {isEnglish as english31} from './locale.js?v=0.9.18.43';
+import {ageText} from './age41.js?v=0.9.18.43';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.43';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -22,7 +22,7 @@ export function exchange(w,rival,finder=null,selected=null,tradeSeason=null) {
   return '<div class="page-head"><h1 class="page-title">交易中心</h1><p class="sub" data-hint>组合球员、签约权、本届和未来选秀权。双方分别核算薪资、名额与连续首轮保障。</p></div>'+
     '<section data-plan="deals" data-tab-zh="交易协商" data-tab-en="Trade desk">'+
     (open?'<div class="deal-board39"><div class="controls"><label>'+text38('交易对手','Trade partner')+'<select id="tradeTeam">'+Object.values(w.teams).filter(t=>t.id!==w.club).map(t=>'<option value="'+t.id+'" '+(t.id===rival?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label>'+
-       btn(text38('审阅交易','Review trade'),'reviewTrade','','btn')+'</div><div class="sides39">'+side(w.club,'give')+side(rival,'receive')+'</div><div class="matching40" data-raw role="status"></div></div>':
+       '<div class="talk-buttons43">'+(negotiation?bargainButtons(w,rival):'')+btn(text38('审阅交易','Review trade'),'reviewTrade','','btn')+'</div>'+'</div><div class="sides39">'+side(w.club,'give')+side(rival,'receive')+'</div><div class="matching40" data-raw role="status"></div></div>':
        '<p class="note">当前不在可交易时段。</p>')+'</section>'+ 
     (open?'<section class="trade-extra39" data-local39 data-plan="finder" data-tab-zh="查找报价" data-tab-en="Find trades">'+tradeFinder(w,finder):'')+
     (open&&['0.9.4','0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.contractMode!=='estimated'?'<div class="controls">'+btn('建立估算合同测试分支','fork')+'</div>':'')+
@@ -116,15 +116,76 @@ function tradeMotives40(move){
       text38('净估值','Net value')+' +'+d.margin.toFixed(1)+'</small></div>';
   }).join('')+'</div>';
 }
+export function recentBargain(w,team){
+  const talk=w.market?.bargaining?.[team];
+  return talk?.club===w.club&&w.date<talk.until?talk:null;
+}
+function bargainButtons(w,rival){
+  const talk=recentBargain(w,rival);
+  const label=talk?.status==='closed'?text38('暂停至 ','Paused until ')+talk.until:
+    talk?text38('上轮答复 · ','Last reply · ')+talk.round:'';
+  return '<div class="talk-buttons43" data-raw>'+
+    (talk?btn(label,'talkReply',rival,'link'):'')+
+    (talk?.status==='closed'?'':btn(text38('议价','Bargaining'),'bargain43'))+'</div>';
+}
+const discuss43=(offer,label,kind='alt')=>btn(label,'adjust43',JSON.stringify(offer),kind);
+function talkTerms(w,offer){
+  const part=(code,ids)=>'<div><b>'+esc(code)+text38(' 送出',' sends')+'</b>'+
+    ids.map(id=>{
+      const p=/^[pr]:/.test(id)&&w.players[id.slice(2)];
+      return '<div>'+(p?player(p)+(id.startsWith('r:')?text38(' · 签约权',' · rights'):''):tradeAsset(w,code,id))+'</div>';
+    }).join('')+'</div>';
+  return '<div class="talk-terms43">'+part(w.club,offer.give)+part(offer.team,offer.receive)+'</div>';
+}
+const instructions43=()=>'<p data-raw class="sub">'+text38(
+  '在我方勾选更多资产可以加价，在对方勾选更多资产可以要求加码。反复提出回报不足的条件，对方会暂停谈判 7 天。',
+  'Add assets on your side to sweeten the deal, or select more on theirs to ask for more. Repeated low offers can stall talks for seven days.')+'</p>';
+export function bargaining(w,offer,preview){
+  const t=text38,talk=recentBargain(w,offer.team);
+  const valid=preview.legal&&!preview.reason;
+  return '<div class="talk43"><h2 data-raw>'+t('议价','Bargaining')+' · '+esc(offer.team)+'</h2>'+
+    instructions43()+talkTerms(w,offer)+tradeVerdict40(preview)+
+    (valid?'<p data-raw>'+t('只向对方征求意见，双方确认前不成交。','Sound out the other GM. No trade goes through until you confirm.')+
+      (talk?.strikes===2?t(' 对方的耐心已接近极限。',' Their patience is wearing thin.'):'')+'</p>':
+      '<p class="note">'+esc(preview.reason)+'</p>')+
+    '<div class="controls" data-raw>'+(valid?btn(t('发送议价方案','Send proposal'),'sendBargain43',JSON.stringify(offer),'btn'):'')+
+    discuss43(offer,t('调整筹码','Edit package'))+'</div></div>';
+}
+export function talkReply(w,rival){
+  const t=text38,talk=recentBargain(w,rival);
+  if(!talk)return '';
+  const {round,mode,date,offer,reply,status,gap,until,strikes}=talk;
+  const closed=status==='closed';
+  const heading={agreed:t('对方愿意接受','Ready to deal'),counter:t('对方还价','Counteroffer'),
+    declined:t('回报不足','Offer declined'),closed:t('对方已终止谈判','Talks suspended')};
+  const aim={win:t('争冠','Contending'),rebuild:t('重建','Rebuilding'),balance:t('均衡','Balanced')};
+  return '<div class="talk43"><h2 data-raw>'+esc(rival)+' · '+heading[status]+'</h2>'+
+    '<div class="talk-note43" data-raw><strong>'+date+' · '+(english31()?'Round '+round:'第 '+round+' 轮')+' · '+aim[mode]+'</strong><p>'+
+    (closed?t('反复索取过多，对方已暂停谈判。最早可再联系的日期为 ','Repeated low offers. Talks can resume on ')+until:
+      status==='agreed'?t('对方愿意按原条件交易。请审阅后决定是否提交。','They like your offer. Review it before committing.'):
+      t('本次报价还差 ','Your proposal falls short by ')+gap.toFixed(1)+
+      t(' 价值分。',' value points. ')+(reply?t('对方提出了下面的方案。','They sent revised terms.'):
+      t('对方没有合适的还价，请更换筹码。','They have no suitable counter. Try a different package.'))+
+      (strikes===2?t(' 再不让步，对方可能终止谈判。',' They may walk away without a concession.'):''))+
+    '</p></div>'+
+    (reply?talkTerms(w,reply):'')+
+    (closed?'':'<div class="controls" data-raw>'+
+      (reply?btn(t('审阅后决定','Review terms'),'reviewBargain43',JSON.stringify(reply),'btn'):'')+
+      (reply&&status==='counter'?discuss43(reply,t('基于还价再谈','Counter their offer')):'')+
+      discuss43(offer,t('修改我方方案','Revise my offer'))+'</div>'+instructions43())+
+    (status==='agreed'?'':'<h3 data-raw>'+t('我方原报价','Your original proposal')+'</h3>'+talkTerms(w,offer))+'</div>';
+}
 export function tradeReview(w,offer,preview){
-  return tradeVerdict40(preview)+terms(w,offer)+(preview?'<p>'+ (preview.legal?'通过交易规则检查':'未通过交易规则检查')+'</p>'+
+  const talk=recentBargain(w,offer.team);
+  const edit=preview&&talk?.status!=='closed'?'<div class="controls" data-raw>'+discuss43(offer,text38('议价 · 调整筹码','Bargaining · Edit package'))+'</div>':'';
+  return edit+tradeVerdict40(preview)+terms(w,offer)+(preview?'<p>'+ (preview.legal?'通过交易规则检查':'未通过交易规则检查')+'</p>'+
     (preview.reason?'<p class="note">'+esc(preview.reason)+'</p>':'')+negotiationView(preview.recipient)+negotiationView(preview.initiator):'');
 }
 export function askingPriceView(w,code,result){
   return '<h2>询问要价</h2>'+tradeAsset(w,code,result.asset.id)+tradeRatings(w,result.asset.id)+(result.available?
     '<p>'+esc(team(code))+' · '+esc(modeLabel[result.mode]??result.mode)+' · 参考要价 '+result.estimate.toFixed(1)+' <span>价值分</span></p>'+
     (result.price.slot?'<p>预计轮内顺位 '+result.price.slot.toFixed(1)+(result.price.uncertainty?' · 不确定区间 ±'+result.price.uncertainty:'')+'</p>':'')+
-    (result.comparable.length?'<p>模型估值相近的己方资产</p><ul>'+result.comparable.map(a=>'<li>'+esc(a.label)+'</li>').join('')+'</ul>':'')+
+    (result.comparable.length?'<p>模型估值相近的己方资产</p><ul>'+result.comparable.map(a=>'<li>'+tradeAsset(w,w.club,a.id)+'</li>').join('')+'</ul>':'')+
     '<p class="sub">此为参考要价。实际报价仍需核验资产、薪资和双方意愿。</p>':'<p class="note">'+esc(result.reason)+'</p>');
 }
 function tradeRatings(w,id){
@@ -166,7 +227,8 @@ function tradeAsset(w,code,id,date=null,assessed=null){
     const inactive=status&&status!=='active';
     const name=p?.name??listed?.label??'球员资料待核验';
     const contract=date?assessed?.contract:current?.player?.contract;
-    return '<strong>'+esc(name)+'</strong>'+(id.startsWith('r:')?' · 签约权':'')+
+    const label='<strong>'+esc(name)+'</strong>'+(id.startsWith('r:')?text38(' · 签约权',' · rights'):'');
+    return (p?'<button type="button" class="name" data-action="player" data-value="'+esc(key)+'">'+label+'</button>':label)+
       '<small>'+esc([position,...secondary].join('/'))+' · 年龄 '+esc(age)+
       ' · '+(date?'交易计入薪资':contract?'匹配薪资（'+seasonLabel(contract.capYear)+'）':'当前薪资')+' '+(!date&&inactive?'—':money(salary))+
       ((date?assessed?.estimated:current?.estimated)?' · 估算薪资':'')+
@@ -182,15 +244,14 @@ function tradeAsset(w,code,id,date=null,assessed=null){
       (right?.protection?' · '+esc(right.protection):'')+firstRoundLabel(w,q);
   }
   if(/^d:\d+$/.test(id))
-    return esc((date?.slice(0,4)??w.year??2003)+' 第 '+id.slice(2)+' 顺位');
-  if(listed)return esc(listed.label);
+    return esc((date?.slice(0,4)??w.year??2003)+text38(' 第 ',' pick #')+id.slice(2)+text38(' 顺位',''));
   if(id.startsWith('f:')){
     const right=w.market?.rights?.find(pick=>pick.id===id.slice(2));
-    if(right)return esc(right.origin+' '+right.year+' 第 '+right.round+' 轮'+(right.protection?' · '+right.protection:''));
+    if(right)return esc(right.origin+' '+right.year+text38(' 第 '+right.round+' 轮',' Rd. '+right.round)+(right.protection?' · '+right.protection:''));
     const pick=/^f:(\d{4})-([A-Z]{3})-([12])$/.exec(id);
-    if(pick)return esc(pick[2]+' '+pick[1]+' 第 '+pick[3]+' 轮');
+    if(pick)return esc(pick[2]+' '+pick[1]+text38(' 第 '+pick[3]+' 轮',' Rd. '+pick[3]));
   }
-  return '资产资料待核验';
+  return listed?esc(listed.label):text38('资产资料待核验','Asset pending verification');
 }
 const seasonLabel=year=>year==null?'待核验':year+'–'+String(year+1).slice(-2);
 function contractSummary(c){
@@ -235,7 +296,7 @@ export function tradeHistory(w,filter){
     yearButton('all',text38('全部赛季','All seasons'))+'<strong>'+selected.filter(e=>e.move).length+text38(' 笔成交',' trades')+'</strong></div>';
   const asset=(id,move)=>{
     const who=w.players[id.replace(/^[rp]:/,'')];
-    if(who)return esc(who.name)+(id.startsWith('r:')?text38('（签约权）',' (rights)'):'');
+    if(who)return btn(who.name,'player',id.replace(/^[rp]:/,''),'name')+(id.startsWith('r:')?text38('（签约权）',' (rights)'):'');
     if(id.startsWith('d:'))return season(move.date)+' #'+esc(id.slice(2));
     if(id.startsWith('f:')){
       const right=w.market.rights?.find(p=>p.id===id.slice(2));

@@ -1,44 +1,166 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.42';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.42';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.43';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.43';
 
-const own=(w,g)=>g.home===w.club||g.away===w.club;
-const regular=(w,g)=>own(w,g)&&!g.playIn&&!g.series;
-export function startRun(w,goal){
-  if(w.phase!=='regular'||!['six','margin'].includes(goal)||w.live)return null;
-  const ids=w.schedule.filter(g=>regular(w,g)&&!g.score).slice(0,10).map(g=>g.id);
-  return ids.length===10?{year:w.year,club:w.club,goal,ids}:null;
+// One device-local challenge per timeline. Only the schedule and official box scores count.
+const regular=(w,g)=>(g.home===w.club||g.away===w.club)&&!g.playIn&&!g.series;
+const plus=n=>(n>0?'+':'')+n;
+const challenges={
+  six:{games:10,target:6,title:['十场之约','Winning Ways'],rule:['赢下 6 场','Win 6 games'],measure:r=>r.margin>0?1:0},
+  margin:{games:10,target:40,title:['压倒优势','Run Up the Margin'],rule:['累计净胜 40 分','Finish with a +40 point differential'],measure:r=>r.margin},
+  streak:{games:5,target:3,title:['势不可挡','On a Roll'],rule:['取得 3 连胜','Win 3 straight'],measure:r=>r.margin>0?1:0},
+  stops:{games:5,target:3,title:['铜墙铁壁','Lockdown'],rule:['3 场让对手得分低于 100','Hold opponents under 100 in 3 games'],measure:r=>r.allowed<100?1:0},
+  road:{games:3,target:2,title:['客场消音器','Road Warriors'],rule:['接下来 3 个客场赢下 2 场','Win 2 of your next 3 road games'],measure:r=>r.margin>0?1:0},
+  win:{games:1,target:1,title:['旗开得胜','Win the Night'],rule:['拿下下一场','Win your next game'],measure:r=>r.margin>0?1:0},
+  score:{player:true,games:5,target:3,title:['稳定火力','Go-To Scorer'],rule:['3 场得分达到 20 分','Score 20+ in 3 games'],measure:(_,l)=>l.pts>=20?1:0},
+  glass:{player:true,games:5,target:2,title:['篮板守护者','Clean the Glass'],rule:['2 场篮板达到 10 个','Grab 10+ boards in 2 games'],measure:(_,l)=>l.orb+l.drb>=10?1:0},
+  assist:{player:true,games:5,target:25,title:['穿针引线','Floor General'],rule:['累计送出 25 次助攻','Dish out 25 assists'],measure:(_,l)=>l.ast},
+  deep:{player:true,games:5,target:10,title:['外线狙击手','Sharpshooter'],rule:['累计命中 10 记三分','Make 10 threes'],measure:(_,l)=>l.threes},
+  disrupt:{player:true,games:3,target:6,title:['防守尖兵','Disruptor'],rule:['抢断和盖帽合计 6 次','Combine for 6 steals and blocks'],measure:(_,l)=>l.stl+l.blk},
+  double:{player:true,games:1,target:1,title:['双线开花','Double Duty'],rule:['下一场拿下两双','Record a double-double next game'],measure:(_,l)=>[l.pts,l.orb+l.drb,l.ast,l.blk,l.stl].filter(v=>v>=10).length>=2?1:0}
+};
+const definition=goal=>Object.hasOwn(challenges,goal)?challenges[goal]:null;
+function availableGames(w,goal){
+  const def=definition(goal);
+  if(!def||w.phase!=='regular'||w.live)return [];
+  return w.schedule.filter(g=>regular(w,g)&&!g.score&&(goal!=='road'||g.away===w.club)).slice(0,def.games);
+}
+export function startRun(w,goal,person){
+  const def=definition(goal),ids=availableGames(w,goal).map(g=>g.id);
+  if(!def||ids.length!==def.games)return null;
+  const run={year:w.year,club:w.club,goal,ids};
+  if(def.player){
+    const p=w.players[person];
+    if(!p||p.team!==w.club||p.status!=='active')return null;
+    Object.assign(run,{player:p.id,name:p.name,lines:{}});
+  }
+  return run;
 }
 export function scoreRun(w,run){
-  if(!run||run.year!==w.year||run.club!==w.club||!['six','margin'].includes(run.goal)||
-    !Array.isArray(run.ids)||run.ids.length!==10||new Set(run.ids).size!==10)return null;
+  const def=definition(run?.goal);
+  if(!def||run.year!==w.year||run.club!==w.club||!!def.player!==!!run.player||
+     !Array.isArray(run.ids)||run.ids.length!==def.games||new Set(run.ids).size!==def.games)return null;
   const games=w.schedule.filter(g=>regular(w,g)&&run.ids.includes(g.id));
-  if(games.length!==10||games.some((g,i)=>g.id!==run.ids[i]))return null;
+  if(games.length!==def.games||games.some((g,i)=>g.id!==run.ids[i]||(run.goal==='road'&&g.away!==w.club)))return null;
+  let current=0,value=0;
+  const pending=[];
   const results=games.filter(g=>g.score).map(g=>{
     const home=g.home===w.club;
-    return {id:g.id,rival:home?g.away:g.home,date:g.date,margin:(home?1:-1)*(g.score[0]-g.score[1])};
+    const result={id:g.id,rival:home?g.away:g.home,date:g.date,margin:(home?1:-1)*(g.score[0]-g.score[1]),allowed:g.score[home?1:0]};
+    const line=run.lines?.[g.id];
+    if(def.player&&line===undefined)pending.push(g.id);
+    const credit=def.player&&!line?0:def.measure(result,line);
+    if(run.goal==='streak'){
+      current=credit?current+1:0;
+      value=Math.max(value,current);
+    }else value+=credit;
+    return {...result,credit};
   });
   const wins=results.filter(r=>r.margin>0).length,margin=results.reduce((n,r)=>n+r.margin,0);
-  return {results,wins,margin,done:results.length===10,success:results.length===10&&(run.goal==='six'?wins>=6:margin>=40)};
+  const done=results.length===def.games&&!pending.length;
+  return {results,wins,margin,done,success:done&&value>=def.target,value,pending};
 }
-const plus=n=>(n>0?'+':'')+n;
-export function challenge(w,run,en){
-  const t=(zh,eng)=>en?eng:zh;
-  const tally=scoreRun(w,run);
-  const title=t('十场之约','Ten-game challenge');
-  const six=t('拿下 6 胜','Win six'),margin=t('净胜 40 分','Finish +40');
-  if(!tally){
-    if(!startRun(w,'six'))return '';
-    return '<section class="card sprint"><h2>'+title+'</h2><p>'+t('给接下来的十场常规赛定一个目标。选定后本轮锁定，可随时调整战术。只在本机这条时间线计分，无额外加成。','Set a goal for your next ten regular-season games. Adjust tactics anytime. The goal stays fixed on this device and timeline. No bonuses.')+'</p><div class="controls">'+btn(six,'goal','six')+btn(margin,'goal','margin')+'</div></section>';
+// Cache one line per completed game so a reload or a season jump cannot count a game twice.
+// A missing archive stays pending. An official DNP is a known zero (null).
+export async function advanceChallenges(w,book,read){
+  const run=book.current;
+  if(!run)return book;
+  const season=run.year===w.year?w:w.history?.find(h=>h.year===run.year);
+  const scope=season?.schedule?{year:run.year,club:w.club,schedule:season.schedule}:null;
+  let next=run,tally=scope&&scoreRun(scope,run);
+  if(!tally)return {...book,current:null};
+  if(tally.pending.length){
+    const fresh=await read(run.player,tally.pending,run.year);
+    next={...run,lines:{...run.lines,...fresh}};
+    tally=scoreRun(scope,next);
   }
-  const {results,wins,margin:diff,done,success}=tally,goal=run.goal==='six'?six:margin;
-  const label=wins+'–'+(results.length-wins)+'  ·  '+t('净胜分 ','Margin ')+plus(diff);
-  const status=done?(success?t('达成','Achieved'):t('未达成','Missed')):results.length+' / 10';
-  const report=['Hardwood Chronicles',w.club,w.year+'–'+(w.year+1),results[0]?.date,results.at(-1)?.date,goal,label,status,results.map(r=>r.rival+' '+plus(r.margin)).join('  ')].join(' · ');
-  return '<section class="card sprint"><div class="eyebrow">'+title+' &nbsp; / &nbsp; '+status+'</div><h2>'+goal+' &nbsp; · &nbsp; '+label+'</h2><div class="streak">'+
-    run.ids.map((id,i)=>results[i]?btn(results[i].rival+' '+plus(results[i].margin),'box',id,results[i].margin>0?'win':'loss'):'<span>'+(i+1)+'</span>').join('')+
-    '</div>'+(done?'<label class="field">'+t('可复制战报 · 本机生成','Copyable recap · generated locally')+'<textarea readonly rows="3">'+esc(report)+'</textarea></label>'+
-    (startRun(w,'six')?btn(t('下一轮选目标','Choose a new goal'),'goal','reset'):''):'<small>'+t('点比分查看每场战报。换季前可复制完赛总结，目标不随导出或分支转移。','Select a result for its box score. Copy your recap before the offseason. Goals stay on this timeline and device.')+'</small>')+'</section>';
+  if(!tally.done)return next===run?book:{...book,current:next};
+  const record={...next,value:tally.value,success:tally.success,results:tally.results};
+  return {current:null,records:[record,...book.records]};
+}
+const goalTitle=(key,en)=>challenges[key].title[en?1:0];
+const goalText=(key,en)=>challenges[key].rule[en?1:0];
+const progress=(run,value)=>value+' / '+challenges[run.goal].target;
+function gameStat(goal,line,en){
+  if(line===null)return en?'DNP':'未出场';
+  if(line===undefined)return '…';
+  const {pts,orb,drb,ast,threes,stl,blk}=line;
+  switch(goal){
+    case 'score':return pts+(en?' PTS':' 分');
+    case 'glass':return (orb+drb)+(en?' REB':' 板');
+    case 'assist':return ast+(en?' AST':' 助');
+    case 'deep':return threes+(en?' 3PM':' 三分');
+    case 'disrupt':return stl+(en?' STL ':' 断 ')+blk+(en?' BLK':' 帽');
+    case 'double':return [pts+(en?' PTS':' 分'),(orb+drb)+(en?' REB':' 板'),ast+(en?' AST':' 助'),stl+(en?' STL':' 断'),blk+(en?' BLK':' 帽')].join(' · ');
+    default:return '';
+  }
+}
+function resultStrip(run,results,en){
+  return '<div class="streak">'+run.ids.map((id,i)=>{
+    const r=results[i];
+    if(!r)return '<span>'+(i+1)+'</span>';
+    const gain=run.player?' · '+gameStat(run.goal,run.lines?.[id],en):'';
+    return btn(r.rival+' '+plus(r.margin)+gain,'box',id,r.margin>0?'win':'loss');
+  }).join('')+'</div>';
+}
+export function challenge(w,run,en,records=[]){
+  const t=(zh,eng)=>en?eng:zh;
+  const tally=scoreRun(w,run),last=records[0];
+  const available=!!availableGames(w,'win').length;
+  if(!tally&&!last&&!available)return '';
+  const badgeCount=new Set(records.filter(r=>r.success).map(r=>r.goal)).size;
+  const info=tally?goalTitle(run.goal,en)+' · '+(run.player?run.name+' · ':'')+goalText(run.goal,en):
+    last?goalTitle(last.goal,en)+' · '+(last.success?t('已解锁','Unlocked'):t('未达成','Missed'))+' · '+goalText(last.goal,en):
+    t('球队与球员挑战','Team & Player Challenges');
+  const status=tally?tally.results.length+' / '+run.ids.length+t(' 场',' games')+' · '+(tally.pending.length?t('等待技术统计','Awaiting box scores'):t('目标进度 ','Progress ')+progress(run,tally.value)):
+    last?last.results.at(-1).date+' · '+(last.name??last.club)+' · '+t('实际 ','Result ')+last.value:
+    t('从下一场常规赛开始，完成目标收集成就。','Earn badges starting with your next regular-season game.');
+  return '<section class="card sprint sprint43" data-whole38><div class="challengeBar43"><div><h2>'+esc(info)+'</h2><small>'+esc(status)+'</small></div><div class="controls">'+
+    (tally?btn(t('查看进度','View progress'),'challenge43','progress'):available?btn(t('选择挑战','Choose challenge'),'challenge43','choose','btn'):'')+
+    btn(t('成就 ','Badges ')+badgeCount+' / '+Object.keys(challenges).length,'challenge43','records')+
+    '</div></div>'+(tally?resultStrip(run,tally.results,en):'')+'</section>';
+}
+export function challengeSheet(w,book,mode,en){
+  const t=(zh,eng)=>en?eng:zh;
+  const wrap=content=>'<section class="challengeSheet43" data-raw>'+content+'</section>';
+  if(mode==='records'){
+    const history=book.records.map(r=>{
+      const start=r.results[0].date,end=r.results.at(-1).date;
+      const recap=[r.club,start===end?start:start+' – '+end,r.name,goalText(r.goal,en),t('实际 ','Result ')+r.value].filter(Boolean).join(' · ');
+      const wins=r.results.filter(g=>g.margin>0).length;
+      const summary=wins+'–'+(r.results.length-wins)+' · '+t('净胜分 ','Point differential ')+plus(r.results.reduce((sum,g)=>sum+g.margin,0));
+      const report=r.results.map(g=>g.rival+' '+plus(g.margin)+(r.player?' ('+gameStat(r.goal,r.lines[g.id],en)+')':'')).join('  ');
+      return '<details class="record43" data-achieved="'+r.success+'"><summary><strong>'+esc(goalTitle(r.goal,en))+'</strong> · '+
+        t(r.success?'已解锁':'未达成',r.success?'Unlocked':'Missed')+'<small>'+esc(recap)+'</small></summary>'+resultStrip(r,r.results,en)+
+        '<label class="field">'+t('可复制战报','Copyable recap')+'<textarea readonly rows="2">'+esc('Hardwood Chronicles · '+recap+' · '+summary+' · '+report)+'</textarea></label></details>';
+    }).join('');
+    return wrap('<h2>'+t('成就与挑战记录','Badges & Challenge History')+'</h2><p>'+t('仅保存在本设备的当前时间线，换季后仍可查看。','Saved across seasons on this device and timeline only.')+'</p>'+
+      (history||'<p>'+t('还没有完成的挑战。','No completed challenges yet.')+'</p>')+
+      (!book.current&&availableGames(w,'win').length?btn(t('选择挑战','Choose challenge'),'challenge43','choose'):''));
+  }
+  const run=book.current,tally=scoreRun(w,run);
+  if(tally){
+    const rows=tally.results.map(r=>{
+      const line=run.lines?.[r.id];
+      const details=run.player?(line===undefined?t('等待归档','Pending'):line===null?t('未代表本队出场','Did not play for your team'):
+        [line.pts+t(' 分',' PTS'),(line.orb+line.drb)+t(' 板',' REB'),line.ast+t(' 助',' AST'),line.threes+t(' 三分',' 3PM'),line.stl+t(' 断',' STL'),line.blk+t(' 帽',' BLK')].join(' · ')):
+        t('失分 ','Allowed ')+r.allowed;
+      return '<div class="game43">'+btn(r.date+' · '+r.rival+' '+plus(r.margin),'box',r.id,'name')+'<span>'+esc(details)+'</span></div>';
+    }).join('');
+    return wrap('<h2>'+esc(goalTitle(run.goal,en)+(run.name?' · '+run.name:''))+'</h2><p>'+esc(goalText(run.goal,en))+' · '+progress(run,tally.value)+'</p>'+
+      '<progress value="'+Math.max(0,tally.value)+'" max="'+challenges[run.goal].target+'"></progress><p>'+t('已赛 ','Played ')+tally.results.length+' / '+run.ids.length+t(' 场，全部完赛后结算。',' games. Awards are settled after the final game.')+'</p>'+rows+
+      (tally.pending.length?btn(t('重新读取技术统计','Retry box scores'),'challenge43','retry'):'')+btn(t('成就与挑战记录','Badges & History'),'challenge43','records'));
+  }
+  const players=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active').sort((a,b)=>b.currentOverall-a.currentOverall);
+  const choices=player=>Object.entries(challenges).filter(([,def])=>!!def.player===player).map(([key,def])=>{
+    const ready=availableGames(w,key).length===def.games&&(!player||players.length);
+    return '<button class="choice43" data-action="goal" data-value="'+key+'"'+(ready?'':' disabled')+'><span><strong>'+esc(goalTitle(key,en))+'</strong><small>'+esc(goalText(key,en))+'</small></span><b>'+
+      (ready?def.games+t(' 场',def.games===1?' game':' games'):t('场次不足','Unavailable'))+'</b></button>';
+  }).join('');
+  return wrap('<h2>'+t('选择挑战','Choose a Challenge')+'</h2><p>'+t('点击目标即锁定接下来的常规赛场次，客场挑战仅计客场。全部完赛后结算，达成即可解锁同名成就。','Select a goal to lock in upcoming regular-season games. Road Warriors counts away games only. Complete the set to earn the matching badge.')+'</p>'+
+    '<div class="choices43"><section><h3>'+t('球队挑战','Team Challenges')+'</h3>'+choices(false)+'</section><section><h3><label for="challengePlayer43">'+t('个人挑战','Player Challenges')+'</label>'+
+    '<select id="challengePlayer43">'+players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></h3>'+choices(true)+'</section></div>'+
+    '<small>'+t('个人挑战仅计该球员为本队取得的数据，缺阵仍占场次。记录保存在本机当前时间线，不改变比赛或能力值。','Only stats for your team count. Missed games still use a slot. Challenges stay on this device and timeline and have no effect on ratings or results.')+'</small>');
 }
 export function simpleLink(id,page){
   return page===id||['dashboard','roster','coaching','draft','game','standings','market','inbox','universes'].includes(id);
@@ -132,8 +254,8 @@ export function confirmDraft(w,en){
   const t=(zh,eng)=>en?eng:zh;
   return '<section data-raw><h2>'+t('委托总经理完成选秀？','Delegate the draft?')+'</h2><p>'+esc(clubDisplay(w).name)+' · '+t('按现有经营目标完成余下选秀并处理新秀合同。已完成的顺位保留。总经理将继续负责签约和交易，直到你在管理层授权中收回。教练权限保持原样。','The GM will finish this draft and handle rookie contracts under your current plan. Existing picks stand. The GM keeps authority over deals and signings until you revoke it. Coaching authority stays unchanged.')+'</p><p>'+t('每一步都会保存。想试另一条路线，先保存节点。','Each step autosaves. Save a checkpoint first to try both paths.')+'</p><div class="controls">'+btn(t('确认委托','Delegate to GM'),'delegateNow','','btn')+btn(t('我自己选','Make my picks'),'nav','draft')+'</div></section>';
 }
-export function desk(w,run,en,simple=true,receipt=null){
-  return dashboard(w,{en,simple,receipt,sprint:challenge(w,run,en)});
+export function desk(w,run,en,simple=true,receipt=null,records=[]){
+  return dashboard(w,{en,simple,receipt,sprint:challenge(w,run,en,records)});
 }
 // Compare actual registrations on either side of a delegated advance. No
 // assumptions about which free agents the GM will sign or how many.

@@ -914,6 +914,8 @@ body:has(.leaf-area) .shell{height:100dvh;min-height:0}
 #main[data-route=stats] .leaf-paper .card>details{margin:6px 0}
 #main[data-route=stats] .leaf-paper .league-ranking{border-top:1px solid var(--line)}
 .league-ranking tbody tr:nth-child(even){background:#f9f3e8}
+/* The single probe row and a one-player final page need a full row height. */
+.league-ranking tbody tr:last-child td{border-bottom:1px solid transparent}
 .league-ranking tbody tr:hover{background:color-mix(in srgb,var(--gold) 19%,var(--panel))}
 .league-ranking td:nth-child(2),.league-ranking th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:1px 0 var(--line)}
 .league-ranking th:nth-child(2){background:#f7edd8}
@@ -2571,5 +2573,51 @@ dialog[data-kind=campCosts]{width:min(740px,95vw)}
  #main #starBallot .controls:first-child{display:grid;grid-template-columns:auto auto minmax(0,1.25fr) minmax(0,1fr)}
  #main #starBallot select{width:100%;min-width:0}
 }
+
+/* Keep partner actions in the same row as the two independent asset lists. */
+.talk-buttons43{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#main :is(.trade-option,.deal38,.trade-asset) button.name,#detail :is(.trade-asset,.talk-terms43) button.name{
+  min-height:0;font-size:inherit;padding:0;line-height:inherit;white-space:normal;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px
+}
+.talk43 .controls{margin:12px 0;gap:8px}
+.talk-terms43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.talk-terms43>div,.talk-note43{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--paper)}
+.talk-terms43 b{display:block;color:var(--muted);margin-bottom:6px;font-size:.9em}
+.talk-terms43>div>div{margin-top:6px;overflow-wrap:anywhere}
+.talk-note43{border-inline-start:5px solid var(--wine);margin:0 0 12px}
+.talk-note43 p{margin:5px 0 0}
+@media(max-width:600px){.talk-terms43{grid-template-columns:1fr}.talk-buttons43{gap:4px}}
+
+/* Team and player challenges */
+.challengeBar43,.game43,.choices43 h3,.choice43{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.challengeBar43,.game43{flex-wrap:wrap}
+.challengeBar43 .controls{flex:0 0 auto}
+.challengeBar43 small,.record43 small,.choice43 small{display:block;font-size:13px;line-height:1.35;font-weight:400;color:var(--muted);margin-top:3px}
+.sprint43 .streak,.record43 .streak{margin:8px 0 0;grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
+.sprint43 .streak>*,.record43 .streak>*{min-height:30px;padding:5px 2px}
+dialog[data-kind=challenges43]{width:min(925px,95vw);padding:clamp(14px,2vw,26px);max-height:92dvh}
+.challengeSheet43 h2{font-size:1.35rem;color:var(--navy);margin:0 34px 6px 0}
+.challengeSheet43 p,.challengeSheet43>small{color:var(--muted);line-height:1.5;margin:.5em 0}
+.challengeSheet43 progress{width:100%;accent-color:var(--wine)}
+.choices43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0}
+.choices43 h3{color:var(--navy);min-height:38px;margin:0;font-size:1rem}
+.choices43 select{max-width:58%;padding:5px 8px;min-width:0;font-size:14px}
+.choices43 .choice43{width:100%;margin:6px 0 0;background:#fff;color:var(--navy);border:1px solid var(--line);text-align:left;padding:8px 12px;min-height:62px}
+.choice43 b{white-space:nowrap;font-size:13px;color:var(--wine-deep);background:color-mix(in srgb,var(--gold) 15%,white);border-radius:12px;padding:4px 9px}
+.choices43 .choice43:is(:hover,:focus-visible):enabled{border-color:var(--wine);background:color-mix(in srgb,var(--gold) 8%,white);box-shadow:inset 4px 0 var(--wine)}
+.record43,.game43{border-top:1px solid var(--line);padding:10px 0}
+.record43[data-achieved=true] strong:before{content:"★ ";color:var(--wine)}
+.record43 textarea{width:100%}
+@media(max-width:760px){
+  .choices43{grid-template-columns:minmax(0,1fr)}
+  .challengeBar43 .controls{flex:1 1 100%;flex-wrap:wrap}
+  .choices43 .choice43,.choice43 b{padding:6px}
+  .choices43 select{max-width:53%}
+}
+
+.choices43 .choice43{border-radius:8px;cursor:pointer}
+.choices43 .choice43:disabled{cursor:not-allowed;opacity:.58;background:#f1eee9}
+.challengeSheet43 .record43 summary{cursor:pointer}
+.challengeSheet43 .record43 textarea{min-height:65px}
 
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}

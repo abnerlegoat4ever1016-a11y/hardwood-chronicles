@@ -1,19 +1,19 @@
-import {browserRequest} from './client.js?v=0.9.18.42';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.42';
-import {installComparisonSearch} from './player-search.js?v=0.9.18.42';
-import {eventPanel} from './event-log.js?v=0.9.18.42';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.42';
-import * as M from './manager.js?v=0.9.18.42';
-import * as A from './analytics.js?v=0.9.18.42';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.42';
-import * as F from './frontoffice.js?v=0.9.18.42';
-import * as V from './views.js?v=0.9.18.42';
-import * as I from './interaction.js?v=0.9.18.42';
-import * as P from './playoffs.js?v=0.9.18.42';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.42';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.42';
-import {createPager} from './pagination.js?v=0.9.18.42';
-import * as D from './draft-room.js?v=0.9.18.42';
+import {browserRequest} from './client.js?v=0.9.18.43';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.43';
+import {installComparisonSearch} from './player-search.js?v=0.9.18.43';
+import {eventPanel} from './event-log.js?v=0.9.18.43';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.43';
+import * as M from './manager.js?v=0.9.18.43';
+import * as A from './analytics.js?v=0.9.18.43';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.43';
+import * as F from './frontoffice.js?v=0.9.18.43';
+import * as V from './views.js?v=0.9.18.43';
+import * as I from './interaction.js?v=0.9.18.43';
+import * as P from './playoffs.js?v=0.9.18.43';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.43';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.43';
+import {createPager} from './pagination.js?v=0.9.18.43';
+import * as D from './draft-room.js?v=0.9.18.43';
 let traineeId,injurySort='grade';
 const navGroups=[
  ['球队管理',[['dashboard','◈','球队总览'],['roster','♙','球队阵容'],['players','▣','球员专栏'],['compare','⇆','球员对比'],['injuries','✚','伤病中心'],['coaching','⌖','战术与轮换'],['training','↗','训练场'],['draft','◇','选秀与球探'],['trade','⇄','交易中心'],['market','♧','自由市场'],['finance','▤','合同及财政']]],
@@ -114,7 +114,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.42').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.43').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -213,6 +213,21 @@ async function api(path,body) {
   if(!response.ok) throw new Error(result.error||'读取失败');
   return result;
 }
+function challengeBook(){
+  return preference('challenges43',{current:preference('sprint.'+w.year,null),records:[]});
+}
+async function syncChallenges(){
+  const book=challengeBook(),source=u;
+  if(!book.current)return;
+  try{
+    const next=await M.advanceChallenges(w,book,(player,games,year)=>api('challenge-lines?'+new URLSearchParams({id:source.id,player,games:games.join(','),year})));
+    if(source!==u||next===book||JSON.stringify(challengeBook().current)!==JSON.stringify(book.current))return;
+    remember('challenges43',next);
+  }catch{
+    // A missing connection or exhausted browser storage must not block loading a save.
+    if(source===u)notice(isEnglish()?'Challenge sync pending. Reload to retry.':'挑战记录暂未同步，刷新后重试。');
+  }
+}
 async function load(id,advanced=false) {
   all=await api('list');
   id=all.some(x=>x.id===id)?id:all[0].id;
@@ -230,7 +245,7 @@ async function load(id,advanced=false) {
     conversation=restoreSpeaker(id,previous.role,previous.person);
   }
   if(u?.id!==id)inboxLogFilters={};
-  u=await api('world?id='+id);w=u.w;
+  u=await api('world?id='+id);w=u.w;await syncChallenges();
   if(advanced&&prior?.id===id){
     const receipt=M.openingReceipt(prior.w,w);
     if(receipt)try{remember('openingReceipt',receipt);}catch{} // A full browser cache must not interrupt simulation.
@@ -267,7 +282,16 @@ function loadClubStats(){
     clubStats.data=data;if(page==='stats')refreshStatistics();
   });
 }
+let statsRefreshTimer;
 function refreshStatistics(){
+  clearTimeout(statsRefreshTimer);
+  if(page!=='stats')return;
+  // Loading team totals, +/- and milestones can finish between pointerdown
+  // and click. Wait for the page turn before replacing its target.
+  if($('#main .leaf-controls [data-turn]:active')){
+    statsRefreshTimer=setTimeout(refreshStatistics,80);
+    return;
+  }
   const openMenus=['teamMilestoneColumns','leagueMilestoneColumns'].flatMap(id=>{
     const form=document.getElementById(id);
     return form?.closest('details').open?[[id,new Set(new FormData(form).getAll('metric'))]]:[];
@@ -373,7 +397,7 @@ function loadCharacterThread(){
 }
 let calendarClubOnly=false;
 // A trade draft belongs to one timeline revision. A new partner replaces only their half.
-let tradeDraft39;
+let tradeDraft39,cancelPreview43=()=>{};
 function readTradeDraft39(){
   const el=$('.deal-board39');
   if(!el?.dataset.owner)return;
@@ -382,6 +406,37 @@ function readTradeDraft39(){
     expanded:[...list.querySelectorAll('details[open]')].map(e=>e.closest('.listrow').querySelector('input').value)
   }));
   tradeDraft39={owner:el.dataset.owner,rival:el.dataset.rival,sides};
+}
+function editPackage43(offer,silent=false){
+  tradeTeam=offer.team;draftTradeAsset=null;remember('tradeTeam',tradeTeam);
+  pager.target('trade','deals');navigate('trade');
+  for(const list of document.querySelectorAll('.asset-scroll39')){
+    for(const input of list.querySelectorAll('input[type="checkbox"]')){
+      input.checked=!input.disabled&&offer[input.name].includes(input.value);
+    }
+    list.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  readTradeDraft39();
+  const count=tradeDraft39?.sides.reduce((total,s)=>total+s.ids.length,0);
+  if(count!==offer.give.length+offer.receive.length)
+    notice(isEnglish()?'Some assets are no longer available. Check both sides.':'部分资产已不可用，请重新核对双方筹码。');
+  else if(!silent)notice(isEnglish()?'Adjust either side, then choose Bargaining.':'可增减双方筹码，再点「议价」发送新方案。');
+}
+// Profile links in a review or a counter should also return to that dialog.
+let offerDialog43;
+function restoreOffer43(){
+  const last=offerDialog43;
+  if(!last)return;
+  if(page==='players'&&playerOrigin?.page==='trade')return;
+  offerDialog43=null;
+  if(page!=='trade'||dialog.open||last.owner!==u.id+'/'+u.revision)return;
+  dialog.dataset.kind=last.kind;$('#detail').replaceChildren(...last.nodes);
+  dialog.showModal();last.button.focus({preventScroll:true});dialog.scrollTop=last.top;
+}
+function rememberOffer43(button){
+  if(page!=='trade'||!dialog.contains(button)||offerDialog43)return;
+  offerDialog43={button,owner:u.id+'/'+u.revision,kind:dialog.dataset.kind,top:dialog.scrollTop,nodes:[...$('#detail').childNodes]};
+  dialog.addEventListener('close',restoreOffer43,{once:true});
 }
 function activateTrade39(){
   const el=$('.deal-board39');if(!el)return;
@@ -406,6 +461,7 @@ function activateTrade39(){
   });
   const output=el.querySelector('.matching40');
   let retry,generation=0;
+  cancelPreview43=()=>{clearTimeout(retry);generation++;};
   const update=()=>{
     if(!output)return;
     const current=++generation;
@@ -476,8 +532,8 @@ function render(){
     if(leagueColumns.columns.length)archiveQuery('milestone-leaders',{...leagueMilestoneScope(),metrics:leagueColumns.columns.join(',')},leagueColumns,'stats');
   }
   const simple=preference('managerView',w.simulationRules>=2?'simple':'full')==='simple';
-  const runKey='sprint.'+w.year;
-  const views={compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:()=>M.desk(w,preference(runKey,null),isEnglish(),simple,preference('openingReceipt',null)),draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
+  const deskView=()=>{const book=challengeBook();return M.desk(w,book.current,isEnglish(),simple,preference('openingReceipt',null),book.records);};
+  const views={compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:deskView,draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
     players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
       A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):''),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
     analytics:()=>A.dashboard(w,analytics),'milestone-leaders':()=>A.milestoneLeaders(w,milestones.query,milestones.data),ecosystem:()=>A.ecosystem(w,ecosystem.data,ecosystem.edition?.key===ecosystem.key?ecosystem.edition:null),game:()=>V.game(w),playoffs:()=>P.bracket(w,bracketYear),training:()=>V.trainingGround(w,traineeId),coaching:()=>V.coaching(w,tacticsSeries,coachScope,minutesReview),
@@ -791,10 +847,19 @@ async function handle(button){
     case 'comparePlayer':duel.left=id;duel.yearA='all';navigate('compare');break;
     case 'deskMode':if(page==='coaching')rememberBoard();remember('managerView',id);render();break;
     case 'rules':show(M.ruleSheet(w,isEnglish()));break;
+    case 'challenge43':{
+      if(id==='retry')await syncChallenges();
+      show(M.challengeSheet(w,challengeBook(),id,isEnglish()),'challenges43');break;
+    }
     case 'goal':{
-      const key='sprint.'+w.year, prior=M.scoreRun(w,preference(key,null));
-      if(!prior||prior.done)remember(key,id==='reset'?null:M.startRun(w,id));
-      render();break;
+      const book=challengeBook();
+      if(book.current)break;
+      const current=M.startRun(w,id,$('#challengePlayer43')?.value);
+      if(current){
+        remember('challenges43',{current,records:book.records});
+        dialog.close();render();
+      }
+      break;
     }
     case 'delegate':show(M.confirmDraft(w,isEnglish()));break;
     case 'delegateNow':{
@@ -825,7 +890,7 @@ async function handle(button){
       const {page:target,hash}=playerOrigin;
       if(dialog.open)dialog.close();
       history.replaceState(null,'','#'+hash);
-      page=target;render();break;
+      page=target;render();restoreOffer43();break;
     }
     case 'deskAuthority':if(w.teams[w.club].office)show(V.governancePanel(w),'deskAuthority');break;
     case 'deskCalendar':show(V.monthGrid(w,id.slice(0,7),true,id),'deskCalendar');break;
@@ -1016,7 +1081,7 @@ async function handle(button){
       await action({type:'practice',id:player,kind},'已完成专项训练');
       break;
     }
-    case 'player':showPlayer(id);break;
+    case 'player':rememberOffer43(button);showPlayer(id);break;
     case 'duelRadar':show($('#duelRadar').innerHTML,'game');break;
     case 'shotReport':{
       const court=$('#heatPanel .shot-court'),legend=$('#heatPanel .shot-legend');
@@ -1089,17 +1154,41 @@ async function handle(button){
       show('<h2>确认第 '+w.nextPick+' 顺位</h2><p>'+V.esc(w.teams[w.club].name)+' 选择 <b>'+V.esc(w.players[id].name)+'</b>。'+(w.draftStage?'提交本次选择后可继续交易或推进。':'提交后其他球队将选到骑士的下一次决策。')+'</p>'+V.btn('确认提交选秀','confirmPick',id,'btn'));break;
     case 'confirmPick':await action({type:'draft',id},'选秀决定已存档');if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
     case 'offer':offer(id);break;
+    case 'adjust43':editPackage43(JSON.parse(id));break;
+    case 'talkReply':show(F.talkReply(w,id));break;
+    case 'reviewBargain43':await reviewTrade(JSON.parse(id),isEnglish()?'Review terms':'审阅议价结果',isEnglish()?'Confirm trade':'确认提交交易');break;
+    case 'sendBargain43':{
+      const offer=JSON.parse(id);
+      cancelPreview43();
+      await action({...offer,type:'tradeBargain'});
+      editPackage43(offer,true);
+      show(F.talkReply(w,offer.team));break;
+    }
+    case 'bargain43':
     case 'reviewTrade':{
       const picks=name=>[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>w.market?x.value:Number(x.value));
       const give=picks('give'),receive=picks('receive');
-      if(!give.length||!receive.length)throw new Error('请分别勾选两队送出的资产');
+      if(!give.length||!receive.length)throw new Error(isEnglish()?'Select assets from both teams.':'请分别勾选两队送出的资产');
       if(w.market){
         const proposal={type:'trade',team:tradeTeam,give,receive};
+        if(a==='bargain43'){
+          const preview=await api('trade-preview',{id:u.id,revision:u.revision,offer:proposal});
+          show(F.bargaining(w,proposal,preview));break;
+        }
         await reviewTrade(proposal,'确认交易报价','提交报价');break;
       }
       show('<h2>确认选秀权报价</h2><p>本队送出 #'+give.join('、#')+'，向 '+V.esc(tradeTeam)+' 请求 #'+receive.join('、#')+'。对方接受后立即生效。</p>'+V.btn('提交报价','submitTrade',JSON.stringify({type:'pickTrade',team:tradeTeam,give,receive}),'btn'));break;
     }
-    case 'submitTrade':{const n=w.events.length;await action(JSON.parse(id));notice(w.events[n].text);break;}
+    case 'submitTrade':{
+      cancelPreview43();
+      const n=w.events.length,offer=JSON.parse(id);
+      if(offer.type==='trade')offer.bargaining=true;
+      await action(offer);
+      const talk=F.recentBargain(w,offer.team);
+      if(talk&&talk.round>0&&talk.date===w.date&&talk.status!=='agreed')show(F.talkReply(w,offer.team));
+      else if(w.events[n])notice(w.events[n].text);
+      break;
+    }
     case 'confirmHold':show('<h2>保留签约权</h2><p>'+V.esc(w.players[id].name)+' 将不参加本赛季轮换。</p>'+V.btn('确认保留','hold',id,'btn'));break;
     case 'hold':await action({type:'contract',id,hold:true},'已保留签约权');break;
     case 'recapTab':{

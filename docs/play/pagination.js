@@ -43,7 +43,7 @@ export function createPager(main,english) {
     }
   }
   let key='', section='', record, area, clip, paper, strip, pages=[], rowPage, frame, lastTop=0;
-  const book=key=>memo.get(key)??{at:0,first:0,tab:''};
+  const book=key=>memo.get(key)??{at:0,tab:''};
   const act=(id,label,disabled=false)=>'<button type="button" class="alt" data-turn="'+id+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
   const number=(n)=>Math.max(0,Math.min(n,pages.length-1));
   const localScroll='[data-local39],[data-scroll39],.pd-sheet,.duel-picker,.unit39,.pd-years';
@@ -91,10 +91,11 @@ export function createPager(main,english) {
     const i=number(n), spread=pages[i];
     if(!spread)return;
     const {from,to,continued}=spread;
+    let range='';
     record.at=i;
     if(rowPage){
       const {tbody,size}=rowPage, start=i*size;
-      record.first=start;
+      range=(start+1)+'–'+Math.min(rowPage.total,start+size)+' / '+rowPage.total;
       if(tbody.dataset.rows!==start+'/'+size){
         tbody.innerHTML=rowPage.rows(start,size).join('');
         tbody.dataset.rows=start+'/'+size;
@@ -113,14 +114,23 @@ export function createPager(main,english) {
     clip.style.height=(rowPage?area.clientHeight:Math.min(area.clientHeight,to-from+inset))+'px';
     paper.style.top=-lastTop+'px';
     roundEdges(lastTop,to);
-    const range=rowPage?(record.first+1)+'–'+Math.min(rowPage.total,record.first+rowPage.size)+' / '+rowPage.total:'';
+    const hasColumns=wideTables().length>0;
+    // A ResizeObserver pass can run while the next button is down or the
+    // page picker is open. Keep the existing controls when nothing changed.
+    const layout=[i,pages.length,hasColumns,english()].join('/');
+    if(strip.firstChild&&strip.dataset.layout===layout){
+      const label=strip.querySelector('.leaf-range');
+      if(label.textContent!==range)label.textContent=range;
+      return;
+    }
+    strip.dataset.layout=layout;
     const focused=strip.contains(document.activeElement)?document.activeElement.dataset.turn:'';
     strip.innerHTML='<span class="leaf-range">'+range+'</span>'+
       act('first','«',i===0)+act('prev',t('上一页','Previous'),i===0)+
       '<select aria-label="'+t('跳转页码','Go to page')+'" data-turn="page">'+
         pages.map((p,k)=>'<option value="'+k+'"'+(i===k?' selected':'')+'>'+(k+1)+' / '+pages.length+'</option>').join('')+'</select>'+
       act('next',t('下一页','Next'),i===pages.length-1)+act('last','»',i===pages.length-1);
-    if(wideTables().length){
+    if(hasColumns){
       strip.insertAdjacentHTML('beforeend','<span class="leaf-columns">'+act('left','←')+'<span>'+t('列','Columns')+'</span>'+act('right','→')+'</span>');
       strip.querySelector('[data-turn=left]').ariaLabel=t('显示左侧列','Show columns to the left');
       strip.querySelector('[data-turn=right]').ariaLabel=t('显示右侧列','Show columns to the right');
@@ -172,12 +182,21 @@ export function createPager(main,english) {
     if(section==='stats'&&record.tab==='league'&&grid&&record.leaders?.total){
       const tbody=grid.querySelector('tbody');
       const h=tbody.rows[0]?.getBoundingClientRect().height;
-      const room=H-(tbody.getBoundingClientRect().top-y)-(grid.offsetHeight-grid.clientHeight)-22;
+      // Player names can make the horizontal scrollbar appear on one page
+      // but not the next. Budget for the platform's actual scrollbar on
+      // every page, including those with short names, to keep ranks contiguous.
+      const overflow=grid.style.overflowX;
+      grid.style.overflowX='scroll';
+      const gutter=grid.offsetHeight-grid.clientHeight;
+      grid.style.overflowX=overflow;
+      const room=H-(tbody.getBoundingClientRect().top-y)-gutter-22;
       if(h>0&&room>=h){
         const size=Math.max(1,Math.floor(room/h));
         rowPage={...record.leaders,tbody,size};
         pages=Array.from({length:Math.ceil(rowPage.total/size)},()=>({from:0,to:H}));
-        show(Math.floor(record.first/size));return;
+        // Keep the selected page when the available height or a row changes.
+        // Deriving it from the old first rank could send page two back to one.
+        show(record.at);return;
       }
       // A very short window or expanded custom column controls can fill a
       // whole page. Let the ordinary section pager handle all remaining rows.
@@ -258,7 +277,7 @@ export function createPager(main,english) {
     if(card)card.hidden=tab==='minutes';
     schedule();
   }
-  function reset(){if(record){record.at=0;record.first=0;}}
+  function reset(){if(record)record.at=0;}
   function mount(id,name,leaders,backLabel){
     observer.disconnect();cancelAnimationFrame(frame);
     if(!key.startsWith(id+'/'))memo.clear();
@@ -345,6 +364,6 @@ export function createPager(main,english) {
     el.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   }
   return {mount,reset,schedule,reveal,
-    target(name,tab){const k=key.slice(0,key.lastIndexOf('/')+1)+name;memo.set(k,{at:0,first:0,tab});},
+    target(name,tab){const k=key.slice(0,key.lastIndexOf('/')+1)+name;memo.set(k,{at:0,tab});},
     start(name){memo.delete(key.slice(0,key.lastIndexOf('/')+1)+name);},openTab(tab){reset();record.tab=tab;},resetAll(){memo.clear();}};
 }
