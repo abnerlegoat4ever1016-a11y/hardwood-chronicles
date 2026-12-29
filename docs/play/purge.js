@@ -1,4 +1,4 @@
-import {isEnglish} from './locale.js?v=0.9.18.46';
+import {isEnglish} from './locale.js?v=0.9.18.50';
 
 // Preferences and cached dialog transcripts are separate from the save.
 // Always match the exact timeline ID, never another team's global settings.

@@ -1,6 +1,6 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.46';
-import {ageText} from './age41.js?v=0.9.18.46';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.46';
+import {isEnglish as english31} from './locale.js?v=0.9.18.50';
+import {ageText} from './age41.js?v=0.9.18.50';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.50';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -123,7 +123,18 @@ export function negotiationView(side,w){
   const prospects=list=>list.reduce((n,q)=>n+(q.option??0)*(q.total?q.marginal/q.total:0),0);
   const option=prospects(side.acquired??[])-prospects(side.sold??[]);
   return '<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>'+
-    salaryImpact46(side,w)+table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),
+    salaryImpact46(side,w)+
+    (side.acquired??[]).filter(x=>x.specialty!=null).map(x=>{
+      const notes=[];
+      if(x.complement>1.2)notes.push(text38('补强阵容短板','Fills a roster need'));
+      if(x.specialty>=.4)notes.push(text38('专项能力突出','Standout skill'));
+      if(x.lane<-.8)notes.push(text38('同位置竞争激烈','Crowded depth chart'));
+      if(x.replacementDiscount>.28)notes.push(text38('可从自由市场补充','Free-agent alternatives'));
+      if(x.total<0)notes.push(text38('合同负担','Salary burden'));
+      const p=w?.players?.[x.id.slice(2)];
+      return p&&notes.length?'<small class="pick41" data-raw><b>'+esc(p.name)+'</b> '+notes.join(' · ')+'</small>':'';
+    }).join('')+
+    table(['评估因素','价值分'],[line('资产交换净值',side.assetGain),
       ...[['acquired',1],['sold',-1]].flatMap(([keys,sign])=>(side[keys]??[]).filter(x=>x.pickEstimate&&Number.isFinite(x.marginal)).map(x=>{
         const q=x.pickEstimate,name=q.fixed?q.year+' #'+q.slot:(q.origin+' '+q.year);
         return line(esc((sign>0?text38('其中 · 收入首轮 ','Incoming first · '):text38('其中 · 送出首轮 ','Outgoing first · '))+name),sign*x.marginal);
@@ -254,7 +265,44 @@ function firstRoundLabel(w,q){
   const title=t('市场基准分综合顺位、原队实力、年份与保护，交易双方会按建队计划独立报价。','Market value reflects draft position, original team strength, time and protections. Each front office makes its own offer.');
   return '<small class="pick41" data-raw title="'+esc(title)+'"><b>'+t('基准 ','Value ')+fmt(q.value)+'</b> '+esc(line.join(' · '))+'</small>';
 }
+function comparablePick49(w,team,burden){
+  // Value comparison only. Availability and salary matching apply to the whole deal.
+  const value=a=>a.pickEstimate?.value??a.market49?.capital;
+  const choices=(w.office?.assets?.[team]??[]).filter(a=>!a.reason&&value(a)>0&&
+    Math.abs(value(a)-burden)<=.25*burden);
+  choices.sort((a,b)=>Math.abs(value(a)-burden)-Math.abs(value(b)-burden));
+  const a=choices[0];
+  if(!a)return '';
+  const year=a.year??a.pickEstimate?.year??w.year;
+  const origin=a.pickOrigin??a.pickEstimate?.origin;
+  const pick=a.id.startsWith('d:')?'#'+a.id.slice(2):
+    [origin,a.first?text38('首轮','1st'):text38('次轮','2nd')].filter(Boolean).join(' ');
+  return text38(' · 价值接近 ',' · Comparable to ')+esc(year+' '+pick);
+}
+
+function assetBadge49(w,code,r,rights){
+  if(!r)return '';
+  const t=text38;
+  if(Number.isFinite(r.burden)){
+    return '<small class="pick41 market49" data-raw><b>'+t('负价值合同','Negative-value contract')+'</b> '+
+      t('预计需补偿约 ','Estimated offset ')+r.burden.toFixed(1)+t(' 价值分',' value points')+comparablePick49(w,code,r.burden)+'</small>';
+  }
+  if(!Number.isFinite(r.stars))return '';
+  const roles={guard:['外线防守','Perimeter defense'],paint:['内线防守','Interior defense'],
+    wing:['三分与外防','3-and-D'],spacing:['拉开空间','Floor spacing'],creation:['持球组织','Playmaking']};
+  const notes=[];
+  if(Object.hasOwn(roles,r.role))notes.push(t(...roles[r.role]));
+  if(r.need)notes.push(t('补本队短板','Fits a team need'));
+  if(r.replaceable)notes.push(t('可替代人选较多','Alternatives available'));
+  const label=rights?t('球探估值','Scouted value'):t('市场参考','Market value');
+  const help=t('半星至五星。星级不可相加，审阅交易时可查看各队的实际判断。','Half a star to five stars. Ratings do not add up. Review the deal for each team’s assessment.');
+  return '<small class="pick41 market49" data-raw title="'+esc(help)+'"><b>'+label+' ★ '+r.stars.toFixed(1)+'</b> '+notes.join(' · ')+'</small>';
+}
+
 function tradeAsset(w,code,id,date=null,assessed=null){
+  return assetText49(w,code,id,date,assessed)+(date?'':assetBadge49(w,code,w.office?.assets?.[code]?.find(a=>a.id===id)?.market49,id.startsWith('r:')));
+}
+function assetText49(w,code,id,date,assessed){
   const listed=w.office?.assets?.[code]?.find(asset=>asset.id===id);
   const key=id.startsWith('p:')||id.startsWith('r:')?id.slice(2):id;
   const p=Object.hasOwn(w.players,key)?w.players[key]:null;
@@ -410,8 +458,20 @@ function marketList(w,free,actionable,filters){
     (filtered.length?table(['球员','位置 · 年龄','类型','估算能力 · 潜力','上季场均分 / 板 / 助 · TS%','年资底薪','估算市值','经纪人报价',''],filtered.map(p=>{
       const o=w.office.free[p.id],s=p.marketScout;
       const previous=['pts','reb','ast'].map(k=>stat(o,k)?.toFixed(1)??'—').join(' / ')+' · '+(stat(o,'ts')==null?'—':(stat(o,'ts')*100).toFixed(1)+'%');
-      return row([player(p),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+ageText(p,english31())),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
+      return row([player(p)+signingBadge49(w,p,o),esc([p.pos,...(p.secondaryPositions??[])].join('/')+' · '+ageText(p,english31())),o.restricted?'RFA':'UFA',s.ability+' · '+(s.potential?.join('–')??'待观察'),previous,money(o.minimum),money(o.market),marketQuote(o),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):'<p>没有符合筛选条件的球员。</p>');
+}
+function signingBadge49(w,p,o){
+  if(w.careerRules!==1||!Number.isFinite(p.marketScout?.ability))return '';
+  // No trade rights exist yet. Use the visible scouting report and asking price.
+  const age=p.age??26,scout=p.marketScout,grade=scout.ability;
+  const upside=Math.max(0,(scout.potential?.[1]??grade)-grade);
+  const runway=upside*.31/(1+Math.exp((age-23)/2));
+  const price=Math.max(.125,o.asking/Math.max(1,o.market));
+  const discount=Number.isFinite(price)?-2*Math.log(price):0;
+  const stars=Math.max(.5,Math.min(5,Math.round((grade-56+runway+discount)/3.4)/2));
+  const label=text38('签约吸引力','Signing appeal');
+  return '<small class="pick41" data-raw title="'+text38('依据可见球探报告与要价估算，尚无可交易合同。','Based on scouting and asking price. No tradable contract yet.')+'"><b>'+label+' ★ '+stars.toFixed(1)+'</b></small>';
 }
 export function freeAgency(w,filters={}){
   if(!w.office)return card('自由市场','此时间线沿用 0.1 引擎。');

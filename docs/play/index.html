@@ -13,9 +13,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.nba.com https://s.hdnux.com https://images.sidearmdev.com https://dxbhsrqyrr690.cloudfront.net; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Hardwood Chronicles · 浏览器试玩</title>
 
-  <link rel="stylesheet" href="./styles.css?v=0.9.18.46">
-  <script type="module" src="./app.js?v=0.9.18.46"></script>
-  <script type="module" src="./music.js?v=0.9.18.46"></script>
+  <link rel="stylesheet" href="./styles.css?v=0.9.18.50">
+  <script type="module" src="./app.js?v=0.9.18.50"></script>
+  <script type="module" src="./music.js?v=0.9.18.50"></script>
 </head>
 <body>
   <div class="shell">
@@ -54,6 +54,10 @@
               <small id="music-status" role="status">自选曲目仅保存在本机。</small>
             </div>
           </details>
+          <button id="refresh" class="ghost" type="button" title="刷新" aria-label="刷新" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6M20 10a8.5 8.5 0 1 0-.5 6"/></svg>
+            <span>刷新</span>
+          </button>
           <button id="language" class="ghost" type="button" data-raw>English</button>
           <button id="save" class="ghost">保存节点</button>
         </div>

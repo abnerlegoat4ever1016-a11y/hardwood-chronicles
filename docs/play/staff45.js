@@ -1,4 +1,4 @@
-import {esc,btn,money,player} from './views.js?v=0.9.18.46';
+import {esc,btn,money,player} from './views.js?v=0.9.18.50';
 
 const labels=t=>({
   assistant:t('助理教练','Assistant coach'),advisor:t('球队建议师','Team advisor'),

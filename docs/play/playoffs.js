@@ -1,6 +1,6 @@
-import {isEnglish} from './locale.js?v=0.9.18.46';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.46';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.46';
+import {isEnglish} from './locale.js?v=0.9.18.50';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.50';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.50';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -153,14 +153,22 @@ export function awardPanel(w,cal,archived){
     coach:'年度最佳教练',allNBA:'最佳阵容',allDefense:'最佳防守阵容',allRookie:'最佳新秀阵容',fmvp:'总决赛 MVP'};
   const results=cal?.published??archived;
   const criteria=cal?.criteria??{};
+  const split=p=>{
+    if(!Number.isInteger(p.reserves))return '';
+    const sample=p.benchSample<p.reserves?' ('+p.benchSample+' GP)':'';
+    const parts=[p.gp+' GP',p.starts+(isEnglish()?' starts':' 场首发'),p.reserves+(isEnglish()?' off the bench':' 场替补')];
+    if(p.benchSample)parts.push((isEnglish()?'Bench ':'替补场均 ')+Number(p.benchMPG).toFixed(1)+' MIN / '+Number(p.benchPPG).toFixed(1)+' PTS'+sample);
+    return '<br><small data-raw>'+esc(parts.join(' · '))+'</small>';
+  };
   const rows=Object.entries(labels).map(([key,text])=>{
     const r=results[key];
     const cell=r?'<div>'+ (Array.isArray(r[0])?r:[r]).filter(v=>v.length).map((level,i)=>
       (Array.isArray(r[0])?'第 '+(i+1)+' 阵 · ':'')+level.map(x=>(key==='coach'?name(w,x.team)+' · 第 '+x.coachGeneration+' 任模拟教练':person(w,x.id))+
-        (x.score==null?'':' <small>模型分 '+x.score.toFixed(2)+'</small>')).join(' ')).join('<br>')+'</div>':
+        (x.score==null?'':' <small>模型分 '+x.score.toFixed(2)+'</small>')+(key==='sixth'?split(x):'')).join(' ')).join('<br>')+'</div>':
       cal?'待公布':'无档案';
     return row([esc(text),esc(cal?.announced[key]??cal?.schedule[key]??(key==='fmvp'?'冠军产生后':'—')),
-      r&&!r.flat().length?'样本不足':cell,esc(criteria[key]??'—')]);
+      r&&!r.flat().length?'样本不足':cell,esc(key==='sixth'&&isEnglish()&&criteria[key]?.includes('替补技术统计')?
+        'More games off the bench than as a starter. Ranked by production and availability as a reserve. Prior games lacking bench splits use season averages. Incomplete starts are ineligible.':criteria[key]??'—')]);
   });
   return card('<span data-hint-anchor="awards">赛季奖项日历</span>',(cal?'<p data-hint="awards" class="sub">常规赛证据已于 '+cal.frozen+' 冻结。'+
     '早期赛季主要奖项使用模拟出勤门槛。2023–24 起，适用主要奖项采用 65 场合格出场门槛。</p>':'')+

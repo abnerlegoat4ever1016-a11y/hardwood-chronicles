@@ -1,18 +1,18 @@
-import {portraits} from './portrait-credits.js?v=0.9.18.46';
-import {ageText} from './age41.js?v=0.9.18.46';
-import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.46';
-import {isEnglish} from './locale.js?v=0.9.18.46';
-import {detailedScouting} from './detailed-scouting.js?v=0.9.18.46';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.46';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.46';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.46';
-import {findDirectoryPlayers,eligibleForComparison} from './player-search.js?v=0.9.18.46';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.46';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.46';
+import {portraits} from './portrait-credits.js?v=0.9.18.50';
+import {ageText} from './age41.js?v=0.9.18.50';
+import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.50';
+import {isEnglish} from './locale.js?v=0.9.18.50';
+import {detailedScouting} from './detailed-scouting.js?v=0.9.18.50';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.50';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.50';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.50';
+import {findDirectoryPlayers,eligibleForComparison} from './player-search.js?v=0.9.18.50';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.50';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.50';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
-import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.46';
+import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.50';
 export {team,clubDisplay,clubMark};
 function teamBadge(w,id){
   return '<span class="team-label">'+clubMark(w,id)+esc(clubDisplay(w,id).nickname)+'</span>';
@@ -457,7 +457,47 @@ export function profilePositions(w,p,rows=[]){
       entries.map(([slot,sec])=>'<span>'+slot+' <strong>'+(100*sec/total).toFixed(1)+'%</strong> · '+(sec/60).toFixed(1)+dual(' 分钟',' min')+'</span>').join('')+'</div>';
   }).join('');
 }
-export function profile(w,p) {
+function careerContext(w,p){
+  const evidence=p.careerEvidence;
+  if(!evidence||!w.careerRules)return '';
+  const line=w.office?.reports?.[p.id]?.projection;
+  const years=evidence.seasons;
+  const sample=dual('开档前 '+years+' 季','Prior NBA seasons · '+years);
+  const peak=evidence.peakYear;
+  const draft=evidence.pick==null?dual('顺位未核实','Draft slot unavailable'):
+    dual('第 '+evidence.pick+' 顺位','Pick No. '+evidence.pick);
+  const parts=[draft,evidence.entryAge!=null?dual(evidence.entryAge+' 岁进入 NBA','NBA debut at '+evidence.entryAge):'',
+    peak?dual('代表赛季 ','Standout season ')+(peak-1)+'–'+String(peak).slice(-2):''];
+  const range=line?.potential;
+  const outlook=range?dual('预计可达总评 ','Projected peak OVR ')+range[0]+'–'+range[1]:'';
+  return '<details class="grade-info career48" data-raw><summary>'+
+    [dual('成长档案','Development profile'),sample,outlook].filter(Boolean).map(esc).join(' · ')+'</summary>'+
+    '<p>'+parts.filter(Boolean).map(esc).join('　')+'</p><p>'+dual(
+    '区间按当前总评和球探预估的剩余成长空间计算，不保证未来不会下滑。开档实力主要看近三季的实际表现和上场时间。选秀经历在职业样本较少时影响更大。此后的轮换机会、专项训练、教练和健康会改变发展方向，球探预估也会更新。',
+    'The range adds projected development to current OVR. Ratings can still decline. Opening ratings weigh production and minutes over the last three seasons. Draft history carries more weight for players with limited NBA experience. Playing time, skill work, coaching and health shape development. Projections can change.')+
+    '</p></details>';
+}
+export function profileProgress(w,p){
+  const growth=p.identityDevelopment?.seasons??[];
+  const development=growth.length?'<h3>发展记录</h3>'+table(['赛季','训练与战术','比赛经历','主要变化'],growth.slice().reverse().map(c=>{
+    const changes=Object.entries(c.skills).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4)
+      .map(([k,delta])=>(skillNames[k]??k)+' '+(delta>0?'+':'')+delta);
+    if(c.shotLearning){
+      const l=c.shotLearning;
+      changes.push('每36分钟 '+l.shots36+' 次出手 / '+l.assists36+' 助攻 · 稳定性经验 +'+l.stabilityGain);
+    }
+    const position=c.position?' · '+c.position.from+' → '+c.position.to+'（'+c.position.seasons+' 季，最近 '+c.position.minutes+' 分钟）':'';
+    const placement=Object.entries(c.positions??{}).sort((a,b)=>b[1]-a[1]).slice(0,2)
+      .map(([slot,seconds])=>slot+' '+Math.round(seconds/60)+' 分钟').join(' / ');
+    const habits=Object.entries(c.tendencies??{}).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2)
+      .map(([key,delta])=>(tendencyNames[key]??key)+' '+(delta>0?'+':'')+delta).join(' · ');
+    return tr([c.year+'–'+String(c.year+1).slice(-2),esc([c.training,c.coaching,c.attack,c.defense].join(' / ')),
+      c.games+' 场 · '+c.minutes+' 分钟，伤缺 '+c.missed+' 场'+(placement?' · '+esc(placement):''),
+      esc([changes.join(' · '),habits].filter(Boolean).join(' / ')+position)]);
+  })):'';
+  return (w.roleCatalog?effectiveProfile(w,p):'')+development;
+}
+export function profile(w,p,deferProgress=false) {
   const s=p.prior;
   const ratings=abilityRatings(p);
   const honors=w.career?.accolades?.[p.id]??[];
@@ -482,26 +522,9 @@ export function profile(w,p) {
     recovered.years.map(y=>esc(y.year)+' 年 '+esc(y.minutes)+' 分钟').join(' / ')+' · 稳定性经验 +'+esc(recovered.stability)+
     Object.entries(recovered.deltas).map(([k,v])=>' · '+esc(skillNames[k]??k)+' +'+esc(v)).join('')+
     '。按已归档的比赛估算一次，保留原战绩。</p>':'';
-  const growth=p.identityDevelopment?.seasons??[];
-  const development=growth.length?'<h3>发展记录</h3>'+table(['赛季','训练与战术','比赛经历','主要变化'],growth.slice().reverse().map(c=>{
-    const changes=Object.entries(c.skills).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4)
-      .map(([k,delta])=>(skillNames[k]??k)+' '+(delta>0?'+':'')+delta);
-    if(c.shotLearning){
-      const l=c.shotLearning;
-      changes.push('每36分钟 '+l.shots36+' 次出手 / '+l.assists36+' 助攻 · 稳定性经验 +'+l.stabilityGain);
-    }
-    const position=c.position?' · '+c.position.from+' → '+c.position.to+'（'+c.position.seasons+' 季，最近 '+c.position.minutes+' 分钟）':'';
-    const placement=Object.entries(c.positions??{}).sort((a,b)=>b[1]-a[1]).slice(0,2)
-      .map(([slot,seconds])=>slot+' '+Math.round(seconds/60)+' 分钟').join(' / ');
-    const habits=Object.entries(c.tendencies??{}).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2)
-      .map(([key,delta])=>(tendencyNames[key]??key)+' '+(delta>0?'+':'')+delta).join(' · ');
-    return tr([c.year+'–'+String(c.year+1).slice(-2),esc([c.training,c.coaching,c.attack,c.defense].join(' / ')),
-      c.games+' 场 · '+c.minutes+' 分钟，伤缺 '+c.missed+' 场'+(placement?' · '+esc(placement):''),
-      esc([changes.join(' · '),habits].filter(Boolean).join(' / ')+position)]);
-  })):'';
   return '<div class="directory-heading">'+playerAvatar(p)+gradeBadge(w,p)+'<div><div class="eyebrow">球员档案</div><h2>'+
     esc(p.name)+'</h2>'+tag(playerPositions(p))+' &nbsp; '+esc(team(p.team)??'未签约')+' · '+status[p.status]+portraitCredit(p)+'</div></div><div data-player-positions>'+profilePositions(w,p)+'</div>'+
-  otherAbsenceNote44(w,p)+playerAverages(w,p)+gradeDetails(p)+(w.simulationRules>=13&&p.practice?.year===w.year&&p.practice.log?.length?
+  otherAbsenceNote44(w,p)+playerAverages(w,p)+careerContext(w,p)+gradeDetails(p)+(w.simulationRules>=13&&p.practice?.year===w.year&&p.practice.log?.length?
     '<details><summary>'+dual('本季专项训练','Individual workouts this season')+' · '+p.practice.used+'</summary>'+practiceLog(p)+'</details>':'')+resume+playerStyle(w,p)+
   '<p class="sub">年龄 '+esc(ageText(p,isEnglish()))+(p.health?' · 近期负荷 '+p.health.load+' / 145'+
     (p.health.injury?.returnOn>w.date?' · '+(unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+esc(p.health.injury.returnOn)+(p.health.injury.openingEstimate?'（开局伤情的模拟估计）':''):''):'')+'</p>'+
@@ -521,7 +544,7 @@ export function profile(w,p) {
   (conditioningRows(p).length?table(['<span data-hint-anchor="conditioning">身体能力</span>','当前模拟值'],conditioningRows(p).map(row=>tr(row)))+
     '<p class="sub" data-hint="conditioning">体能决定场内疲劳的累积速度。抗伤耐久越高，相同暴露下越不容易受伤。恢复率是每天消退的剩余负荷比例，伤停仍按预计复出日执行。</p>':'')+
   '<div data-scouting-profile></div>'+
-  (w.roleCatalog?effectiveProfile(w,p):tendencies)+development+'<h3>历史依据</h3><p class="sub">'+
+  (w.roleCatalog?'':tendencies)+(deferProgress?'':profileProgress(w,p))+'<h3>历史依据</h3><p class="sub">'+
   (s?(p.priorSeason??'2002–03')+' 常规赛 · '+s.g+' 场 / '+s.pts+' 分 / '+s.ast+' 助攻 / '+s.trb+' 篮板。资料来源为 Sumitro Datta 赛季统计。':
     (p.draftYear??2003)+' 年真实球员 · '+esc(p.school??'学校未收录')+'。')+'</p>';
 }
@@ -1012,7 +1035,7 @@ export function interruptBanner(w){
   return card('时间推进已暂停',list(next.date,esc(next.detail),interruptionNames[next.kind])+
     '<div class="controls">'+btn('确认事件','acknowledge','','btn')+btn('查看设置','inboxSettings')+'</div>');
 }
-import {eventPanel} from './event-log.js?v=0.9.18.46';
+import {eventPanel} from './event-log.js?v=0.9.18.50';
 export function inbox(w,filters={}) {
   const league=w.league;
   const form=league?card('时间中断条件','<form id="interruptForm"><div class="controls">'+
@@ -1701,7 +1724,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.46';
+import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.50';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',

@@ -1,5 +1,5 @@
-import {staffPanel45} from './staff45.js?v=0.9.18.46';
-import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.46';
+import {staffPanel45} from './staff45.js?v=0.9.18.50';
+import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.50';
 
 const translator=en=>(a,b)=>en?b:a;
 const role=(k,t)=>({HC:t('主教练','Head coach'),AC:t('助教','Assistant'),player:t('球员','Player'),GM:t('总经理','GM'),video:t('录像分析','Video analyst'),analyst:t('分析师','Analyst'),scout:t('球探','Scout')})[k]??esc(k);

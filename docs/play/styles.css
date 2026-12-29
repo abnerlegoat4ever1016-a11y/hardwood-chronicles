@@ -2856,4 +2856,20 @@ dialog[data-kind=challenges43]{width:min(925px,95vw);padding:clamp(14px,2vw,26px
 @media(max-width:900px){#main .pick-finder46{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){#main .asset-filter46{margin-block:3px}#main .asset-filter46 :is(select,input){padding:3px 5px;min-height:26px;font-size:12px}#main .pick-finder46{font-size:12px;gap:6px;padding:7px}}
 
+/* Manual refresh stays accessible in the shared desktop and phone toolbar. */
+.work>header.app-bar #refresh{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:32px;min-height:30px;flex:none}
+#refresh:disabled{cursor:progress;opacity:.65}
+@media(prefers-reduced-motion:no-preference){
+  #refresh[aria-busy=true] svg{animation:refresh-spin .85s linear infinite}
+  @keyframes refresh-spin{to{transform:rotate(360deg)}}
+}
+@media(max-width:1380px){
+  .work>header.app-bar #refresh{padding-inline:6px}
+  .app-bar #refresh span{display:none}
+}
+@media(max-width:420px){
+  .work>header.app-bar .quick-tools{gap:4px}
+  .work>header.app-bar .quick-tools .ghost{padding-inline:7px}
+}
+
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}
