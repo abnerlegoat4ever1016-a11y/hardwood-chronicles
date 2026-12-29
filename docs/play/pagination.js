@@ -144,7 +144,7 @@ export function createPager(main,english) {
     return {top:Math.round(r.top-y),bottom:Math.round(r.bottom-y)};
   };
   function measure(){
-    if(!area?.isConnected||!area.clientHeight)return;
+    if(section==='goat45'||!area?.isConnected||!area.clientHeight)return;
     for(const {el} of panelBounds)el.style.removeProperty('clip-path');
     panelBounds.length=0;
     const adaptive=!['legacy','playoffs'].includes(section);
@@ -313,6 +313,7 @@ export function createPager(main,english) {
     main.dataset.route=name;
     if(toolbar.childElementCount)(heading??main).append(toolbar);
     main.append(area,strip);
+    if(name==='goat45'){strip.hidden=true;pages=[];record=null;rowPage=null;return;}
     if(available.length){
       const active=available.find(([id])=>record.tab===id);
       if(!active)reset();

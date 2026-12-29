@@ -1,5 +1,5 @@
-import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.43';
-import {isEnglish} from './locale.js?v=0.9.18.43';
+import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.46';
+import {isEnglish} from './locale.js?v=0.9.18.46';
 
 const t=(zh,en)=>isEnglish()?en:zh;
 const title=()=>t('全明星赛','All-Star Game');

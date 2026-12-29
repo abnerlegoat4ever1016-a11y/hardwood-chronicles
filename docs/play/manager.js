@@ -1,10 +1,44 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.43';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.43';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.46';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.46';
 
 // One device-local challenge per timeline. Only the schedule and official box scores count.
 const regular=(w,g)=>(g.home===w.club||g.away===w.club)&&!g.playIn&&!g.series;
 const plus=n=>(n>0?'+':'')+n;
+// Profiles are used only while choosing. The accepted numeric thresholds travel with
+// the run and its badge. A .43 run without rules44 keeps the original requirements.
+function playerProfile44(w,p){
+  const s=p.skills;
+  if(!s)return null;
+  const plan=w.teams?.[w.club]?.plan,roles=plan?.duties?.[p.id]??p.responsibilities;
+  const off=roles?.off??[],def=roles?.def??[],ovr=Math.round(p.currentOverall??0);
+  const totals=w.season?.[p.id],avg=key=>totals?.gp>=8?(totals[key]??0)/totals.gp:0;
+  const apg=avg('ast'),rpg=avg('orb')+avg('drb'),ppg=avg('pts');
+  const passing=((s.pass??0)+(s.vision??s.pass??0))/2;
+  const guard=['PG','SG'].includes(p.pos),big=['PF','C'].includes(p.pos);
+  const lead=off.includes('playmaker')||p.pos==='PG'||apg>=5;
+  const creator=lead||passing>=76||apg>=3.5||off.some(r=>['highPost','secondary','organizer'].includes(r));
+  const rebounder=big||s.board>=70||rpg>=6||(!guard&&def.includes('rebounder')&&s.board>=63);
+  const scorer=off.includes('scorer')||plan?.focus===p.id||ppg>=19||s.usage>=76;
+  const shooter=s.three>=68||avg('threes')>=1||s.three>=60&&off.some(r=>['spotUp','threeAndD'].includes(r));
+  const defender=Math.max(s.perimeter??0,s.rim??0);
+  const star=ovr>=80&&(passing>=78||apg>=6)&&(s.board>=65||rpg>=6)&&(scorer||ppg>=18||s.inside>=79);
+  const label=star?['全能核心','All-around star']:lead?['主组织','Lead playmaker']:
+    scorer?['主攻手','Primary scorer']:rebounder?['篮板手','Rebounder']:shooter?['外线射手','Shooter']:
+    creator?['策应点','Secondary creator']:['轮换球员','Role player'];
+  const goals={
+    score:{target:3,minimum:ppg>=26||scorer&&ovr>=82?28:scorer||ovr>=77?22:ovr>=70?16:12},
+    disrupt:{target:defender>=83?9:defender>=74?7:5}
+  };
+  if(creator||guard)goals.assist={target:apg>=8||lead&&passing>=88?40:apg>=6.5||lead&&passing>=83?35:lead||passing>=80?30:creator?25:15};
+  if(rebounder)goals.glass={target:s.board>=78||rpg>=9?3:2,minimum:s.board>=83||rpg>=11?12:s.board>=72||rpg>=8?10:8};
+  if(shooter)goals.deep={target:s.three>=83||avg('threes')>=2.5?15:s.three>=76?12:8};
+  if(rebounder||creator||star)goals.double={target:1};
+  if(star)goals.triple={target:5};
+  const first=star?'triple':lead?'assist':scorer?'score':rebounder?'glass':shooter?'deep':creator?'assist':'disrupt';
+  return {goals:{[first]:goals[first],...goals},label,ovr};
+}
+const doubleCount=l=>[l.pts,l.orb+l.drb,l.ast,l.blk,l.stl].filter(v=>v>=10).length;
 const challenges={
   six:{games:10,target:6,title:['十场之约','Winning Ways'],rule:['赢下 6 场','Win 6 games'],measure:r=>r.margin>0?1:0},
   margin:{games:10,target:40,title:['压倒优势','Run Up the Margin'],rule:['累计净胜 40 分','Finish with a +40 point differential'],measure:r=>r.margin},
@@ -12,12 +46,13 @@ const challenges={
   stops:{games:5,target:3,title:['铜墙铁壁','Lockdown'],rule:['3 场让对手得分低于 100','Hold opponents under 100 in 3 games'],measure:r=>r.allowed<100?1:0},
   road:{games:3,target:2,title:['客场消音器','Road Warriors'],rule:['接下来 3 个客场赢下 2 场','Win 2 of your next 3 road games'],measure:r=>r.margin>0?1:0},
   win:{games:1,target:1,title:['旗开得胜','Win the Night'],rule:['拿下下一场','Win your next game'],measure:r=>r.margin>0?1:0},
-  score:{player:true,games:5,target:3,title:['稳定火力','Go-To Scorer'],rule:['3 场得分达到 20 分','Score 20+ in 3 games'],measure:(_,l)=>l.pts>=20?1:0},
-  glass:{player:true,games:5,target:2,title:['篮板守护者','Clean the Glass'],rule:['2 场篮板达到 10 个','Grab 10+ boards in 2 games'],measure:(_,l)=>l.orb+l.drb>=10?1:0},
+  score:{player:true,games:5,target:3,title:['稳定火力','Go-To Scorer'],rule:['3 场得分达到 20 分','Score 20+ in 3 games'],measure:(_,l,r)=>l.pts>=(r?.minimum??20)?1:0},
+  glass:{player:true,games:5,target:2,title:['篮板守护者','Clean the Glass'],rule:['2 场篮板达到 10 个','Grab 10+ boards in 2 games'],measure:(_,l,r)=>l.orb+l.drb>=(r?.minimum??10)?1:0},
   assist:{player:true,games:5,target:25,title:['穿针引线','Floor General'],rule:['累计送出 25 次助攻','Dish out 25 assists'],measure:(_,l)=>l.ast},
   deep:{player:true,games:5,target:10,title:['外线狙击手','Sharpshooter'],rule:['累计命中 10 记三分','Make 10 threes'],measure:(_,l)=>l.threes},
   disrupt:{player:true,games:3,target:6,title:['防守尖兵','Disruptor'],rule:['抢断和盖帽合计 6 次','Combine for 6 steals and blocks'],measure:(_,l)=>l.stl+l.blk},
-  double:{player:true,games:1,target:1,title:['双线开花','Double Duty'],rule:['下一场拿下两双','Record a double-double next game'],measure:(_,l)=>[l.pts,l.orb+l.drb,l.ast,l.blk,l.stl].filter(v=>v>=10).length>=2?1:0}
+  double:{player:true,games:1,target:1,title:['双线开花','Double Duty'],rule:['下一场拿下两双','Record a double-double next game'],measure:(_,l)=>doubleCount(l)>=2?1:0},
+  triple:{player:true,games:5,target:5,title:['全能连击','Triple-Double Streak'],rule:['连续 5 场拿下三双','Record a triple-double in 5 straight games'],measure:(_,l)=>doubleCount(l)>=3?1:0}
 };
 const definition=goal=>Object.hasOwn(challenges,goal)?challenges[goal]:null;
 function availableGames(w,goal){
@@ -32,6 +67,9 @@ export function startRun(w,goal,person){
   if(def.player){
     const p=w.players[person];
     if(!p||p.team!==w.club||p.status!=='active')return null;
+    const profile=playerProfile44(w,p);
+    if(profile?!Object.hasOwn(profile.goals,goal):goal==='triple')return null;
+    if(profile)run.rules44=profile.goals[goal];
     Object.assign(run,{player:p.id,name:p.name,lines:{}});
   }
   return run;
@@ -49,8 +87,8 @@ export function scoreRun(w,run){
     const result={id:g.id,rival:home?g.away:g.home,date:g.date,margin:(home?1:-1)*(g.score[0]-g.score[1]),allowed:g.score[home?1:0]};
     const line=run.lines?.[g.id];
     if(def.player&&line===undefined)pending.push(g.id);
-    const credit=def.player&&!line?0:def.measure(result,line);
-    if(run.goal==='streak'){
+    const credit=def.player&&!line?0:def.measure(result,line,run.rules44);
+    if(run.goal==='streak'||run.goal==='triple'){
       current=credit?current+1:0;
       value=Math.max(value,current);
     }else value+=credit;
@@ -58,7 +96,7 @@ export function scoreRun(w,run){
   });
   const wins=results.filter(r=>r.margin>0).length,margin=results.reduce((n,r)=>n+r.margin,0);
   const done=results.length===def.games&&!pending.length;
-  return {results,wins,margin,done,success:done&&value>=def.target,value,pending};
+  return {results,wins,margin,done,success:done&&value>=targetFor(run),value,pending};
 }
 // Cache one line per completed game so a reload or a season jump cannot count a game twice.
 // A missing archive stays pending. An official DNP is a known zero (null).
@@ -79,8 +117,21 @@ export async function advanceChallenges(w,book,read){
   return {current:null,records:[record,...book.records]};
 }
 const goalTitle=(key,en)=>challenges[key].title[en?1:0];
-const goalText=(key,en)=>challenges[key].rule[en?1:0];
-const progress=(run,value)=>value+' / '+challenges[run.goal].target;
+const targetFor=run=>Number(run.rules44?.target??challenges[run.goal].target);
+function goalText({goal,rules44},en){
+  if(rules44){
+    const {target:n,minimum:m}=rules44;
+    switch(goal){
+      case 'score':return en?'Score '+m+'+ in '+n+' games':n+' 场得分达到 '+m+' 分';
+      case 'glass':return en?'Grab '+m+'+ rebounds in '+n+' games':n+' 场篮板达到 '+m+' 个';
+      case 'assist':return en?'Dish out '+n+' assists':'累计送出 '+n+' 次助攻';
+      case 'deep':return en?'Make '+n+' threes':'累计命中 '+n+' 记三分';
+      case 'disrupt':return en?'Combine for '+n+' steals and blocks':'抢断和盖帽合计 '+n+' 次';
+    }
+  }
+  return challenges[goal].rule[en?1:0];
+}
+const progress=(run,value)=>value+' / '+targetFor(run);
 function gameStat(goal,line,en){
   if(line===null)return en?'DNP':'未出场';
   if(line===undefined)return '…';
@@ -91,6 +142,7 @@ function gameStat(goal,line,en){
     case 'assist':return ast+(en?' AST':' 助');
     case 'deep':return threes+(en?' 3PM':' 三分');
     case 'disrupt':return stl+(en?' STL ':' 断 ')+blk+(en?' BLK':' 帽');
+    case 'triple':return pts+'/'+(orb+drb)+'/'+ast+(stl>=10||blk>=10?'/'+stl+'/'+blk:'');
     case 'double':return [pts+(en?' PTS':' 分'),(orb+drb)+(en?' REB':' 板'),ast+(en?' AST':' 助'),stl+(en?' STL':' 断'),blk+(en?' BLK':' 帽')].join(' · ');
     default:return '';
   }
@@ -109,8 +161,8 @@ export function challenge(w,run,en,records=[]){
   const available=!!availableGames(w,'win').length;
   if(!tally&&!last&&!available)return '';
   const badgeCount=new Set(records.filter(r=>r.success).map(r=>r.goal)).size;
-  const info=tally?goalTitle(run.goal,en)+' · '+(run.player?run.name+' · ':'')+goalText(run.goal,en):
-    last?goalTitle(last.goal,en)+' · '+(last.success?t('已解锁','Unlocked'):t('未达成','Missed'))+' · '+goalText(last.goal,en):
+  const info=tally?goalTitle(run.goal,en)+' · '+(run.player?run.name+' · ':'')+goalText(run,en):
+    last?goalTitle(last.goal,en)+' · '+(last.success?t('已解锁','Unlocked'):t('未达成','Missed'))+' · '+goalText(last,en):
     t('球队与球员挑战','Team & Player Challenges');
   const status=tally?tally.results.length+' / '+run.ids.length+t(' 场',' games')+' · '+(tally.pending.length?t('等待技术统计','Awaiting box scores'):t('目标进度 ','Progress ')+progress(run,tally.value)):
     last?last.results.at(-1).date+' · '+(last.name??last.club)+' · '+t('实际 ','Result ')+last.value:
@@ -120,13 +172,28 @@ export function challenge(w,run,en,records=[]){
     btn(t('成就 ','Badges ')+badgeCount+' / '+Object.keys(challenges).length,'challenge43','records')+
     '</div></div>'+(tally?resultStrip(run,tally.results,en):'')+'</section>';
 }
+function choice44(w,goal,en,rules44,earned=false){
+  const def=definition(goal),ready=availableGames(w,goal).length===def.games;
+  const duration=def.games+(en?(def.games===1?' game':' games'):' 场');
+  return '<button class="choice43" data-action="goal" data-value="'+goal+'"'+(ready?'':' disabled')+'><span><strong>'+
+    (earned?'★ ':'')+esc(goalTitle(goal,en))+'</strong><small>'+esc(goalText({goal,rules44},en))+'</small></span><b>'+
+    (ready?duration:en?'Unavailable':'场次不足')+'</b></button>';
+}
+export function playerChoices44(w,p,en,records=[]){
+  if(!p)return '';
+  const profile=playerProfile44(w,p);
+  const labels=profile?[p.pos,profile.ovr?'OVR '+profile.ovr:'',profile.label[en?1:0]].filter(Boolean):[];
+  const goals=profile?.goals??{score:null,glass:null,assist:null,deep:null,disrupt:null,double:null};
+  return '<small class="goalProfile44">'+esc(labels.join(' · '))+'</small>'+
+    Object.entries(goals).map(([key,rules])=>choice44(w,key,en,rules,records.some(r=>r.player===p.id&&r.goal===key&&r.success))).join('');
+}
 export function challengeSheet(w,book,mode,en){
   const t=(zh,eng)=>en?eng:zh;
   const wrap=content=>'<section class="challengeSheet43" data-raw>'+content+'</section>';
   if(mode==='records'){
     const history=book.records.map(r=>{
       const start=r.results[0].date,end=r.results.at(-1).date;
-      const recap=[r.club,start===end?start:start+' – '+end,r.name,goalText(r.goal,en),t('实际 ','Result ')+r.value].filter(Boolean).join(' · ');
+      const recap=[r.club,start===end?start:start+' – '+end,r.name,goalText(r,en),t('实际 ','Result ')+r.value].filter(Boolean).join(' · ');
       const wins=r.results.filter(g=>g.margin>0).length;
       const summary=wins+'–'+(r.results.length-wins)+' · '+t('净胜分 ','Point differential ')+plus(r.results.reduce((sum,g)=>sum+g.margin,0));
       const report=r.results.map(g=>g.rival+' '+plus(g.margin)+(r.player?' ('+gameStat(r.goal,r.lines[g.id],en)+')':'')).join('  ');
@@ -147,23 +214,20 @@ export function challengeSheet(w,book,mode,en){
         t('失分 ','Allowed ')+r.allowed;
       return '<div class="game43">'+btn(r.date+' · '+r.rival+' '+plus(r.margin),'box',r.id,'name')+'<span>'+esc(details)+'</span></div>';
     }).join('');
-    return wrap('<h2>'+esc(goalTitle(run.goal,en)+(run.name?' · '+run.name:''))+'</h2><p>'+esc(goalText(run.goal,en))+' · '+progress(run,tally.value)+'</p>'+
-      '<progress value="'+Math.max(0,tally.value)+'" max="'+challenges[run.goal].target+'"></progress><p>'+t('已赛 ','Played ')+tally.results.length+' / '+run.ids.length+t(' 场，全部完赛后结算。',' games. Awards are settled after the final game.')+'</p>'+rows+
+    return wrap('<h2>'+esc(goalTitle(run.goal,en)+(run.name?' · '+run.name:''))+'</h2><p>'+esc(goalText(run,en))+' · '+progress(run,tally.value)+'</p>'+
+      '<progress value="'+Math.max(0,tally.value)+'" max="'+targetFor(run)+'"></progress><p>'+t('已赛 ','Played ')+tally.results.length+' / '+run.ids.length+t(' 场，全部完赛后结算。',' games. Awards are settled after the final game.')+'</p>'+rows+
       (tally.pending.length?btn(t('重新读取技术统计','Retry box scores'),'challenge43','retry'):'')+btn(t('成就与挑战记录','Badges & History'),'challenge43','records'));
   }
   const players=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active').sort((a,b)=>b.currentOverall-a.currentOverall);
-  const choices=player=>Object.entries(challenges).filter(([,def])=>!!def.player===player).map(([key,def])=>{
-    const ready=availableGames(w,key).length===def.games&&(!player||players.length);
-    return '<button class="choice43" data-action="goal" data-value="'+key+'"'+(ready?'':' disabled')+'><span><strong>'+esc(goalTitle(key,en))+'</strong><small>'+esc(goalText(key,en))+'</small></span><b>'+
-      (ready?def.games+t(' 场',def.games===1?' game':' games'):t('场次不足','Unavailable'))+'</b></button>';
-  }).join('');
-  return wrap('<h2>'+t('选择挑战','Choose a Challenge')+'</h2><p>'+t('点击目标即锁定接下来的常规赛场次，客场挑战仅计客场。全部完赛后结算，达成即可解锁同名成就。','Select a goal to lock in upcoming regular-season games. Road Warriors counts away games only. Complete the set to earn the matching badge.')+'</p>'+
-    '<div class="choices43"><section><h3>'+t('球队挑战','Team Challenges')+'</h3>'+choices(false)+'</section><section><h3><label for="challengePlayer43">'+t('个人挑战','Player Challenges')+'</label>'+
-    '<select id="challengePlayer43">'+players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></h3>'+choices(true)+'</section></div>'+
+  const games=w.schedule.filter(g=>regular(w,g)&&!g.score);
+  const left=games.length+t(' 场待赛',' remaining')+' · '+games.filter(g=>g.away===w.club).length+t(' 个客场',' away');
+  return wrap('<h2>'+t('选择挑战','Choose a Challenge')+'</h2><p>'+t('个人目标按位置、职责、能力和本季表现推荐。选择后锁定要求及接下来的常规赛，全部完赛后结算。★ 表示已达成。','Player goals reflect position, role, ratings and form. Choosing a goal locks its target and upcoming regular-season games. Badges are awarded after the set. ★ means earned.')+'</p>'+
+    '<div class="choices43"><section><h3>'+t('球队挑战','Team Challenges')+'</h3><small class="goalProfile44">'+esc(w.club+' · '+left)+'</small>'+Object.keys(challenges).filter(key=>!challenges[key].player).map(key=>choice44(w,key,en,null,book.records.some(r=>r.goal===key&&r.success))).join('')+'</section><section><h3><label for="challengePlayer43">'+t('个人挑战','Player Challenges')+'</label>'+
+    '<select id="challengePlayer43">'+players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></h3><div id="playerChoices44" aria-live="polite">'+playerChoices44(w,players[0],en,book.records)+'</div></section></div>'+
     '<small>'+t('个人挑战仅计该球员为本队取得的数据，缺阵仍占场次。记录保存在本机当前时间线，不改变比赛或能力值。','Only stats for your team count. Missed games still use a slot. Challenges stay on this device and timeline and have no effect on ratings or results.')+'</small>');
 }
 export function simpleLink(id,page){
-  return page===id||['dashboard','roster','coaching','draft','game','standings','market','inbox','universes'].includes(id);
+  return page===id||['dashboard','roster','coaching','draft','game','standings','market','inbox','goat45','universes'].includes(id);
 }
 function badgeSettings(w,en){
   const t=(zh,eng)=>en?eng:zh;

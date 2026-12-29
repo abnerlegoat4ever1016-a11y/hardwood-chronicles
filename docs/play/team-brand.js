@@ -1,4 +1,4 @@
-import {clubLogos} from './team-logos.js?v=0.9.18.43';
+import {clubLogos} from './team-logos.js?v=0.9.18.46';
 
 const teamName={CLE:'骑士',ATL:'老鹰',BOS:'凯尔特人',CHA:'山猫',CHI:'公牛',DAL:'小牛',DEN:'掘金',DET:'活塞',GSW:'勇士',HOU:'火箭',IND:'步行者',LAC:'快船',LAL:'湖人',MEM:'灰熊',MIA:'热火',MIL:'雄鹿',MIN:'森林狼',NJN:'篮网',NOH:'黄蜂',NYK:'尼克斯',ORL:'魔术',PHI:'76人',PHO:'太阳',POR:'开拓者',SAC:'国王',SAS:'马刺',SEA:'超音速',TOR:'猛龙',UTA:'爵士',WAS:'奇才'};
 export const team=id=>Object.hasOwn(teamName,id)?teamName[id]:id;

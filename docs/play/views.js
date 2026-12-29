@@ -1,18 +1,18 @@
-import {portraits} from './portrait-credits.js?v=0.9.18.43';
-import {ageText} from './age41.js?v=0.9.18.43';
-import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.43';
-import {isEnglish} from './locale.js?v=0.9.18.43';
-import {detailedScouting} from './detailed-scouting.js?v=0.9.18.43';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.43';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.43';
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.43';
-import {findDirectoryPlayers,eligibleForComparison} from './player-search.js?v=0.9.18.43';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.43';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.43';
+import {portraits} from './portrait-credits.js?v=0.9.18.46';
+import {ageText} from './age41.js?v=0.9.18.46';
+import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.46';
+import {isEnglish} from './locale.js?v=0.9.18.46';
+import {detailedScouting} from './detailed-scouting.js?v=0.9.18.46';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.46';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.46';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.46';
+import {findDirectoryPlayers,eligibleForComparison} from './player-search.js?v=0.9.18.46';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.46';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.46';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
-import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.43';
+import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.46';
 export {team,clubDisplay,clubMark};
 function teamBadge(w,id){
   return '<span class="team-label">'+clubMark(w,id)+esc(clubDisplay(w,id).nickname)+'</span>';
@@ -75,7 +75,7 @@ export function dashboard(w,{en=isEnglish(),simple=false,sprint='',receipt=null}
   const opener=w.schedule[0]?.date??w.calendar?.open;
   const camp=!!(w.market&&w.phase==='regular'&&!w.cursor&&!w.live&&opener);
   const min=w.year>=2017?14:12,short=Math.max(0,min-team.length);
-  const limited=(p,date)=>p.unavailable||p.health?.injury?.returnOn>date||w.live?.medical?.out?.[p.id];
+  const limited=(p,date)=>p.unavailable||p.health?.injury?.returnOn>date||w.live?.medical?.out?.[p.id]||p.absence44?.returnOn>date||p.suspension44?.remaining>0;
   const healthy=team.filter(p=>!limited(p,opener)).length;
   const own=g=>g.home===w.club||g.away===w.club;
   const next=w.schedule.slice(w.cursor).find(g=>own(g)&&!g.score);
@@ -162,7 +162,7 @@ export function dashboard(w,{en=isEnglish(),simple=false,sprint='',receipt=null}
     preview=[t('球队日程','Team calendar'),seasonLabel(w),t('本队暂无待赛场次。','No upcoming games scheduled.'),calendar+center];
   }
   const office='<div data-whole38 class="office40"><b>'+t('老板办公室','Owner’s office')+'</b>'+
-    (delegation&&!(camp&&!gm&&(short||healthy<8))?authority():'')+nav(t('医疗报告','Injuries')+' · '+team.filter(p=>limited(p,w.date)).length,'injuries')+
+    (delegation&&!(camp&&!gm&&(short||healthy<8))?authority():'')+nav(t('伤病与缺席','Availability')+' · '+team.filter(p=>limited(p,w.date)).length,'injuries')+
     (simple?'':nav(t('管理简报','Briefing'),'dialogue')+nav(t('联盟消息','Inbox'),'inbox'))+
     btn(t('新建宇宙 · 选择球队','New universe · Choose team'),'new')+nav(t('切换时间线','Switch timeline'),'universes')+'</div>';
   const recent=last.length?'<div data-whole38 class="results40"><b>'+t('近期赛果','Recent results')+'</b>'+last.map(g=>btn(g.away+' '+g.score[1]+' – '+g.score[0]+' '+g.home,'box',g.id)).join('')+'</div>':'';
@@ -501,7 +501,7 @@ export function profile(w,p) {
   })):'';
   return '<div class="directory-heading">'+playerAvatar(p)+gradeBadge(w,p)+'<div><div class="eyebrow">球员档案</div><h2>'+
     esc(p.name)+'</h2>'+tag(playerPositions(p))+' &nbsp; '+esc(team(p.team)??'未签约')+' · '+status[p.status]+portraitCredit(p)+'</div></div><div data-player-positions>'+profilePositions(w,p)+'</div>'+
-  playerAverages(w,p)+gradeDetails(p)+(w.simulationRules>=13&&p.practice?.year===w.year&&p.practice.log?.length?
+  otherAbsenceNote44(w,p)+playerAverages(w,p)+gradeDetails(p)+(w.simulationRules>=13&&p.practice?.year===w.year&&p.practice.log?.length?
     '<details><summary>'+dual('本季专项训练','Individual workouts this season')+' · '+p.practice.used+'</summary>'+practiceLog(p)+'</details>':'')+resume+playerStyle(w,p)+
   '<p class="sub">年龄 '+esc(ageText(p,isEnglish()))+(p.health?' · 近期负荷 '+p.health.load+' / 145'+
     (p.health.injury?.returnOn>w.date?' · '+(unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+esc(p.health.injury.returnOn)+(p.health.injury.openingEstimate?'（开局伤情的模拟估计）':''):''):'')+'</p>'+
@@ -625,7 +625,7 @@ function tacticalDirectives(w,plan,available,rival,postseason){
     boardTable(['对手球员','位置',...heading('reg39'),...(showPost?heading('post39'):[]),dual('主特征','Primary trait'),dual('副特征','Secondary trait'),'首选防守人','备用防守人',dual('优先级','Priority')],targets.map(p=>{
       const row=plan.matchups?.find(m=>m.target===p.id)??(plan.assignment?.target===p.id?{primary:plan.assignment.defender}:null);
       const pick=(name,label,items,value)=>'<td><select name="'+name+'" aria-label="'+esc(p.name+' · '+label)+'">'+options(items,value??'')+'</select></td>';
-      return '<tr data-match-target="'+esc(p.id)+'"><td>'+player(p)+(p.health?.injury?.returnOn>w.date?small((unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+p.health.injury.returnOn):'')+
+      return '<tr data-match-target="'+esc(p.id)+'"><td>'+player(p)+otherAbsenceNote44(w,p)+(p.health?.injury?.returnOn>w.date?small((unavailableUntil(w,p)?'预计复出 ':'带伤出场，预计恢复 ')+p.health.injury.returnOn):'')+
         '</td><td>'+esc(p.pos)+'</td>'+matchupStats(w.season?.[p.id],'reg39')+(showPost?matchupStats(w.post?.[p.id],'post39'):'')+
         opponentTraits(p,w.season?.[p.id])+pick('matchPrimary',dual('首选防守人','Primary defender'),matchOptions,row?.primary)+
         pick('matchSecondary',dual('备用防守人','Backup defender'),matchOptions,row?.secondary)+
@@ -737,7 +737,7 @@ export function governancePanel(w){
   const styles={balanced:'均衡',spaced:'拉开空间',inside:'内线进攻',defense:'重视防守'};
   const rows=Object.keys(roles).map(key=>{
     const a=o[key];
-    return tr([roles[key],styles[a.style],a.competence>.72?'强':a.competence>.56?'中':'发展中',
+    return tr([key==='coach'&&a.name?btn(a.name,'bench44',w.club,'name'):roles[key],styles[a.style],a.competence>.72?'强':a.competence>.56?'中':'发展中',
       a.trust<.4?'紧张':a.trust>.7?'稳固':'一般',a.security<.45?'不稳':'稳定',
       key==='owner'?'—':w.live?'比赛结束后可更换':w.phase==='complete'?'进入下一季可更换':w.phase==='leagueVote'?'完成联盟表决后可更换':btn('更换','fireRole',key)]);
   });
@@ -794,7 +794,7 @@ function awardsPanel(w,awards){
   const rows=Object.entries(awards).flatMap(([key,entries])=>{
     const squads=Array.isArray(entries[0])?entries:[entries];
     return squads.filter(s=>s.length).map((s,i)=>tr([awardNames[key],squads.length>1?'第 '+(i+1)+' 阵':'—',s.map(x=>
-      key==='coach'?esc(team(x.team)+' · 第 '+x.coachGeneration+' 任模拟教练'):player(w.players[x.id])).join(' · ')]));
+      key==='coach'?esc(team(x.team)+' · '+(x.coachName??('第 '+x.coachGeneration+' 任模拟教练'))):player(w.players[x.id])).join(' · ')]));
   });
   if(!rows.length)return '';
   return '<div class="section">'+card('赛季奖项',table(['奖项','阵容','球员'],rows))+'</div>';
@@ -887,6 +887,67 @@ function unavailableUntil(w,p){
   const injury=w.live?.medical?.injuries?.find(item=>item.id===p.id)??p.health?.injury;
   return injury?.returnOn>w.date&&!['limited','continue'].includes(injury.decision)?injury.returnOn:null;
 }
+function absenceLabel44(item,atTip=false){
+  if(item.kind==='suspension'){
+    const n=item.remaining;
+    if(atTip)return dual('禁赛 · 开场时还剩 '+n+' 场','Suspended · '+n+(n===1?' game':' games')+' left at tipoff');
+    return dual('禁赛 · 剩余 '+n+' 场','Suspended · '+n+(n===1?' game':' games')+' left');
+  }
+  return (item.kind==='cold'?dual('感冒','Cold'):dual('个人原因','Personal reasons'))+
+    dual(' · 预计归队 ',' · Expected back ')+item.returnOn;
+}
+function callLabel44(w,event){
+  const name=id=>w.players[id]?.name??id??'—';
+  const type=event.kind==='technical'?dual('技术犯规','Technical foul'):
+    event.kind==='flagrant1'?dual('一级恶意犯规','Flagrant 1'):dual('二级恶意犯规','Flagrant 2');
+  const n=event.suspension;
+  return [name(event.id),type,event.ejected&&dual('驱逐出场','Ejected'),
+    n>0&&dual('追加禁赛 '+n+' 场',n+'-game suspension'),
+    event.shooter&&name(event.shooter)+' '+dual('罚球 ','FT ')+event.made+'/'+event.attempts,
+    event.kind!=='technical'&&dual('罚球队保留球权','Shooting team keeps possession')].filter(Boolean).join(' · ');
+}
+function disciplineText44(w,g,entry){
+  const call=g.discipline44?.events?.[entry.discipline44];
+  return call?callLabel44(w,call):entry.text;
+}
+function disciplineRow44(stamp,text){
+  return '<div class="conductRow44"><time>'+esc(stamp)+'</time><span>'+esc(text)+'</span></div>';
+}
+function otherAbsence44(w,p,today){
+  const live=w.live?.discipline44?.absences?.[p.id];
+  const absence=live??(p.absence44?.returnOn>today?p.absence44:null);
+  const suspension=p.suspension44?.remaining>0&&absence?.kind!=='suspension'?p.suspension44:null;
+  return [absence,suspension].filter(Boolean).map(item=>absenceLabel44(item)).join(' · ');
+}
+function otherAbsenceNote44(w,p){
+  const text=w.live?.discipline44?.ejected?.[p.id]?dual('本场已驱逐','Ejected from this game'):otherAbsence44(w,p,w.live?.date??w.date);
+  return text?'<small data-raw class="disciplineCall44">'+esc(text)+'</small>':'';
+}
+function disciplineReport44(w,today){
+  const active=Object.values(w.players).filter(p=>w.teams[p.team]&&p.status!=='retired').flatMap(p=>{
+    const text=otherAbsence44(w,p,today);
+    return text?[{p,text}]:[];
+  }).sort((a,b)=>a.p.team.localeCompare(b.p.team)||a.p.name.localeCompare(b.p.name));
+  const rows=items=>items.map(({p,text})=>'<div class="conductRow44"><b>'+esc(p.team)+'</b><span>'+player(p)+' · '+esc(text)+'</span></div>').join('');
+  const own=active.filter(row=>row.p.team===w.club),others=active.filter(row=>row.p.team!==w.club);
+  const recent=(w.discipline44?.history??[]).slice(-12).reverse();
+  if(!active.length&&!recent.length)return '';
+  return '<section class="card conduct44" data-raw><div class="panelhead"><h2>'+dual('其他缺席与纪律','Absences & Discipline')+'</h2></div>'+
+    (own.length?rows(own):'<small>'+dual('本队没有其他缺席。','No other absences on your team.')+'</small>')+
+    (others.length?'<details><summary>'+dual('其他球队缺席','Other teams')+' · '+others.length+'</summary>'+rows(others)+'</details>':'')+
+    (recent.length?'<details><summary>'+dual('近期缺席与判罚','Recent absences and fouls')+' · '+recent.length+'</summary>'+
+      recent.map(e=>disciplineRow44(e.date+' · '+e.team,e.returnOn?(w.players[e.id]?.name??e.id)+' · '+absenceLabel44(e):callLabel44(w,e))).join('')+'</details>':'')+'</section>';
+}
+function gameConduct44(w,g){
+  const {events=[],absences={}}=g.discipline44??{};
+  const out=Object.values(absences);
+  if(!events.length&&!out.length)return '';
+  const summary=[out.length&&dual('缺席 ','Out ')+out.length,events.length&&dual('判罚 ','Calls ')+events.length,
+    events.some(e=>e.ejected)&&dual('驱逐 ','Ejected ')+events.filter(e=>e.ejected).length].filter(Boolean).join(' · ');
+  return '<details data-raw class="gameConduct44"'+(g.done?' open':'')+'><summary>'+dual('缺席与纪律','Absences & Discipline')+' · '+summary+'</summary>'+
+    out.map(e=>disciplineRow44(e.team,(w.players[e.id]?.name??e.id)+' · '+absenceLabel44(e,true))).join('')+
+    events.map(e=>disciplineRow44(e.team+' · '+period40(e.period)+' '+clock40(e.clock),callLabel44(w,e))).join('')+'</details>';
+}
 export function injuryCenter(w,sort='grade'){
   const today=w.live?.date??w.date;
   const live=new Map((w.live?.medical?.injuries??[]).map(injury=>[injury.id,injury]));
@@ -922,7 +983,7 @@ export function injuryCenter(w,sort='grade'){
     (sort==='team'?'<b>'+esc(k)+' · '+esc(team(k))+'</b>':badge(k))+' <strong>'+list.length+'</strong>'+
     '<span>最晚预计复出 · '+esc(list.map(x=>x.injury.returnOn).sort().at(-1))+'</span></summary>'+report(list)+'</details>').join('');
   return head('伤病中心',esc(today))+summary+card('我方伤病 · '+own.length,own.length?report(own,true):empty('当前没有伤停球员'))+
-    card('其他球队 · '+others.length,grouped||empty('当前没有伤停球员'),switcher);
+    disciplineReport44(w,today)+card('其他球队 · '+others.length,grouped||empty('当前没有伤停球员'),switcher);
 }
 export function medicalSummary(w){
   const rows=Object.values(w.players).filter(p=>p.team===w.club&&unavailableUntil(w,p));
@@ -951,7 +1012,7 @@ export function interruptBanner(w){
   return card('时间推进已暂停',list(next.date,esc(next.detail),interruptionNames[next.kind])+
     '<div class="controls">'+btn('确认事件','acknowledge','','btn')+btn('查看设置','inboxSettings')+'</div>');
 }
-import {eventPanel} from './event-log.js?v=0.9.18.43';
+import {eventPanel} from './event-log.js?v=0.9.18.46';
 export function inbox(w,filters={}) {
   const league=w.league;
   const form=league?card('时间中断条件','<form id="interruptForm"><div class="controls">'+
@@ -1268,7 +1329,7 @@ function possessionReport(w,g){
   const report=g.playByPlay,name=id=>esc(w.players[id]?.name??id??'—');
   const time=clock40;
   if(!report)return '<details><summary>归档回合记录</summary><p class="sub">完整回合与关键时段数据未归档。下方仅显示存档中保留的事件。</p>'+
-    (g.log??[]).map(e=>list(period40(e.period)+' '+time(e.clock),e.text,score40(g,e.score))).join('')+'</details>';
+    (g.log??[]).map(e=>list(period40(e.period)+' '+time(e.clock),disciplineText44(w,g,e),score40(g,e.score))).join('')+'</details>';
   const originLabels=Object.fromEntries(shotOrigins.map(([id,zh])=>[id,zh]));
   const playNames={putback:'补篮',drive:'突破',driveKick:'突破分球',swing:'转移球',pickRoll:'挡拆',post:'低位',pullUp:'运球投篮',highPost:'高位策应'};
   const intentNames={drain:'耗尽时间',protect:'保护球权',chaseThree:'追三分',quickTwo:'快速两分',lastShot:'保留最后一攻',create:'组织进攻'};
@@ -1302,7 +1363,8 @@ function possessionReport(w,g){
             a.contact!=null?'接触风险修正 '+(a.contact/10).toFixed(1)+'%':null,a.injury?'伤退 '+name(a.injury):null].filter(Boolean).join(' · ');
           const defenders=[a.defender?name(a.defender):'—',a.contester&&a.contester!==a.defender?name(a.contester):null].filter(Boolean).join(' / ');
           const foul=a.foul?'<small>犯规 '+name(a.foul)+' → '+name(a.target)+'</small>':'';
-          const result=[playNames[a.play],zones[a.zone],outcomes[a.outcome],a.freeAttempts?a.points+'/'+a.freeAttempts+' FT':null].filter(Boolean).join(' · ');
+          const call=g.discipline44?.events?.[a.discipline44];
+          const result=call?'<span data-raw class="disciplineCall44">'+esc(callLabel44(w,call))+'</span>':[playNames[a.play],zones[a.zone],outcomes[a.outcome],a.freeAttempts?a.points+'/'+a.freeAttempts+' FT':null].filter(Boolean).join(' · ');
           const lineup=report.lineups[a.lineup]??[];
           const changes=a.substitutions?g.substitutions.slice(...a.substitutions).map(s=>
             '<div>'+name(s.out)+' → '+name(s.in)+' · '+esc(substitutions[s.reason]??s.reason)+'</div>').join(''):'';
@@ -1317,7 +1379,9 @@ function possessionReport(w,g){
     if(Math.abs(minutes-target)<5)return [];
     const reasons=[...new Set(g.substitutions.filter(row=>[row.in,row.out].includes(id)).map(row=>substitutions[row.reason]))];
     if(g.box[id]?.pf>=6)reasons.unshift('犯满');
-    if(g.medical.injuries.some(row=>row.id===id))reasons.unshift('伤退');
+    if(g.medical?.injuries?.some(row=>row.id===id))reasons.unshift('伤退');
+    if(g.discipline44?.ejected?.[id])reasons.unshift(dual('驱逐出场','Ejected'));
+    if(g.discipline44?.absences?.[id])reasons.unshift(esc(absenceLabel44(g.discipline44.absences[id],true)));
     return [tr([name(id),target,minutes.toFixed(1),reasons.filter(Boolean).join(' · ')||'—'])];
   })):[];
   return summary+(deviations.length?'<details><summary>目标分钟偏差</summary>'+table(['球员','目标分钟','实际分钟','记录的换人因素'],deviations)+'</details>':'')+
@@ -1350,13 +1414,14 @@ export function boxView(w,g,{justPlayed=false}={}) {
       return '<h3>'+label(code)+'</h3>'+stats(entries,false);
     }).join('')+tactics+tacticalBox(w,g)+possessionReport(w,g);
   }
-  const box='<h3>归档首发阵容</h3>'+table(['球队',...slots.map((_,i)=>i+1)],starters)+
+  const conduct=gameConduct44(w,g);
+  const box=conduct+'<h3>归档首发阵容</h3>'+table(['球队',...slots.map((_,i)=>i+1)],starters)+
     sorted.map(code=>'<h3>'+label(code)+'</h3>'+stats(Object.entries(g.box).filter(([id,s])=>teamOf(id)===code&&s.sec).sort((a,b)=>b[1].pts-a[1].pts))).join('')+
     (unassigned.length?'<h3>球队未核验</h3>'+stats(unassigned):'');
   const roles=tacticalBox(w,g),replay=possessionReport(w,g);
   if(g.done&&!g.exhibition){
     const panels=[['box',dual('全场数据','Box score'),box],['tactics',dual('战术分析','Tactics'),tactics+roles],
-      ['replay',dual('逐回合记录','Play-by-play'),replay]].filter(([, ,html])=>html);
+      ['replay',dual('逐回合记录','Play-by-play'),conduct+replay]].filter(([, ,html])=>html);
     return recap40(w,g,teamOf,justPlayed)+'<div class="recap-tabs" data-raw>'+
       panels.map(([key,title])=>'<button data-action="recapTab" data-value="'+key+'" aria-controls="recap-'+key+'" aria-pressed="false">'+title+'</button>').join('')+'</div>'+
       panels.map(([key,,html])=>'<section class="recap-panel" id="recap-'+key+'" hidden>'+html+'</section>').join('');
@@ -1386,15 +1451,15 @@ function liveDesk39(w,g,controls){
     const slots=['PG','SG','SF','PF','C'];
     const rows=(g.five?.[i]??[]).map((id,k)=>{
       const z=g.box[id]??{},out=g.medical?.out?.[id];
-      return tr([slots[k],player(w.players[id])+(out?'<em>'+dual('伤退','Out')+'</em>':''),z.pts??0,(z.orb??0)+(z.drb??0),z.ast??0]);
+      return tr([slots[k],player(w.players[id])+(out?'<em>'+(g.discipline44?.ejected?.[id]?dual('驱逐','Ejected'):dual('伤退','Out'))+'</em>':''),z.pts??0,(z.orb??0)+(z.drb??0),z.ast??0]);
     });
     return '<section><h3>'+teamBadge(w,team)+'</h3>'+table(['',dual('球员','Player'),'PTS','REB','AST'],rows)+'</section>';
   };
-  const log=g.log?.length?g.log.slice(-24).reverse().map(e=>'<li><div><time>'+period(e.period)+' · '+time(e.clock)+'</time><b>'+esc(e.team)+'</b><strong>'+e.score[1]+' – '+e.score[0]+'</strong></div><p>'+esc(e.text)+'</p></li>').join(''):'<li>'+dual('等待开球','Waiting for tipoff')+'</li>';
+  const log=g.log?.length?g.log.slice(-24).reverse().map(e=>'<li><div><time>'+period(e.period)+' · '+time(e.clock)+'</time><b>'+esc(g.discipline44?.events?.[e.discipline44]?.team??e.team)+'</b><strong>'+e.score[1]+' – '+e.score[0]+'</strong></div><p'+(e.discipline44!=null?' data-raw class="disciplineCall44"':'')+'>'+esc(disciplineText44(w,g,e))+'</p></li>').join(''):'<li>'+dual('等待开球','Waiting for tipoff')+'</li>';
   const heading=dual('比赛现场','Live game');
   const tools='<div class="live-links39">'+(w.phase==='playoffs'?btn(dual('返回季后赛','Playoffs'),'nav','playoffs'):'')+btn(dual('战报与日程','Schedule & results'),'gameExtras39')+btn(dual('技术统计与复盘','Box score & analysis'),'matchStats39')+'</div>';
   return '<div class="live39"><section class="card court39"><div class="panelhead"><h2>'+heading+'</h2>'+tools+'</div>'+
-    score+alert+'<div class="live-units39" data-local39>'+periods+'<div class="onfloor39">'+order.map(unit).join('')+'</div></div>'+
+    score+alert+'<div class="live-units39" data-local39>'+periods+gameConduct44(w,g)+'<div class="onfloor39">'+order.map(unit).join('')+'</div></div>'+
     controls+'</section><section class="card events39"><div class="panelhead"><h2>'+dual('回合记录','Play-by-play')+'</h2><small>'+esc(g.away)+' – '+esc(g.home)+'</small></div><ol tabindex="0" data-local39>'+log+'</ol></section></div>';
 }
 export function game(w,extras=false) {
@@ -1636,7 +1701,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.43';
+import {sets,shells,lineupPreview,playBreakdown,playbookHint} from './playbook.js?v=0.9.18.46';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',

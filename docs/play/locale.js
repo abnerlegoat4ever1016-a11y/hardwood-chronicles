@@ -314,6 +314,7 @@ NBA 总决赛|NBA Finals
 建立退役系统分支|Create branch with retirement decisions
 退役系统已启用|Retirement decisions enabled
 讨论退役计划|Discuss retirement plans
+GOAT 追逐|GOAT Chase
 LeBron 生涯|LeBron’s Career
 平行宇宙管理|Manage timelines
 平行宇宙|Universes
@@ -1190,6 +1191,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 退役球星训练营 · 大梦|Legends Camp · Hakeem Olajuwon
 低位脚步与篮下终结|Post footwork and finishing at the rim
 已达训练上限|Training limit reached
+感冒或个人原因缺席|Out due to illness or personal reasons
 暂不可练|Unavailable
 退役球星训练营 · 魔术师|Legends Camp · Magic Johnson
 转换推进与传球视野|Pushing the pace and finding the open man
@@ -2248,6 +2250,11 @@ const originals=new WeakMap();
 // Translate sentences with variable data before looking up individual terms.
 function phrases(value){
   return value
+    .replace(/ 对执教方式不满，请求交易。/g,' requested a trade over a disagreement with the coaching staff.')
+    .replace(/ 的经纪人主动接洽，希望加入战绩和氛围俱佳的球队。/g,"'s agent reached out about joining a winning team with a strong locker room.")
+    .replace(/ 教练 (辞职|离任)，([^。]+) 接任。/g,(_,v,name)=>' head coach '+(v==='辞职'?'resigned':'departed')+'. '+name+' takes over.')
+    .replace(/ (感冒|因个人原因缺席)，预计 (\d{4}-\d{2}-\d{2}) 归队。/g,(_,kind,date)=>' is out '+(kind==='感冒'?'with a cold':'for personal reasons')+'. Expected back on '+date+'.')
+    .replace(/ 被驱逐出场(?:，追加禁赛 (\d+) 场)?。/g,(_,n)=>' was ejected'+(n?' and received a '+n+'-game suspension':'')+'.')
     .replace(/揭幕前请登记至少 (\d+) 名球员/g,'Opening-night roster minimum: $1 players')
     .replace(/常规赛开赛需要 (\d+)–15 人（至少 8 人可出赛），请在自由市场完成名单/g,'needs $1–15 players on opening night, with at least eight available. Complete the roster in free agency.')
     .replace(/(\d{4}) 年 (\d+) 分钟/g,'$1 · $2 min')
