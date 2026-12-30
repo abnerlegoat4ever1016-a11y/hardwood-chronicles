@@ -1,0 +1,61 @@
+/* The schedule stays mounted in its existing column throughout a simulation. */
+#main .run64{min-width:0;overflow:visible;cursor:progress;font-variant-numeric:tabular-nums}
+#main .run64 .season-grid{margin:0}
+#main .run64 .season-grid>.controls{
+ min-height:31px;padding:4px 0;display:flex;align-items:center;gap:9px;
+ font-weight:700;font-size:14px;color:var(--navy)
+}
+.run64 .season-grid>.controls:before,.status64:before{
+ content:"";display:inline-block;width:8px;height:8px;background:var(--wine);border-radius:50%;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--wine) 13%,transparent)
+}
+#main .run64 .cal-days button:disabled{cursor:progress;opacity:1;filter:none}
+#main .run64 .cal-days button[aria-current]{outline:2px solid var(--wine);outline-offset:-2px}
+#main .run64 .cal-days .final{background:#88959b;box-shadow:none}
+#main .run64 .cal-days .fixture{background:#ba344e}
+#main .run64 .cal-days .settled64 .final{animation:settle64 340ms ease-out}
+#main .run64 .season-grid .cal-detail{
+ display:flex;font-weight:650;color:var(--navy);background:color-mix(in srgb,var(--club-primary) 6%,var(--paper,#fff));
+ padding:7px 10px;border-radius:6px;letter-spacing:.015em;min-height:28px;font-size:13px
+}
+#main .run64.compact64{align-self:stretch;align-content:center;overflow:auto;min-height:0;padding:10px 14px}
+#main .compact64 .cal-days button{min-height:29px;line-height:1.1;padding:4px;font-size:12px}
+#main .compact64 .cal-days .opponent38{font-size:10px;font-style:normal}
+#main .compact64 .cal-days span{margin:0 0 0 2px;display:inline-flex}
+#main .compact64 .cal-days .fixture,#main .compact64 .cal-days .final{width:5px;height:5px}
+#main .compact64 .cal-key{font-size:11px;margin:3px 0}
+#main .status64{margin-inline:auto;font-weight:650;font-size:13px;color:var(--navy)}
+#main .status64:before{margin-right:8px}
+@keyframes settle64{0%{transform:scale(1.65)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#main .run64 .cal-days .settled64 .final{animation:none}}
+#main .confirm64{padding:8px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;font-size:13px}
+#main .confirm64~.controls{display:none!important}
+#main .confirm64 .controls{margin:0;display:flex;gap:6px}
+#main .confirm64 button{min-height:32px;padding:5px 10px}
+#dialog[data-kind=resume64]{width:min(430px,93vw);border-radius:16px;padding:0;border:1px solid var(--line);overflow:auto}
+.resume64{padding:28px;border-top:4px solid var(--wine);font-size:15px;color:var(--navy)}
+.resume64 small{font-weight:600;color:var(--muted);letter-spacing:.04em}
+.resume64 h2{font-size:21px;border:0;margin:12px 0}
+.resume64 p{margin-block:8px}
+.resume64 .controls{justify-content:flex-end;margin:24px 0 0;gap:10px}
+
+/* During a resumed run the calendar takes priority over the play log. */
+#main .live39:has(>.run64){grid-template-columns:repeat(2,minmax(0,1fr))}
+#main .live39:has(>.run64) .score+.panelhead{margin-top:18px}
+#main[data-route=game] .live39 .compact64 .cal-days button{
+ min-height:32px;height:clamp(32px,calc((var(--desk-room,500px) - 216px) / 6),78px);
+ padding:3px;font-size:13px
+}
+#main .live39 .compact64 .season-grid>.controls{margin:0;padding:3px 0;border:none}
+#main .live39 .compact64 .opponent38{margin:0;color:var(--navy);font-size:11px}
+@media(max-width:840px){
+  #main .live39:has(>.run64){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #main .live39:has(>.run64)>.court39{display:none}
+  #main .live39>.compact64{padding:10px}
+  #main .live39 .compact64 .season-grid>.controls{font-size:12px}
+}
+@media(max-height:620px){
+  #main .compact64 .cal-key{display:none}
+  #main[data-route=game] .live39 .compact64 .cal-days button{min-height:22px;height:clamp(22px,6vh,32px);padding:1px;font-size:11px}
+  #main .compact64 .season-grid .cal-detail{padding:3px 5px;font-size:11px}
+}

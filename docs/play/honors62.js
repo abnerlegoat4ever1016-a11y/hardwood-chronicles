@@ -2,7 +2,7 @@
 const priority=[
   'mvp','fmvp','champion','allNBA1','dpoy','hall','pts','allNBA2','allNBA3',
   'allDefense1','roy','allDefense2','ast','reb','blk','stl','sixth','mip',
-  'allStarMvp','allStar','allRookie1','allRookie2','jersey','weekly'
+  'allStarMvp','allStar','allRookie1','allRookie2','jersey','monthly','rookieMonthly','weekly'
 ];
 const names={
   mvp:['MVP','MVP'],fmvp:['FMVP','Finals MVP'],champion:['总冠军','NBA Champion'],
@@ -12,10 +12,13 @@ const names={
   pts:['得分王','Scoring Leader'],reb:['篮板王','Rebounds Leader'],ast:['助攻王','Assists Leader'],
   blk:['盖帽王','Blocks Leader'],stl:['抢断王','Steals Leader'],
   allStarMvp:['全明星 MVP','All-Star MVP'],allStar:['全明星','All-Star'],weekly:['周最佳球员','Player of the Week'],
+  monthly:['月最佳球员','Player of the Month'],rookieMonthly:['月最佳新秀','Rookie of the Month'],
   hall:['名人堂','Hall of Fame'],jersey:['球衣退役','Jersey Retirement']
 };
 const tiered=new Set(['allNBA','allDefense','allRookie']);
 const leaders=new Set(['pts','ast','reb','stl','blk']);
+const recurring=new Set(['weekly','monthly','rookieMonthly']);
+export const inJournal64=h=>h.key==='roy'||recurring.has(h.key);
 
 export function honorOrder62({key,tier}){
   const slot=priority.indexOf(tiered.has(key)?key+(tier??1):key);
@@ -39,15 +42,15 @@ export function playerHonors62(w,id){
     const item={year,key};
     if(source.team)item.team=source.team;
     if(tiered.has(key)&&tier)item.tier=tier;
-    if((key==='weekly'||key==='jersey'||key==='hall')&&source.date)item.date=source.date;
+    if((recurring.has(key)||key==='jersey'||key==='hall'||key==='roy')&&source.date)item.date=source.date;
     if(key==='jersey'&&source.number!=null)item.number=source.number;
     if(leaders.has(key)){
       if(Number.isFinite(source.value))item.value=source.value;
       if(Number.isFinite(source.gp))item.gp=source.gp;
     }
-    // A team selection is one award per season. Each week is independent,
-    // including in old ledgers where the week itself was not recorded.
-    const occurrence=key==='weekly'?item.date??records.size:key==='jersey'?item.team:'';
+    // Preserve every undated legacy entry. Never infer month awards from
+    // weekly winners or season totals.
+    const occurrence=recurring.has(key)?item.date??records.size:key==='jersey'?item.team:'';
     const slot=year+'|'+key+'|'+occurrence;
     const prior=records.get(slot);
     if(!prior)records.set(slot,item);

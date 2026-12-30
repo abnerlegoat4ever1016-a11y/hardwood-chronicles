@@ -1,6 +1,6 @@
-import {btn,esc,player} from './views.js?v=0.9.18.59';
-import {ageText} from './age41.js?v=0.9.18.59';
-import {coachLabel59} from './coach-honor59.js?v=0.9.18.59';
+import {btn,esc,player} from './views.js?v=0.9.18.60';
+import {ageText} from './age41.js?v=0.9.18.60';
+import {coachLabel59} from './coach-honor59.js?v=0.9.18.60';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -96,7 +96,8 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
         Array.isArray(a.value)?a.value.map((row,i)=>Array.isArray(row)?'<div>'+fmt(i+1)+' · '+row.map(p=>winner(p,season.year,a.key)).join(' / ')+'</div>':winner(row,season.year,a.key)).join(' '):winner(a.value,season.year,a.key);
       const group=a.status==='recorded'&&(a.key==='allStar'||Array.isArray(a.value)&&Array.isArray(a.value[0]));
       const content=group?'<details><summary>'+tr('View selections','查看入选名单')+'</summary>'+value+'</details>':value;
-      const link=a.key==='allDefense'&&a.status==='recorded'&&cal?.published?.allDefense?.length?
+      const link=a.key==='allNBA'&&a.status==='recorded'&&a.value?.length?
+        ' '+btn(tr('All-NBA ballot','最佳阵容评选明细'),'allNBA65',season.year,'name'):a.key==='allDefense'&&a.status==='recorded'&&cal?.published?.allDefense?.length?
         ' '+btn(tr('All-Defense ballot','防阵评选明细'),'defense62',season.year,'name'):a.key==='mvp'&&a.status==='recorded'&&cal?.model>=12?' '+btn(tr('Ballot details','评选明细'),'mvpBreakdown57',season.year,'name'):'';
       return [esc(label(honors[a.key])),content+link,esc(a.date??(a.status==='pending'?a.scheduled:null)??'—')];
     }));

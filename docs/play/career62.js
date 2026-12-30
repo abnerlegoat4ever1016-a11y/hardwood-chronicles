@@ -1,6 +1,6 @@
-import {careerLedger} from './legacy-metrics.js?v=0.9.18.59';
-import {statCells} from './stat-lines.js?v=0.9.18.59';
-import {honorLabel62,playerHonors62} from './honors62.js?v=0.9.18.59';
+import {careerLedger} from './legacy-metrics.js?v=0.9.18.60';
+import {statCells} from './stat-lines.js?v=0.9.18.60';
+import {honorLabel62,playerHonors62} from './honors62.js?v=0.9.18.60';
 
 export const yearLabel62=year=>year+'–'+(year+1);
 export function trophyButton62(id,en,esc,year=''){

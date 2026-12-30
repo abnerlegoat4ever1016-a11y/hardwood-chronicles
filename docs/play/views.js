@@ -1,25 +1,25 @@
-import {revenuePanel63} from './gate63.js?v=0.9.18.59';
-import {portraits,eraPortraits63} from './portrait-credits.js?v=0.9.18.59';
-import {coachLabel59,coachNotice59} from './coach-honor59.js?v=0.9.18.59';
-import {ageText} from './age41.js?v=0.9.18.59';
-import {courtFit} from './position-fit53.js?v=0.9.18.59';
-import {prepareHints} from './help37.js?v=0.9.18.59';
-import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.59';
-import {isEnglish} from './locale.js?v=0.9.18.59';
-import {detailedScouting,profileFold,seasonEndRatings} from './detailed-scouting.js?v=0.9.18.59';
-import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.59';
-import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.59';
-import {careerPage62,honorTimeline62,trophyButton62} from './career62.js?v=0.9.18.59';
-import {playerHonors62} from './honors62.js?v=0.9.18.59';
-import {realCoaches63} from './record-book63.js?v=0.9.18.59';
-import {careerLedger,comparisonLedger} from './legacy-metrics.js?v=0.9.18.59';
-import {findDirectoryPlayers,eligibleForComparison,directoryPool,directoryPlayer} from './player-search.js?v=0.9.18.59';
-import {offseasonPlan,offseasonTrail,openingRoster} from './offseason41.js?v=0.9.18.59';
-import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.59';
+import {revenuePanel63} from './gate63.js?v=0.9.18.60';
+import {portraits,eraPortraits63} from './portrait-credits.js?v=0.9.18.60';
+import {coachLabel59,coachNotice59} from './coach-honor59.js?v=0.9.18.60';
+import {ageText} from './age41.js?v=0.9.18.60';
+import {courtFit} from './position-fit53.js?v=0.9.18.60';
+import {prepareHints} from './help37.js?v=0.9.18.60';
+import {starEntry,liveStars,conference} from './all-star.js?v=0.9.18.60';
+import {isEnglish} from './locale.js?v=0.9.18.60';
+import {detailedScouting,profileFold,seasonEndRatings} from './detailed-scouting.js?v=0.9.18.60';
+import {shotChart,shotOrigins} from './shot-chart.js?v=0.9.18.60';
+import {statColumns,statCells,careerLines,leaderFields,leaderValue,milestoneColumns,playerSeasonRows,inCompetition} from './stat-lines.js?v=0.9.18.60';
+import {careerPage62,honorTimeline62,trophyButton62} from './career62.js?v=0.9.18.60';
+import {playerHonors62} from './honors62.js?v=0.9.18.60';
+import {realCoaches63} from './record-book63.js?v=0.9.18.60';
+import {careerLedger,comparisonLedger} from './legacy-metrics.js?v=0.9.18.60';
+import {findDirectoryPlayers,eligibleForComparison,directoryPool,directoryPlayer} from './player-search.js?v=0.9.18.60';
+import {offseasonPlan,offseasonTrail,openingRoster} from './offseason41.js?v=0.9.18.60';
+import {trainingGuide,workloadGuide,roleGuide} from './training-guide.js?v=0.9.18.60';
 
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const phases={draft:'选秀前夜',contracts:'新秀签约',regular:'常规赛',playoffs:'季后赛',complete:'赛季归档',offseason:'休赛期',leagueVote:'联盟表决'};
-import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.59';
+import {team,clubDisplay,clubMark} from './team-brand.js?v=0.9.18.60';
 export {team,clubDisplay,clubMark};
 function teamBadge(w,id){
   return '<span class="team-label">'+clubMark(w,id)+esc(clubDisplay(w,id).nickname)+'</span>';
@@ -1188,7 +1188,9 @@ function awardsPanel(w,awards,year){
       key==='coach'?esc(coachLabel59(w,year,x,isEnglish())+' · '+x.team):player(w.players[x.id])).join(' · ')]));
   });
   if(!rows.length)return '';
-  return '<div class="section">'+card('赛季奖项',table(['奖项','阵容',dual('获奖者','Recipients')],rows),awards.allDefense?btn(dual('防阵评选明细','All-Defense ballot'),'defense62',year):'')+'</div>';
+  return '<div class="section">'+card('赛季奖项',table(['奖项','阵容',dual('获奖者','Recipients')],rows),
+    (awards.allNBA?btn(dual('最佳阵容评选明细','All-NBA ballot'),'allNBA65',year):'')+
+    (awards.allDefense?btn(dual('防阵评选明细','All-Defense ballot'),'defense62',year):''))+'</div>';
 }
 export function history(w,club,year) {
   const selected=w.history?.find(h=>String(h.year)===year);
@@ -1413,7 +1415,7 @@ export function interruptBanner(w){
   return card('时间推进已暂停',list(next.date,coachNotice59(w,next.detail,next.date,isEnglish()),interruptionNames[next.kind])+
     '<div class="controls">'+btn('确认事件','acknowledge','','btn')+btn('查看设置','inboxSettings')+'</div>');
 }
-import {eventPanel} from './event-log.js?v=0.9.18.59';
+import {eventPanel} from './event-log.js?v=0.9.18.60';
 export function inbox(w,filters={}) {
   const league=w.league;
   const form=league?card('时间中断条件','<form id="interruptForm"><div class="controls">'+
@@ -1998,6 +2000,24 @@ function liveDesk39(w,g,controls){
     score+alert+'<div class="live-units39" data-local39>'+periods+gameConduct44(w,g)+'<div class="onfloor39">'+order.map(unit).join('')+'</div></div>'+
     controls+'</section><section class="card events39"><div class="panelhead"><h2>'+dual('回合记录','Play-by-play')+'</h2><small>'+esc(teamCode59(w,g.away))+' – '+esc(teamCode59(w,g.home))+'</small></div><ol tabindex="0" data-local39>'+log+'</ol></section></div>';
 }
+// Render only confirmed results. Buttons to open game archives return after commit.
+export function calendarMatch64(w,g){
+  const code=id=>esc(teamCode59(w,id));
+  const side=(id,n)=>'<div><span class="team-label">'+clubMark(w,id)+
+    esc(isEnglish()?id:clubDisplay(w,id).nickname)+'</span><strong>'+(g.score?g.score[n]:code(id))+'</strong></div>';
+  const title=warmMatch59(w,g);
+  const status=g.score?dual('完赛','Final'):dual('模拟中','Simulating');
+  const panel=text=>'<div class="panelhead"><h2>'+text+'</h2></div>';
+  const score=panel(dual('比赛现场','Live game'))+'<div class="score">'+side(g.away,1)+
+    '<div>'+esc(g.date.slice(5))+small(status)+'</div>'+side(g.home,0)+'</div>';
+  const games=w.schedule.filter(f=>f.score).slice(-5).reverse();
+  const recent=panel(dual('本队最近战报','Recent results'))+(games.length?
+    table([dual('日期','Date'),dual('客队 @ 主队','Away @ Home'),dual('客 : 主','Away : Home'),dual('赛果','Result')],
+      games.map(f=>tr([esc(f.date.slice(5)),esc(warmMatch59(w,f)),f.score[1]+' : '+f.score[0],
+        (f.score[0]>f.score[1])===(f.home===w.club)?dual('胜','W'):dual('负','L')]))):
+    empty(dual('暂无已完场比赛。','No completed games.')));
+  return {score,recent,title};
+}
 export function game(w,extras=false) {
   if(w.live?.warmup55){
     const g=w.live;
@@ -2271,7 +2291,7 @@ export function confirmTraining(w,p,session){
     '<div class="rep-actions">'+btn('取消','cancelPractice')+btn('确认加练','commitPractice',JSON.stringify([p.id,session.kind]),'btn')+'</div></div></article>';
 }
 
-import {sets,shells,lineupPreview,playBreakdown,playbookHint,attackReport} from './playbook.js?v=0.9.18.59';
+import {sets,shells,lineupPreview,playBreakdown,playbookHint,attackReport} from './playbook.js?v=0.9.18.60';
 const schemeNames={auto:'按场上阵容自动选择',freelance:'常规进攻',driveKick:'持球突破分球',highPnR:'高位挡拆',screens:'无球掩护接投',postOut:'低位内外联动',man:'一对一盯人',zone23:'2–3 联防',zone32:'3–2 联防'};
 const schemeNotes={
   freelance:'依照主副攻与个人职责分配机会。',

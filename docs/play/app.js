@@ -1,6 +1,7 @@
-import {browserRequest} from './client.js?v=0.9.18.59';
-import {selectBook63} from './gate63.js?v=0.9.18.59';
-import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.59';
+import {browserRequest} from './client.js?v=0.9.18.60';
+import {resumeTarget,restoreGoal,injuryStop,injuryTicket,matchesInjury,resolvedInjury,resumePrompt,trackCalendar} from './advance64.js?v=0.9.18.60';
+import {selectBook63} from './gate63.js?v=0.9.18.60';
+import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.60';
 const chase45={tab:'all'};
 document.addEventListener('input',e=>{
   if(e.target.id==='goatSearch45')filterGoat45(document,e.target.value);
@@ -8,24 +9,24 @@ document.addEventListener('input',e=>{
 document.addEventListener('error',e=>{
   if(e.target.matches?.('.g45face img'))e.target.remove();
 },true);
-import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.59';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.59';
-import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.59';
-import {eventPanel} from './event-log.js?v=0.9.18.59';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.59';
-import * as M from './manager.js?v=0.9.18.59';
-import * as A from './analytics.js?v=0.9.18.59';
-import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.59';
-import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.59';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.59';
-import * as F from './frontoffice.js?v=0.9.18.59';
-import * as V from './views.js?v=0.9.18.59';
-import * as I from './interaction.js?v=0.9.18.59';
-import * as P from './playoffs.js?v=0.9.18.59';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.59';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.59';
-import {createPager} from './pagination.js?v=0.9.18.59';
-import * as D from './draft-room.js?v=0.9.18.59';
+import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.60';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.60';
+import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.60';
+import {eventPanel} from './event-log.js?v=0.9.18.60';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.60';
+import * as M from './manager.js?v=0.9.18.60';
+import * as A from './analytics.js?v=0.9.18.60';
+import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.60';
+import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.60';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.60';
+import * as F from './frontoffice.js?v=0.9.18.60';
+import * as V from './views.js?v=0.9.18.60';
+import * as I from './interaction.js?v=0.9.18.60';
+import * as P from './playoffs.js?v=0.9.18.60';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.60';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.60';
+import {createPager} from './pagination.js?v=0.9.18.60';
+import * as D from './draft-room.js?v=0.9.18.60';
 let traineeId,injurySort='grade';
 const duel={left:'',right:'',yearA:'all',yearB:'all',phase:'season',mode:'avg'};
 installComparisonSearch(()=>w.players,(side,id,year)=>{
@@ -202,7 +203,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.59').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.60').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -223,8 +224,8 @@ const playerDirectory={query:'',player:'',year:'all',phase:'regular',custom:fals
 const directoryMilestones={query:{...defaultMilestones},data:null,key:null};
 const minutesReview={playerId:'',data:null,key:null};
 const teamColumns={columns:[],data:null,key:null};
-import {openCabinet62} from './cabinet62.js?v=0.9.18.59';
-import {defensePanel62} from './defense62.js?v=0.9.18.59';
+import {openCabinet62} from './cabinet62.js?v=0.9.18.60';
+import {defensePanel62,allNBAPanel65} from './defense62.js?v=0.9.18.60';
 const legacyState62={tab:'stats',phase:'season'};
 let inboxLogFilters={};
 function refreshLog(key){
@@ -309,8 +310,8 @@ function talk(role,person){
   if(dialog.open)dialog.close();
   selectSpeaker(role,person);navigate('dialogue');
 }
-async function api(path,body) {
-  const response=await browserRequest(path,body);
+async function api(path,body,progress64) {
+  const response=await browserRequest(path,body,progress64);
   const result=await response.json();
   if(!response.ok) throw new Error(result.error||'读取失败');
   return result;
@@ -978,7 +979,64 @@ async function openStarArchive(year,replay=false){
   const game=await api('exhibition?'+new URLSearchParams({id:u.id,year}));
   showStarArchive(show,w,game,year,replay);
 }
+// A pending injury belongs to this universe, game and player. Keep the
+// original target while visiting coaching (including a tab refresh).
+let incoming64,resume64;
+function rememberStop64(ticket){
+  incoming64=ticket;
+  try{
+    const key='hardwood.injury64.'+u.id;
+    if(ticket)sessionStorage.setItem(key,JSON.stringify(ticket));
+    else sessionStorage.removeItem(key);
+  }catch{} // Private storage can be unavailable. In-memory continuation still works.
+}
+function readStop64(){
+  if(!injuryStop(w))return null;
+  let ticket=incoming64;
+  if(!matchesInjury(ticket,u))try{ticket=JSON.parse(sessionStorage.getItem('hardwood.injury64.'+u.id));}catch{}
+  if(matchesInjury(ticket,u)){
+    const goal=restoreGoal(ticket.goal);
+    if(goal)return {...ticket,goal};
+  }
+  return injuryTicket(u,{type:'advance',mode:'game'});
+}
+async function submitSimulation64(request,background,goal){
+  const calendar=goal&&w.phase==='regular'&&!w.live?.exhibition&&
+    !['possession','quarter','jumpWarmup','finishBeforeSigning'].includes(goal.mode);
+  if(dialog.open)dialog.close();
+  const track=calendar?trackCalendar($('#main'),w,goal,isEnglish(),V):null;
+  const line=track?null:document.createElement('small');
+  if(line){
+    line.className='status64';line.dataset.raw='';line.role='status';
+    line.textContent=isEnglish()?'Simulating…':'模拟中…';
+    $('#main .route-head')?.append(line);
+  }
+  const observe=status=>{
+    if(track)track.progress(status);
+    else if(status.date)line.textContent=status.date+' · '+(status.stage==='saving'?
+      (isEnglish()?'Saving…':'正在保存…'):(isEnglish()?'Simulating…':'模拟中…'));
+  };
+  try{
+    if(background){
+      let status=await api('action',request),interval=135;
+      while(!['complete','failed'].includes(status.stage)){
+        await new Promise(resolve=>setTimeout(resolve,interval));
+        interval=Math.min(380,interval+65);
+        status=await api('simulation?job='+encodeURIComponent(status.job));
+        observe(status);
+      }
+      if(status.stage==='failed')throw new Error(status.error);
+    }else await api('action',{...request,calendar64:true},observe);
+    await track?.finish();
+    await load(request.id,request.action.type==='advance');
+  }catch(error){
+    if(error instanceof TypeError)throw new Error(isEnglish()?'Connection lost. Refresh to check saved progress before retrying.':'连接中断。请刷新核对已保存进度后再试。');
+    throw error;
+  }finally{track?.close();line?.remove();}
+}
 async function action(data,message) {
+  const goal64=resumeTarget(w,data);
+  const stop64=(data.type==='injuryChoice'||data.type==='acknowledge'||data.type==='coach'&&data.injuryOnly)?readStop64():null;
   if(['draftForward','draft'].includes(data.type)&&watchSummer59())data={...data,watchSummer59:true};
   const warmGame=w.live?.warmup55?w.live:null;
   const playingStars=!!w.live?.exhibition&&!warmGame;
@@ -986,25 +1044,8 @@ async function action(data,message) {
   const liveOnly=page==='game'&&w.live&&(!w.live.exhibition||warmGame)&&data.type==='advance'&&['possession','quarter'].includes(data.mode);
   const background=!liveOnly&&u.simulationJobs&&['advance','postseason'].includes(data.type);
   const request={id:u.id,revision:u.revision,action:data,...(background?{background:true}:{})};
-  if(background){
-    const progress=document.createElement('p');
-    progress.className='simulation-progress';
-    progress.setAttribute('role','status');
-    progress.textContent='正在准备赛程…';
-    (dialog.open?dialog:document.body).append(progress);
-    try{
-      let status=await api('action',request),interval=150;
-      while(!['complete','failed'].includes(status.stage)){
-        await new Promise(resolve=>setTimeout(resolve,interval));
-        interval=Math.min(700,interval+120);
-        status=await api('simulation?job='+encodeURIComponent(status.job));
-        progress.textContent=status.stage==='saving'?'正在原子保存赛果…':
-          status.stage==='simulating'?status.date+' · 已模拟 '+status.games+' 场，等待保存':'正在准备赛程与名单…';
-      }
-      if(status.stage==='failed')throw new Error(status.error);
-    }catch(error){
-      throw new Error(error instanceof TypeError?'连接中断。请刷新并核对已保存的进度，再决定是否重试。':error.message);
-    }finally{progress.remove();}
+  if(!liveOnly&&goal64){
+    await submitSimulation64(request,background,goal64);
   }else if(liveOnly){
     const result=await api('action',{...request,liveOnly:true});
     if(result.live&&result.live.id===w.live?.id&&u.id===request.id&&u.revision===request.revision&&result.revision===u.revision+1){
@@ -1019,7 +1060,20 @@ async function action(data,message) {
     }
   }else await api('action',request);
   if(dialog.open)dialog.close();
-  await load(u.id,data.type==='advance');
+  if(!goal64||liveOnly)await load(request.id,data.type==='advance');
+  if((goal64||stop64)&&injuryStop(w)){
+    rememberStop64(injuryTicket(u,goal64??stop64.goal));
+    show(V.interruptBanner(w),'medical');
+    return;
+  }
+  if(stop64){
+    rememberStop64(null);
+    if(resolvedInjury(stop64,u)){
+      resume64={...stop64,revision:u.revision};
+      show(resumePrompt(w,resume64,isEnglish(),V.esc,V.btn),'resume64');
+      return;
+    }
+  }
   if(data.type==='advance'&&(warmGame||data.mode==='jumpWarmup')){
     if(page!=='game')navigate('game');
     if(!w.live&&!w.league?.paused?.length&&w.warmupView55){
@@ -1035,12 +1089,6 @@ async function action(data,message) {
   if(data.type==='advance'&&data.mode==='jumpAllStar'){
     navigate('game');
     if(w.live?.exhibition)return;
-  }
-  if(background||['advance','postseason'].includes(data.type)){
-    const event=w.league?.paused?.[0];
-    if(w.rotationRules&&event?.kind==='injury'&&w.live?.medical?.out[event.key]){
-      show(V.interruptBanner(w),'medical');return;
-    }
   }
   if(w.postseason&&w.phase==='playoffs'&&phase==='regular'){bracketYear='';navigate('playoffs');}
   if(data.type==='postseason'&&data.mode==='next'&&w.live)navigate('game');
@@ -1109,7 +1157,32 @@ function warmCrossing59(mode,date){
   if(days)return Date.parse(w.date)+days*86400000>=Date.parse(jump.date);
   return ['season','playoffs','nextClub','teamGame','game','possession','quarter'].includes(mode);
 }
+// Long jumps still require a deliberate choice. Keep it next to the
+// calendar so a confirmation never hides the schedule while it advances.
+function confirmFast64(mode,label,kind){
+  const en=isEnglish(),grid=$('#main .game-now38 .season-grid');
+  if(!grid)return false;
+  const choice=(zh,us)=>en?us:zh;
+  const when=kind==='warm'?w.warmupView55.jump.date:kind==='allStar'?w.starGame:null;
+  const target=mode==='date'?$('#targetDate').value:mode;
+  const jump=kind==='warm'?'jumpWarmup':'jumpAllStar';
+  const title=kind==='warm'?choice('将经过夏联或季前赛','Exhibition on the way'):kind==='allStar'?choice('将经过全明星赛','All-Star Game on the way'):choice('按当前战术快进并保存？','Simulate and save with your current plan?');
+  const action=kind==='warm'?'skipWarm59':kind==='allStar'?'skipStars':'fast';
+  const text=mode==='date'?target:label;
+  const row=document.createElement('div');
+  row.className='confirm64';row.dataset.raw='';
+  row.innerHTML='<strong>'+title+(when?' · '+V.esc(when):'')+'</strong><div class="controls">'+
+    V.btn(choice('取消','Cancel'),'cancelFast64')+(when?V.btn('Jump In','fast',jump):'')+
+    V.btn((when?choice('自动模拟 · ','Auto · '):choice('确认推进 · ','Confirm · '))+text,action,mode,'btn')+'</div>';
+  grid.parentElement.querySelector('.confirm64')?.remove();
+  grid.after(row);
+  row.addEventListener('click',ev=>{if(ev.target.closest('button'))row.remove()});
+  row.querySelector('button').focus({preventScroll:true});
+  if(row.getBoundingClientRect().bottom>innerHeight)row.scrollIntoView({block:'nearest'});
+  return true;
+}
 function warmSkip59(mode,label){
+  if(confirmFast64(mode,label,'warm'))return;
   const jump=w.warmupView55.jump,en=isEnglish();
   const name=jump.kind==='summer'?(en?'Summer League':'夏季联赛'):(en?'Preseason':'季前赛');
   show('<section data-raw><h2>'+name+' · '+V.esc(jump.date)+'</h2><p>'+
@@ -1127,6 +1200,7 @@ function passesAllStar(mode,date){
   return w.next?.date>=w.starGame;
 }
 function confirmSkip(mode,label){
+  if(confirmFast64(mode,label,'allStar'))return;
   show(starPrompt(w,V.btn((isEnglish()?'Auto-play All-Star Game · ':'自动打完全明星赛 · ')+label,'skipStars',mode)));
 }
 document.addEventListener('change',e=>{
@@ -1224,6 +1298,7 @@ async function delegateFill60(){
 }
 async function handle(button){
   const a=button.dataset.action,id=button.dataset.value;
+  $('#main .confirm64')?.remove();
   switch(a){
     case 'month':case 'calFocus59':case 'calDate':{
       const grid=button.closest('.season-grid'),data=grid.dataset,input=$('#targetDate');
@@ -1416,6 +1491,7 @@ async function handle(button){
       $('#main [data-action="'+a+'"][aria-pressed=true]')?.focus({preventScroll:true});
       break;
     case 'cabinet62':openCabinet62(w,id,isEnglish(),V.esc,button.dataset.year);break;
+    case 'allNBA65':show(allNBAPanel65(w,Number(id),isEnglish(),V.esc),'game');break;
     case 'defense62':show(defensePanel62(w,Number(id),isEnglish(),V.esc),'game');break;
     case 'leagueStatsDirection':pager.reset();leagueColumns.descending=!leagueColumns.descending;render();break;
     case 'draftOrder40':$('#main [data-leaf-tab="order"]')?.click();break;
@@ -1478,6 +1554,15 @@ async function handle(button){
       conversation.proposal=null;
       if(result.event)conversation.turns.push({speaker:'执行记录',text:result.event.text});
       await load(u.id);notice('决定已提交至模拟引擎');break;
+    }
+    case 'hold64':
+    case 'resume64':{
+      const ticket=resume64;
+      resume64=null;dialog.close();
+      if(!ticket||ticket.revision!==u.revision||!resolvedInjury(ticket,u))break;
+      if(!['dashboard','game','playoffs'].includes(page))navigate('game');
+      if(a==='resume64')await action(ticket.goal,isEnglish()?'Progress saved':'进度已保存');
+      break;
     }
     case 'injuryChoice':{
       const [player,choice]=id.split('|');
@@ -1764,10 +1849,12 @@ async function handle(button){
       if(id==='jumpAllStar'){show(starPrompt(w));break;}
       if(passesAllStar(id,a.date)){confirmSkip(id,button.textContent);break;}
       if(['season','playoffs','month'].includes(id)) {
+        if(confirmFast64(id,button.textContent))break;
         show('<h2>确认推进'+V.esc(button.textContent)+'</h2><p>期间的比赛将使用当前战术自动完成，并写入这条时间线。</p>'+V.btn('确认推进','fast',id,'btn'));
       }else await action(a,'进度已保存');break;
     }
-    case 'fast':await action({type:'advance',mode:id},'联盟进度已保存');break;
+    case 'cancelFast64':break;
+    case 'fast':await action({type:'advance',mode:id,...(id==='jumpWarmup'?{date:w.warmupView55.jump.date}:{})},'联盟进度已保存');break;
     case 'box':show('<h2>比赛技术统计</h2>'+V.boxView(w,await api('game?id='+u.id+'&game='+id)),'game');break;
     case 'fork':case 'new':case 'takeover':case 'upgrade':case 'upgrade-progress':case 'retirement':nodeForm(a);break;
     case 'openSaveLibrary':window.chrome?.webview?.postMessage('open-other-library');break;

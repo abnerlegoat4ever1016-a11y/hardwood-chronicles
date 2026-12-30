@@ -1,5 +1,5 @@
-import {esc,player,clubDisplay,playerPositions,skillNames} from './views.js?v=0.9.18.59';
-import {playerNameMatches,playerSearchKey} from './player-search.js?v=0.9.18.59';
+import {esc,player,clubDisplay,playerPositions,skillNames} from './views.js?v=0.9.18.60';
+import {playerNameMatches,playerSearchKey} from './player-search.js?v=0.9.18.60';
 
 const labels={
   overall:'Overall',inside:'Finishing',mid:'Mid-range',three:'3PT',free:'Free throw',

@@ -369,6 +369,13 @@ hc-crest.club-badge canvas,#markPreview>canvas{display:block;width:100%;height:1
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #dce3e1}
 td:first-child,th:first-child{padding-left:0}
+.ballot62 :is(th,td):first-child{padding-left:10px}
+.ballot65 :is(td,th){padding-block:5px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ballot65 :is(td,th):first-child{width:8%}
+.ballot65 :is(td,th):nth-child(2){width:27%}
+.ballot65 :is(td,th):nth-child(3),.ballot65 :is(td,th):nth-child(4){width:11%}
+.ballot65 :is(td,th):nth-last-child(2){width:13%}
+.ballot65 :is(td,th):last-child{width:10%}
 th{font-size:11px;color:var(--navy);font-weight:750;letter-spacing:.04em;background:var(--wash)}
 tr:last-child td{border:0}
 .name{background:none;padding:0;border:0;font-weight:700;text-align:left;color:var(--navy)}

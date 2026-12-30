@@ -3,7 +3,7 @@ let requestId = 0;
 let engine, failed;
 
 function connect() {
-  const next = new Worker(new URL('./game-worker.js?v=0.9.18.59', import.meta.url), { type: 'module' });
+  const next = new Worker(new URL('./game-worker.js?v=0.9.18.60', import.meta.url), { type: 'module' });
   engine = next;
   failed = undefined;
   function disconnect() {
@@ -17,6 +17,7 @@ function connect() {
   next.onmessage = ({data}) => {
     const callback = pending.get(data.id);
     if (!callback) return;
+    if(data.progress64){ callback.onProgress?.(data.progress64); return; }
     pending.delete(data.id);
     callback.resolve(new Response(data.body, { status: data.status }));
     if (data.restart) disconnect();
@@ -25,14 +26,14 @@ function connect() {
   next.onmessageerror = disconnect;
 }
 
-export async function browserRequest(path, body) {
+export async function browserRequest(path, body, onProgress) {
   // Retry from disk on the next explicit refresh or load. Never replay a
   // mutation after an interrupted write or a concurrent-tab conflict.
   if (failed && path !== 'list' && !path.startsWith('list?')) throw failed;
   if (!engine) connect();
   const id = ++requestId;
   return new Promise((resolve, reject) => {
-    pending.set(id, {resolve, reject});
+    pending.set(id, {resolve, reject, onProgress});
     try { engine.postMessage({id, path, body}); }
     catch (error) { pending.delete(id); reject(error); }
   });

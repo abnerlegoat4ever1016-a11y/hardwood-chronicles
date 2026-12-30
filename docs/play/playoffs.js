@@ -1,7 +1,7 @@
-import {isEnglish} from './locale.js?v=0.9.18.59';
-import {coachLabel59} from './coach-honor59.js?v=0.9.18.59';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.59';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.59';
+import {isEnglish} from './locale.js?v=0.9.18.60';
+import {coachLabel59} from './coach-honor59.js?v=0.9.18.60';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.60';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.60';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -178,14 +178,19 @@ export function awardPanel(w,cal,archived,year=cal?.year??w.year){
   const rows=Object.entries(labels).map(([key,text])=>{
     const r=results[key];
     const scoreName=key==='mvp'?tr('MVP 最终分','MVP final'):key==='allNBA'?tr('阵容分','All-NBA score'):tr('模型分','Rating');
-    const detail57=key==='allDefense'&&r?.length?' '+btn(tr('防阵评选明细','All-Defense ballot'),'defense62',year,'name'):key==='mvp'&&cal?.model>=12&&r?.length?' '+btn(tr('评选明细','Ballot details'),'mvpBreakdown57',cal.year,'name'):'';
+    const detail57=key==='allNBA'&&r?.length?' '+btn(tr('最佳阵容评选明细','All-NBA ballot'),'allNBA65',year,'name'):
+      key==='allDefense'&&r?.length?' '+btn(tr('防阵评选明细','All-Defense ballot'),'defense62',year,'name'):key==='mvp'&&cal?.model>=12&&r?.length?' '+btn(tr('评选明细','Ballot details'),'mvpBreakdown57',cal.year,'name'):'';
     const cell=r?'<div>'+ (Array.isArray(r[0])?r:[r]).filter(v=>v.length).map((level,i)=>
       (Array.isArray(r[0])?'第 '+(i+1)+' 阵 · ':'')+level.map(x=>(key==='coach'?esc(coachLabel59(w,year,x,isEnglish()))+' · '+esc(x.team):person(w,x.id))+
         (x.score==null?'':' <small data-raw>'+scoreName+' '+x.score.toFixed(2)+'</small>')+(key==='sixth'?split(x):'')).join(' ')).join('<br>')+'</div>':
       cal?'待公布':'无档案';
+    const groups=key==='allNBA'&&year<2023?
+      (cal?.allNBA65?tr('按常规赛实战组别。','Uses regular-season positions.'):r?tr('按登记位置。','Uses listed positions.'):'')+
+        tr('每阵 2 后卫、2 前锋、1 中锋，分组排名。',' Each team has two guards, two forwards and a center, ranked within each group.'):
+      null;
     return row([esc(text),esc(cal?.announced[key]??cal?.schedule[key]??(key==='fmvp'?'冠军产生后':'—')),
-      r&&!r.flat().length?'样本不足':cell+detail57,esc(key==='sixth'&&isEnglish()&&criteria[key]?.includes('替补技术统计')?
-        'More games off the bench than as a starter. Ranked by production and availability as a reserve. Prior games lacking bench splits use season averages. Incomplete starts are ineligible.':criteria[key]??'—')]);
+      r&&!r.flat().length?'样本不足':cell+detail57,esc(groups??(key==='sixth'&&isEnglish()&&criteria[key]?.includes('替补技术统计')?
+        'More games off the bench than as a starter. Ranked by production and availability as a reserve. Prior games lacking bench splits use season averages. Incomplete starts are ineligible.':criteria[key]??'—'))]);
   });
   return card('<span data-hint-anchor="awards">赛季奖项日历</span>',(cal?'<p data-hint="awards" class="sub">常规赛证据已于 '+cal.frozen+' 冻结。'+
     '早期赛季主要奖项使用模拟出勤门槛。2023–24 起，适用主要奖项采用 65 场合格出场门槛。</p>':'')+

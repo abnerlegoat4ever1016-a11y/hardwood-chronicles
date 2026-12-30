@@ -1,9 +1,9 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.59';
-import {opening56} from './compare-history56.js?v=0.9.18.59';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.60';
+import {opening56} from './compare-history56.js?v=0.9.18.60';
 
-import {realHonors63,realMilestones63} from './record-book63.js?v=0.9.18.59';
-import {historicalPlayer,statArchive63} from './player-search.js?v=0.9.18.59';
-import {sumFields} from './stat-lines.js?v=0.9.18.59';
+import {realHonors63,realMilestones63} from './record-book63.js?v=0.9.18.60';
+import {historicalPlayer,statArchive63} from './player-search.js?v=0.9.18.60';
+import {sumFields} from './stat-lines.js?v=0.9.18.60';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});

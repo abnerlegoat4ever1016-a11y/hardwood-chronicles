@@ -1,12 +1,12 @@
 // Historical records are separate from the saved world and never enter a
 // lineup, contract, valuation, or the simulation. Fetch the ledger only when
 // a reader visits either search surface or opens a historical player.
-import {opening56} from './compare-history56.js?v=0.9.18.59';
-import {team} from './team-brand.js?v=0.9.18.59';
+import {opening56} from './compare-history56.js?v=0.9.18.60';
+import {team} from './team-brand.js?v=0.9.18.60';
 let history58=null,inFlight=null;
 export let statArchive63=null;
 export function loadHistory58(){
-  if(!inFlight)inFlight=Promise.all([import('./archive58.js?v=0.9.18.59'),import('./stat-archive63.js?v=0.9.18.59')]).then(([archive,stats])=>{
+  if(!inFlight)inFlight=Promise.all([import('./archive58.js?v=0.9.18.60'),import('./stat-archive63.js?v=0.9.18.60')]).then(([archive,stats])=>{
     statArchive63=stats;
     return history58=archive.historicalPlayers58;
   }).catch(error=>{
