@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.58';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.58';
-import {isEnglish} from './locale.js?v=0.9.18.58';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.58';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.59';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.59';
+import {isEnglish} from './locale.js?v=0.9.18.59';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.59';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -196,7 +196,7 @@ export function starBallot(w,data){
   const body=rows.slice(d.page*size,(d.page+1)*size).map(p=>{
     const selected=d.picks.includes(p.id),blocked=!selected&&full(p);
     return '<tr class="'+(selected?'on':'')+'" data-candidate="'+esc(p.id)+'"><td>'+esc(w.players[p.id].name)+'</td><td>'+esc(p.pos)+'</td><td>'+esc(p.team)+'</td><td>'+
-      n(p.ppg,1)+'</td><td><strong>'+p.votes.toLocaleString('en-US')+'</strong></td><td>'+
+      n(p.ppg,1)+'</td><td><strong>'+p.votes.toLocaleString('en-US')+'</strong>'+(p.localPct!=null?' <small data-raw>'+t('本地 ','Local ')+(p.localPct>0?'+':'')+p.localPct.toFixed(1)+'%</small>':'')+'</td><td>'+
       button('pick',p.id,selected?t('撤选','Remove'):blocked?t('已满','Full'):t('选入','Pick'),selected,blocked)+'</td></tr>';
   }).join('');
   return '<form id="starBallot"><div class="controls">'+tabs+filter('team',t('全部球队','All teams'),teams.map(c=>[c,en?c:c+' · '+team(c)]))+

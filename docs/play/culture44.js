@@ -1,5 +1,5 @@
-import {staffPanel45} from './staff45.js?v=0.9.18.58';
-import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.58';
+import {staffPanel45} from './staff45.js?v=0.9.18.59';
+import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.59';
 
 const translator=en=>(a,b)=>en?b:a;
 const role=(k,t)=>({HC:t('主教练','Head coach'),AC:t('助教','Assistant'),player:t('球员','Player'),GM:t('总经理','GM'),video:t('录像分析','Video analyst'),analyst:t('分析师','Analyst'),scout:t('球探','Scout')})[k]??esc(k);
@@ -171,7 +171,7 @@ export function benchPanel44(w,route,en){
  let body;
  if(tab==='room'||tab==='live')body=room44(w,k,t,tab==='live'&&!!playing(w,k));
  else if(q){
-  const reason=disabled?t('当前阶段无法更换','Unavailable in this phase'):q.blocked==='budget'?t('超出教练预算','Over budget'):q.blocked?t('离任未满 60 天','Left within 60 days'):'';
+  const reason=disabled?t('当前阶段无法更换','Unavailable in this phase'):q.incomeLimited63?t('主场收入限制了教练预算','Gate receipts limit the coaching budget'):q.blocked==='budget'?t('超出教练预算','Over budget'):q.blocked?t('离任未满 60 天','Left within 60 days'):'';
   body=ratings44(pro,t)+'<div class="quote44">'+t('基准年薪','Market rate')+' '+money(q.base)+'　'+t('加盟让利','Discount')+' '+money(q.base-q.wage)+'　'+t('解约金','Buyout')+' '+money(q.buyout)+'　'+t('剩余教练预算','Remaining budget')+' '+money(q.budget)+'</div>'+
    '<div class="calls44">'+button(t('返回市场','Back to market'),k+'|hire')+
    (reason|| (tab==='confirm'?t('将解雇 ','Release ')+esc(c.name)+t('，球队声誉和磨合度将下降。','. Reputation and continuity will drop.')+btn(t('确认签约','Confirm hire'),'sign44',id,'btn'):button(t('审阅聘任','Review hire'),k+'|confirm|'+id,true)))+'</div>'+bio44(w,id,t);
@@ -184,7 +184,7 @@ export function benchPanel44(w,route,en){
     '<p class="note44" data-hint="coach52">'+t('薪资为模拟估价。胜率、声誉和球队氛围可能带来折扣。解约金和首年工资共用教练预算，独立于球员工资帽。','Salary estimates reflect record, reputation and morale. Buyout and first-year pay share a coaching budget, separate from the player cap.')+'</p><div class="pool44">'+w.bench44.pool.map(x=>{
    const next=w.bench44.catalog[x.id],p=w.bench44.profiles[x.id];
    const last=w.agency.staffHistory.findLast(h=>h.key44===x.id);
-   const status=x.blocked==='budget'?t('超出预算','Over budget'):x.blocked?t('回聘限制','Rehire restriction'):'';
+   const status=x.incomeLimited63?t('收入预算不足','Limited by receipts'):x.blocked==='budget'?t('超出预算','Over budget'):x.blocked?t('回聘限制','Rehire restriction'):'';
    return '<button data-action="bench44" data-value="'+k+'|hire|'+x.id+'">'+photo(next,t,x.id)+'<span><b>'+esc(next.name)+'</b> · OVR '+p.grade+
      '<small>'+t(p.zh,p.en)+' · '+style(x.style,t)+'</small>'+money(x.wage)+(status?' · '+status:'')+
      (last?'<small>'+esc(last.team)+' · '+esc(last.date)+t(' 离任',' departed')+(last.reviewReason?' · '+coachReason53({reason:last.reviewReason},en):'')+'</small>':'')+

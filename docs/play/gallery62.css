@@ -1,0 +1,147 @@
+/* Career desk. Keep the competition selectors in sight while the table scrolls. */
+#main[data-route=legacy] :is(.leaf-clip,.leaf-paper){height:100%;padding:0;min-width:0}
+#main[data-route=legacy] .leaf-controls{display:none}
+#main[data-route=legacy] .route-head{gap:16px;justify-content:flex-start;flex-wrap:wrap}
+#main[data-route=legacy] .route-head>button[data-action=bench44]{margin-left:auto}
+#main .switch62{display:inline-flex;align-items:stretch;border-radius:9px;padding:3px;gap:2px;border:1px solid var(--line);background:var(--panel)}
+#main .switch62 button{background:none;border:0;padding:.44em .95em;min-height:32px;color:var(--navy);border-radius:6px;white-space:nowrap;font-size:.86rem;font-weight:650}
+#main .switch62 button[aria-pressed=true]{background:var(--navy);color:white}
+#main .switch62 button[aria-pressed=false]:hover{background:#ede6d8}
+button.alt.cabinet-launch62{display:inline-flex;align-items:center;justify-content:center;gap:.5em;background:linear-gradient(#fff7dc,#faebc0);border:1px solid #c9a359;color:#583704;white-space:nowrap;font-weight:700}
+button.alt.cabinet-launch62:hover{color:#482b00;background:#ffdf89}
+.cabinet-launch62 svg{width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-linejoin:round;stroke-width:1.8}
+#main .career62{display:flex;flex-direction:column;min-width:0;min-height:0;max-height:100%;background:var(--panel);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.career-head62,.career-tools62{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.career-head62{padding:clamp(12px,1.15vw,22px);border-bottom:1px solid var(--line);background:linear-gradient(110deg,#ffffff80,transparent)}
+.career-head62 h2{margin:0 0 1px;padding:0;border:none;color:var(--navy);font-size:1.24rem}
+.career-head62 small:not(.photo-credit){color:var(--muted);font-size:.86rem}
+.career62 .player-avatar{width:52px;height:55px;border-radius:9px;overflow:hidden}
+.career-tools62{margin-left:auto;gap:8px}
+.career-scroll62{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b49464 #f1ebdf;font-variant-numeric:tabular-nums}
+#main .career62 table{width:max-content;min-width:100%;font-size:clamp(13px,.93vw,16px);border-collapse:separate;border-spacing:0}
+#main .career62 :is(td,th){padding:clamp(10px,1.45vh,18px) clamp(9px,.76vw,18px);text-align:right;white-space:nowrap;line-height:1.35;border-bottom:1px solid #d5cbb780}
+#main .career62 thead th{position:sticky;top:0;z-index:2;color:var(--navy);background:#ece8df;font-size:.94em}
+#main .career62 tr th:first-child{position:sticky;left:0;text-align:left;box-shadow:1px 0 var(--line);padding-inline:1.3em;background-color:var(--panel);z-index:1}
+#main .career62 thead tr th:first-child{z-index:3;background:#ece8df}
+#main .career62 tbody td:nth-child(4){color:var(--wine);font-weight:750}
+#main .career62 tbody tr:hover :is(th,td){background:#f9efd5}
+#main .career62 .in-season th:first-child{box-shadow:inset 4px 0 var(--wine),1px 0 var(--line)}
+#main .career62 .mean :is(td,th:first-child){background:#f8ebcf;color:var(--navy);font-weight:bold}
+#main .career62 .total :is(td,th:first-child){background:var(--navy);color:#fff;font-weight:bold}
+.honor-years62,.honor-years62 ul{list-style:none;margin:0;padding:0}
+.honor-years62>li{display:flex;align-items:baseline;gap:1.25em;border-bottom:1px solid var(--line);padding:1em 1.3em}
+.honor-years62>li:last-child{border:none}
+.honor-years62>li>:first-child{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.honor-years62>li>button.name{padding:3px 0;color:var(--navy);font-weight:750}
+.honor-years62>li>button.name:hover{color:var(--wine);text-decoration:underline}
+.honor-years62 ul{display:flex;flex-wrap:wrap;gap:7px}
+.honor-years62 ul li{font-size:.86rem;white-space:nowrap;line-height:1.3;background:#edebe5;color:#344558;border-radius:6px;padding:.38em .65em}
+.honor-years62 ul li:is([data-key=mvp],[data-key=fmvp],[data-key=champion]){background:#fbeac1;box-shadow:inset 0 0 0 1px #e8c26b;color:#6a4404;font-weight:750}
+.ballot62>p{max-width:70em;font-size:.94rem;margin:.5em 0}
+.ballot62 details{margin:1em 0}.ballot62 summary{cursor:pointer;font-weight:700}
+.ballot62 .tablewrap{overflow:auto;max-height:40dvh}
+.ballot62 .awarded62 td{background:#f9edcb;font-weight:700}
+.ballot62 tr[data-own] td{color:var(--wine);font-weight:700}
+.ballot62 tr[data-own] td:first-child{box-shadow:inset 3px 0 var(--wine)}
+.ballot62 th{position:sticky;top:0;background:var(--navy);color:white}
+
+/* Gallery. A single SVG metal palette is shared by every engraved miniature. */
+dialog.cabinet62[open]{--brass:#f6d78c;--thin-gold:#d2ae6959;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);width:min(1080px,96vw);max-width:96vw;height:min(812px,92dvh);max-height:95dvh;margin:auto;padding:0;overflow:hidden;border:1px solid #c69b5a;border-radius:16px;background:#101d30;color:#fff9ea;box-shadow:0 32px 100px #03071199;font-variant-numeric:tabular-nums}
+dialog.cabinet62::backdrop{background:#060f1ecf}
+.case-head62{display:flex;align-items:center;gap:20px;padding:12px 24px;background:linear-gradient(100deg,#152b45,#101d30);border-bottom:1px solid var(--thin-gold)}
+.case-head62>div{flex:1}
+.case-head62 small{color:var(--brass);font-size:13px;letter-spacing:.16em}
+.case-head62 h2{color:#fff8e9;letter-spacing:.01em;margin:2px 0 0;padding:0;font-size:clamp(20px,2vw,26px);line-height:1.2;border:0}
+.case-head62 strong{font-size:1rem;color:var(--brass);white-space:nowrap}
+.cabinet62 :is(button,select){font-family:inherit;box-shadow:none;border-radius:6px;border:1px solid var(--thin-gold);background:#182b40;color:#fff4d5;padding:7px 12px;font-size:14px;line-height:1.35;min-height:36px}
+.cabinet62 button:is(:focus-visible,:hover){background-color:#28405a;color:#fff}
+.cabinet62 button:focus-visible,.cabinet62 select:focus-visible{outline:2px solid #ffe799;outline-offset:-3px}
+.cabinet62 button.exit62{border-radius:50%;font-size:24px;line-height:1;width:36px;height:36px;padding:0}
+.case62{position:relative;min-height:0;isolation:isolate;overflow:hidden;background:#0e1622}
+.room62{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.filter62{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--thin-gold)}
+.filter62 span{margin-left:auto;color:#e4c688;font-size:14px}
+.filter62 select{max-width:45%;min-width:0}
+.cabinet62 button.shut62,.cabinet62 button.return62{color:var(--brass)}
+.shelves62{overflow:auto;overscroll-behavior:contain;scrollbar-color:#bc955f #181e26;scrollbar-gutter:stable both-edges;background:radial-gradient(ellipse 100% 130% at 50% 0,#273646,#101521 90%);padding:4px 12px 20px}
+.cabinet62 .collection62{--cell:135px;--sculpture:99px;margin:0;padding:0;box-shadow:none;border:none;background:transparent}
+.cabinet62 .collection62.major{--cell:192px;--sculpture:134px}
+.cabinet62 .collection62.week{--cell:113px;--sculpture:65px}
+.collection62 h3{display:flex;align-items:center;gap:12px;color:#ffedbc;margin:0;padding:17px 3px 12px;font-size:16px;letter-spacing:.06em}
+.collection62 h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--thin-gold),transparent)}
+.collection62 h3 span{font-size:13px;color:#d4b17a;border:1px solid var(--thin-gold);border-radius:1em;padding:1px 9px}
+.collection62>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cell)),1fr));background:#0a1423;border:1px solid #765133;border-radius:6px;overflow:hidden}
+.cabinet62 button.relic62{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:radial-gradient(ellipse at 50% 0,#fae3a426,transparent 76%),linear-gradient(#101321,#1c2432 76%,#10121a);border:0;border-radius:0;margin:0;padding:5px 3px 18px;min-width:0}
+.cabinet62 button.relic62::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:linear-gradient(#9e734a,#ecc684 8%,#73452d 21%,#472515 75%,#331c13 92%,#1b1412);box-shadow:0 5px 15px #0007;z-index:1}
+.cabinet62 .relic62 :is(span,small){display:block;white-space:normal;line-height:1.35;text-align:center}
+.cabinet62 .relic62 span{color:#fff5d5;font-size:14px;font-weight:650}
+.cabinet62 .relic62 small{font-size:13px;color:#e7c788;margin-top:2px}
+.relic62 svg{width:100%;height:var(--sculpture);margin-bottom:3px;filter:drop-shadow(0 5px 4px #030b16a8);transition:transform .22s}
+.cabinet62 button.relic62:is(:hover,:focus-visible){background:radial-gradient(ellipse at 50% 0,#9f743e,#30293a 88%)}
+.relic62:is(:hover,:focus-visible) svg{transform:translateY(-3px) scale(1.04)}
+.exhibit62:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 33%,#6d593d,#182537 52%,#0c1420);padding:20px;text-align:center}
+.exhibit62 svg{min-height:0;width:min(100%,380px);max-height:65%;filter:drop-shadow(0 16px 20px #08090d)}
+.cabinet62 .exhibit62 h3{color:var(--brass);font-size:clamp(21px,3vw,36px);margin:12px 0 6px}
+.cabinet62 .exhibit62 p{margin:0 0 24px;color:#fff3d5}
+.cabinet62 .void62{padding:3em 1em;text-align:center;color:#fff3d5}
+
+/* Paired walnut doors with separate hinges, pulls and center plaque. */
+.cabinet62 button.doors62{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;background:transparent;border:0;border-radius:0;perspective:1500px;overflow:hidden;transition:visibility 0s}
+.door62{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(89deg,#321d100a 0,#edbf7a0e 1px,#180d090a 4px,#0001 8px),linear-gradient(90deg,#281813,#563727 11%,#3a211a 35%,#4e3024 85%,#312017);border:2px solid #211711;box-shadow:inset 0 0 5px #d39b65,inset 0 0 55px #0c0807;transform-origin:left center;transition:transform .72s cubic-bezier(.2,.7,.25,1),opacity .68s}
+.door62.left{left:0}
+.door62.right{right:0;transform-origin:right center}
+.door62::before,.door62::after,.door62 i{content:"";position:absolute;pointer-events:none}
+.door62::before{inset:clamp(17px,3vw,40px);border:4px ridge #835939;box-shadow:inset 0 0 30px #050609,0 0 0 3px #23140f,0 0 0 4px #c19555,0 0 0 11px #24150d69;background:repeating-linear-gradient(90deg,#e2d4bb0b,#fff0 4px,#05091744 7px),linear-gradient(132deg,#1c222a 0,#384048 16%,#222a33 17%,#1d2631 38%,#141c26 39%,#141824 59%,#1e2936 60%,#101722 100%)}
+.door62.right::before{transform:scaleX(-1)}
+.door62::after{inset:clamp(32px,5vw,62px);border:1px solid #e9cf9559;border-radius:100px 100px 5px 5px}
+.door62 i{left:11px;right:11px;bottom:11px;top:11px;border:1px solid #e8c6934f}
+.door62 b{position:absolute;top:67%;right:clamp(4px,.82vw,12px);height:16%;width:clamp(8px,1vw,14px);background:linear-gradient(90deg,#7d471d,#f9d780 23%,#fff8c7 45%,#c99a43 68%,#6c3717);border-radius:6px;border-block:4px solid #c8914c;box-shadow:0 4px 7px #000b}
+.door62.right b{right:auto;left:clamp(4px,.82vw,12px)}
+.plate62{position:absolute;inset:48% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;gap:8px;width:min(82%,410px);padding:clamp(14px,3.2vw,34px) 14px;background:linear-gradient(115deg,#111f30,#243246,#0f1c30);border:1px solid #d9b174;border-radius:7px;outline:1px solid #c09861;outline-offset:-7px;box-shadow:0 18px 30px #07060496,0 0 0 4px #311f16;color:#ffe2a1;transition:opacity .15s,filter .2s}
+.plate62 svg{height:clamp(28px,3vw,44px);fill:currentColor}
+.plate62 b{font:600 clamp(21px,3vw,36px) Georgia,serif;letter-spacing:.025em}
+.plate62 small{color:#fff6da;font-size:15px;letter-spacing:.14em}
+.doors62:is(:hover,:focus-visible) .plate62{filter:brightness(1.24)}
+.cabinet62.opened62 button.doors62{visibility:hidden;pointer-events:none;transition-delay:.76s}
+.opened62 .plate62{opacity:0}
+.opened62 .door62.left{transform:rotateY(-102deg);opacity:0}
+.opened62 .door62.right{transform:rotateY(102deg);opacity:0}
+@media(max-width:720px){
+  #main[data-route=legacy] .route-head{gap:6px}
+  #main .switch62 button{padding:.35em .68em;font-size:13px}
+  .career-head62{gap:8px;padding:10px}
+  .career62 .player-avatar{width:40px;height:44px}
+  .career-head62 h2{font-size:1rem}
+  .career-tools62{margin-left:0;width:100%;justify-content:space-between;gap:4px}
+  .career-tools62 button.alt{font-size:13px;padding:.45em .65em}
+  #main .career62 tr th:first-child{padding-inline:9px}
+  .honor-years62>li{display:grid;gap:6px;padding:12px}
+  .honor-years62 ul{gap:5px}
+  .honor-years62 ul li{font-size:13px;white-space:normal}
+  .case-head62{padding:12px;gap:8px}
+  .filter62{flex-wrap:wrap;gap:6px;padding:8px}
+  .filter62 select{flex:1 1 46%;max-width:none;padding-inline:6px}
+  .filter62 span{margin:0 auto 0 4px}
+  .shelves62{padding:0 6px 6px;scrollbar-gutter:auto}
+  .cabinet62 .collection62.major{--cell:109px;--sculpture:110px}
+  .cabinet62 .collection62{--cell:110px;--sculpture:92px}
+  .cabinet62 .collection62.week{--cell:103px}
+}
+@media(max-height:510px){.plate62 svg,.door62 b{display:none}.case-head62,.filter62{padding-block:5px}.plate62{padding-block:12px}}
+@media(prefers-reduced-motion:reduce){.cabinet62 button.doors62,.cabinet62 .door62,.cabinet62 .plate62,.cabinet62 .relic62 svg{transition:none!important}}
+.career-head62{flex:none}
+.career-head62 .photo-credit{max-width:31em;margin:2px 0 0;font-size:10px}
+.case-head62>div{min-width:0}
+.case-head62 h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.collection62>div{position:relative}
+.collection62>div::after{content:"";position:absolute;bottom:0;left:0;right:0;height:12px;background:linear-gradient(#9e734a,#ecc684 8%,#73452d 21%,#472515 75%,#331c13 92%,#1b1412);pointer-events:none}
+.cabinet62 .exhibit62{z-index:3}
+@media(max-width:720px){
+  .career-head62>div:first-of-type{flex:1;min-width:0}
+  .career-head62 .photo-credit{font-size:10px}
+  .case-head62 small{font-size:11px}
+  .case-head62{gap:10px}
+  .cabinet62 .filter62{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cabinet62 .filter62 .shut62{justify-self:end}
+}
+@media(max-height:560px){.career-head62{padding:6px 10px}.career-head62 .photo-credit{max-width:26em}}

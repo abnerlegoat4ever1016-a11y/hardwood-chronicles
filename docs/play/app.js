@@ -1,5 +1,6 @@
-import {browserRequest} from './client.js?v=0.9.18.58';
-import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.58';
+import {browserRequest} from './client.js?v=0.9.18.59';
+import {selectBook63} from './gate63.js?v=0.9.18.59';
+import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.59';
 const chase45={tab:'all'};
 document.addEventListener('input',e=>{
   if(e.target.id==='goatSearch45')filterGoat45(document,e.target.value);
@@ -7,30 +8,30 @@ document.addEventListener('input',e=>{
 document.addEventListener('error',e=>{
   if(e.target.matches?.('.g45face img'))e.target.remove();
 },true);
-import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.58';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.58';
-import {installComparisonSearch,loadHistory58,directoryPlayer} from './player-search.js?v=0.9.18.58';
-import {eventPanel} from './event-log.js?v=0.9.18.58';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.58';
-import * as M from './manager.js?v=0.9.18.58';
-import * as A from './analytics.js?v=0.9.18.58';
-import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.58';
-import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.58';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.58';
-import * as F from './frontoffice.js?v=0.9.18.58';
-import * as V from './views.js?v=0.9.18.58';
-import * as I from './interaction.js?v=0.9.18.58';
-import * as P from './playoffs.js?v=0.9.18.58';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.58';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.58';
-import {createPager} from './pagination.js?v=0.9.18.58';
-import * as D from './draft-room.js?v=0.9.18.58';
+import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.59';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.59';
+import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.59';
+import {eventPanel} from './event-log.js?v=0.9.18.59';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.59';
+import * as M from './manager.js?v=0.9.18.59';
+import * as A from './analytics.js?v=0.9.18.59';
+import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.59';
+import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.59';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.59';
+import * as F from './frontoffice.js?v=0.9.18.59';
+import * as V from './views.js?v=0.9.18.59';
+import * as I from './interaction.js?v=0.9.18.59';
+import * as P from './playoffs.js?v=0.9.18.59';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.59';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.59';
+import {createPager} from './pagination.js?v=0.9.18.59';
+import * as D from './draft-room.js?v=0.9.18.59';
 let traineeId,injurySort='grade';
 const duel={left:'',right:'',yearA:'all',yearB:'all',phase:'season',mode:'avg'};
-installComparisonSearch(()=>w.players,(side,id)=>{
+installComparisonSearch(()=>w.players,(side,id,year)=>{
   if(page!=='compare'||!['left','right'].includes(side)||!directoryPlayer(w.players,id))return;
   duel[side]=id;
-  duel[side==='left'?'yearA':'yearB']='all';
+  duel[side==='left'?'yearA':'yearB']=year??'all';
   render();
 },isEnglish);
 const titles=M.sectionTitles;
@@ -122,11 +123,17 @@ function preference(key,fallback){
 }
 function remember(key,value){localStorage.setItem('hardwood.'+key+'.'+u.id,JSON.stringify(value));}
 const draftBoardKey=()=> 'board.'+w.year;
+const watchSummer59=()=>!!w.earlySummer59&&preference('summerTip.'+w.year,false);
+document.addEventListener('change',e=>{
+  if(!e.target.matches('[data-watch-summer59]'))return;
+  remember('summerTip.'+w.year,e.target.checked);
+  for(const box of document.querySelectorAll('[data-watch-summer59]'))box.checked=e.target.checked;
+});
 let draftFocus40;
 function drafting(){
   if(!w.office||!['draft','contracts'].includes(w.phase))return V.draft(w);
   const ids=preference(draftBoardKey(),[]),filters=preference('draftFilters',{});
-  if(w.phase==='draft'&&w.draftStage)return D.liveRoom40(w,ids,filters,preference('mockDraft',false),isEnglish(),draftFocus40);
+  if(w.phase==='draft'&&w.draftStage)return D.liveRoom40(w,ids,filters,preference('mockDraft',false),isEnglish(),draftFocus40,watchSummer59());
   return V.draft(w,{ids,filters:D.draftFilters(filters),rows:D.rankProspects(w,filters),
     room:D.draftRoom(w,ids,preference('mockDraft',false))});
 }
@@ -195,7 +202,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.58').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.59').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -205,11 +212,20 @@ function renderHistory(){
 const defaultMilestones={year:'current',phase:'regular',team:'',player:'',category:'triple',sort:'count',dir:'desc'};
 const milestones={query:{...defaultMilestones},data:null,key:null};
 const directoryCache=new Map();
+const duelLogs63=[{},{}];
+function finalsGames63(id,side){
+  // Only read game-level data when the user selects the Finals split.
+  const state=duelLogs63[side];
+  archiveQuery('player-directory',{player:id},state,'compare');
+  return state.data;
+}
 const playerDirectory={query:'',player:'',year:'all',phase:'regular',custom:false,data:null,key:null};
 const directoryMilestones={query:{...defaultMilestones},data:null,key:null};
 const minutesReview={playerId:'',data:null,key:null};
 const teamColumns={columns:[],data:null,key:null};
-let legacyAverage=false;
+import {openCabinet62} from './cabinet62.js?v=0.9.18.59';
+import {defensePanel62} from './defense62.js?v=0.9.18.59';
+const legacyState62={tab:'stats',phase:'season'};
 let inboxLogFilters={};
 function refreshLog(key){
   const panel=document.querySelector('#eventLog');
@@ -329,6 +345,7 @@ async function load(id,advanced=false) {
     bracketYear='';tacticsSeries=null;coachScope='regular';draftTradeAsset=null;
     milestones.query={...defaultMilestones};
     directoryCache.clear();
+    duelLogs63[0]={};duelLogs63[1]={};
     Object.assign(playerDirectory,{chartPhase:null,chartYear:null,query:'',player:'',year:'all',phase:'regular',custom:false,data:null,key:null});
     Object.assign(directoryMilestones,{query:{...defaultMilestones},data:null,key:null});
     let previous={};try{previous=JSON.parse(localStorage.getItem('hardwood.speaker.'+id))??{};}catch{}
@@ -574,7 +591,7 @@ function loadCharacterThread(){
     }
   }).catch(e=>notice(e.message));
 }
-let calendarClubOnly=false;
+let calendarClubOnly=true;
 // A trade draft belongs to one timeline revision. A new partner replaces only their half.
 let tradeDraft39,cancelPreview43=()=>{};
 function readTradeDraft39(){
@@ -722,7 +739,10 @@ function render(){
     rendered=page;
   }
   const leaders={};
-  if(page==='players'||page==='compare')loadHistory58().catch(()=>{});
+  if(page==='players')loadHistory58().catch(()=>{});
+  if(page==='compare'&&!statArchive63)loadHistory58().then(()=>{
+    if(page==='compare'&&!document.activeElement?.matches('[data-duel-search]'))render();
+  }).catch(()=>notice(isEnglish()?'Historical archive unavailable.':'历史档案暂不可用。'));
   if(page==='players'&&w.players[playerDirectory.player]){
     archiveQuery('player-directory',{player:playerDirectory.player},playerDirectory,'players');
     if(playerDirectory.custom)archiveQuery('milestone-leaders',A.milestoneScope(w,directoryMilestoneScope()),directoryMilestones,'players');
@@ -741,7 +761,7 @@ function render(){
   }
   const simple=simpleView60();
   const deskView=()=>{const book=challengeBook();return M.desk(w,book.current,isEnglish(),simple,preference('openingReceipt',null),book.records);};
-  const views={goat45:()=>goatPage45(chase45.data,chase45.tab,isEnglish(),w.players),compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:deskView,draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
+  const views={goat45:()=>goatPage45(chase45.data,chase45.tab,isEnglish(),w.players),compare:()=>V.comparePlayers(w,duel,finalsGames63),injuries:()=>V.injuryCenter(w,injurySort),dashboard:deskView,draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
     players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
       A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):''),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
     forecast:()=>forecastPage(w,isEnglish()),
@@ -750,7 +770,7 @@ function render(){
     stats:()=>'<section data-plan="league">'+V.stats(w,statPost,statScope,statKey,statAverage,leagueColumns.descending,{...leagueColumns,pm:pmState.data,pager:leaders,query:leagueMilestoneScope()})+
       '</section><section data-plan="club">'+V.teamStats(w,clubStats,{...teamColumns,query:teamMilestoneScope()})+'</section>',standings:()=>V.standings(w),
     archive:renderHistory,history:()=>V.history(w,historyClub,historyYear),trade:()=>w.market?F.exchange(w,tradeTeam,finder??{filters:preference('tradeFilters',{})},draftTradeAsset,tradeSeason38,tradeLog58):V.trade(w,tradeTeam),
-    legacy:()=>V.legacy(w,legacyAverage)+(u.careerArchives?V.btn('查看生涯档案','careerArchive','jamesle01'):''),inbox:()=>V.inbox(w,inboxLogFilters),dialogue:()=>I.dialogue(w,conversation,u.briefing,isEnglish()),universes:()=>!timelinesReady?timelinePlaceholder():V.universes(w,u,all,
+    legacy:()=>V.legacy(w,{...legacyState62,archives:u.careerArchives}),inbox:()=>V.inbox(w,inboxLogFilters),dialogue:()=>I.dialogue(w,conversation,u.briefing,isEnglish()),universes:()=>!timelinesReady?timelinePlaceholder():V.universes(w,u,all,
       window.chrome?.webview&&!u.standaloneDesktop?location.port==='2004'?'打开正式存档':'打开试玩存档':null)};
   const main=$('#main');
   $('#deskModes').innerHTML=M.modeBar(w,simple,isEnglish());
@@ -790,7 +810,7 @@ function render(){
   const alerts=I.voteBanner(w)+V.interruptBanner(w)+(page==='injuries'?'':V.medicalSummary(w));
   if(alerts){
     const stage=main.querySelector('.po-stage');
-    if(stage||page!=='legacy'){
+    {
       const notices=document.createElement('section');
       notices.className='route-notices';
       notices.innerHTML=alerts;
@@ -809,7 +829,7 @@ function render(){
         });
       });
       heading.append(go);
-    }else heading.insertAdjacentHTML('afterend',alerts);
+    }
   }
   if(page==='stats'){
     // One place for the leaderboard's calculation notes, independent of the active tab.
@@ -894,7 +914,7 @@ async function showPlayer(id){
     (u.careerArchives?V.btn('查看生涯档案','careerArchive',id):'');
   const contacts=(canPlayer?V.btn('联系球员','talkPlayer',id):'')+(canAgent?V.btn('联系经纪人','talkAgent',id):'')+
     (u.careerArchives&&canPlayer&&p.status==='active'?V.btn('讨论退役计划','talkRetirement',id):'');
-  show('<div class="controls profile-actions">'+V.btn('‹ '+returnLabel(page),'backFromProfile','','btn')+V.btn('球员专栏','directoryPlayer',id)+V.btn('加入对比','comparePlayer',id)+board+
+  show('<div class="controls profile-actions">'+V.btn('‹ '+returnLabel(page),'backFromProfile','','btn')+V.btn('球员专栏','directoryPlayer',id)+V.btn('加入对比','comparePlayer',id)+V.trophyLaunch62(id)+board+
     (w.office?.free?.[id]?V.btn('谈合同','freeOffer',id):'')+
     (p.team===w.club?V.btn('球队合同','nav','finance'):'')+(p.status==='prospect'?V.btn('选秀与球探','nav','draft'):'')+
     menu('数据与荣誉','Game logs & honors',records)+(canPlayer&&canAgent?menu('沟通','Contact',contacts):contacts)+
@@ -959,9 +979,11 @@ async function openStarArchive(year,replay=false){
   showStarArchive(show,w,game,year,replay);
 }
 async function action(data,message) {
-  const playingStars=!!w.live?.exhibition;
+  if(['draftForward','draft'].includes(data.type)&&watchSummer59())data={...data,watchSummer59:true};
+  const warmGame=w.live?.warmup55?w.live:null;
+  const playingStars=!!w.live?.exhibition&&!warmGame;
   const before=w.cursor,eventCount=w.events.length,phase=w.phase;
-  const liveOnly=page==='game'&&w.live&&!w.live.exhibition&&data.type==='advance'&&['possession','quarter'].includes(data.mode);
+  const liveOnly=page==='game'&&w.live&&(!w.live.exhibition||warmGame)&&data.type==='advance'&&['possession','quarter'].includes(data.mode);
   const background=!liveOnly&&u.simulationJobs&&['advance','postseason'].includes(data.type);
   const request={id:u.id,revision:u.revision,action:data,...(background?{background:true}:{})};
   if(background){
@@ -998,6 +1020,14 @@ async function action(data,message) {
   }else await api('action',request);
   if(dialog.open)dialog.close();
   await load(u.id,data.type==='advance');
+  if(data.type==='advance'&&(warmGame||data.mode==='jumpWarmup')){
+    if(page!=='game')navigate('game');
+    if(!w.live&&!w.league?.paused?.length&&w.warmupView55){
+      const rookie=w.phase==='contracts'?V.btn(isEnglish()?'Review rookie deals':'处理新秀合同','nav','finance','btn'):'';
+      show(rookie+V.warmupPane55(w,warmGame?.date),'warm55');
+    }
+    return;
+  }
   if(data.type==='advance'&&playingStars){
     if(!w.live?.exhibition&&w.starFinal)await openStarArchive(w.year);
     return;
@@ -1071,6 +1101,22 @@ function filterPool(){
     tr.hidden=!tr.cells[0].textContent.toLowerCase().includes(term)||only&&!tr.querySelector('[data-action=fieldReport]');
 }
 document.addEventListener('input',e=>{if(['findRookie','onlySeen'].includes(e.target.id))filterPool();});
+function warmCrossing59(mode,date){
+  const jump=w.warmupView55?.jump;
+  if(!jump||w.live||w.league?.paused?.length)return false;
+  if(mode==='date')return !!date&&date>=jump.date;
+  const days={day:1,week:7,month:30}[mode];
+  if(days)return Date.parse(w.date)+days*86400000>=Date.parse(jump.date);
+  return ['season','playoffs','nextClub','teamGame','game','possession','quarter'].includes(mode);
+}
+function warmSkip59(mode,label){
+  const jump=w.warmupView55.jump,en=isEnglish();
+  const name=jump.kind==='summer'?(en?'Summer League':'夏季联赛'):(en?'Preseason':'季前赛');
+  show('<section data-raw><h2>'+name+' · '+V.esc(jump.date)+'</h2><p>'+
+     (en?'Advancing past this date will simulate the game automatically. Jump In stops at tipoff.':'继续推进会自动打完途经的热身赛。选择 Jump In 可停在本队开球前。')+
+     '</p><div class="controls">'+V.btn(en?'Jump In':'跳入比赛 · Jump In','advance','jumpWarmup','btn')+
+     V.btn((en?'Continue · ':'继续 · ')+label,'skipWarm59',mode)+'</div></section>');
+}
 function passesAllStar(mode,date){
   if(!w.canJumpAllStar)return false;
   if(mode==='date')return date>=w.starGame;
@@ -1129,6 +1175,7 @@ function openingNotice60(){
 }
 function endDraft60(){
   const en=isEnglish();
+  if(w.live?.warmup55){navigate('game');return;}
   if(w.phase==='contracts'){
     pager.target('finance','rookies');navigate('finance');
     notice(en?'Draft complete. Review your rookie contracts.':'选秀结束，请审阅新秀合同。');
@@ -1178,10 +1225,10 @@ async function delegateFill60(){
 async function handle(button){
   const a=button.dataset.action,id=button.dataset.value;
   switch(a){
-    case 'month':case 'calDate':{
+    case 'month':case 'calFocus59':case 'calDate':{
       const grid=button.closest('.season-grid'),data=grid.dataset,input=$('#targetDate');
       let month=data.month,own=data.club==='1',selected=data.day;
-      if(a==='calDate'){
+      if(a==='calDate'||a==='calFocus59'){
         selected=id;
         if(input&&id>=input.min&&id<=input.max)input.value=id;
       }else if(id==='club')calendarClubOnly=own=!own;
@@ -1236,7 +1283,7 @@ async function handle(button){
       }
       break;
     }
-    case 'delegate':show(M.confirmDraft(w,isEnglish()));break;
+    case 'delegate':show(M.confirmDraft(w,isEnglish(),D.summerOption59(w,isEnglish(),watchSummer59())));break;
     case 'delegateNow':{
       const office=w.teams[w.club].office;
       if(!office||w.phase!=='draft'||!w.draftStage)return;
@@ -1248,6 +1295,13 @@ async function handle(button){
       }
       break;
     }
+    case 'skipWarm59':
+      if(id!=='teamGame'){
+        if(passesAllStar(id,$('#targetDate')?.value)){confirmSkip(id,button.textContent);break;}
+        await action({type:'advance',mode:id,...(id==='date'?{date:$('#targetDate').value}:{})},'进度已保存');
+        break;
+      }
+      // Continue to the requested regular season opener.
     case 'skipStars':
       if(id!=='teamGame'){
         await action({type:'advance',mode:id,...(id==='date'?{date:$('#targetDate').value}:{})},'进度已保存');break;
@@ -1255,6 +1309,7 @@ async function handle(button){
       // Continue to the next team game as originally requested.
     case 'teamGame':{
       if(w.phase!=='regular'||w.league?.paused?.length||w.live?.exhibition)break;
+      if(a==='teamGame'&&warmCrossing59(a)){warmSkip59(a,button.textContent);break;}
       if(a==='teamGame'&&passesAllStar(a)){confirmSkip(a,button.textContent);break;}
       const own=()=>[w.next?.home,w.next?.away].includes(w.club);
       const stopAtTip=w.live&&!own();
@@ -1355,7 +1410,13 @@ async function handle(button){
     case 'clubStatsDirection':pager.reset();clubStats.descending=!clubStats.descending;keepTeamStats();render();break;
     case 'logType':inboxLogFilters={...inboxLogFilters,kind:id,page:0};refreshLog('kind');break;
     case 'logPage':inboxLogFilters={...inboxLogFilters,page:Number(id)};refreshLog('page');break;
-    case 'legacyAverage':legacyAverage=id==='1';render();break;
+    case 'careerTab62':case 'careerPhase62':
+      legacyState62[a==='careerTab62'?'tab':'phase']=id;
+      render();
+      $('#main [data-action="'+a+'"][aria-pressed=true]')?.focus({preventScroll:true});
+      break;
+    case 'cabinet62':openCabinet62(w,id,isEnglish(),V.esc,button.dataset.year);break;
+    case 'defense62':show(defensePanel62(w,Number(id),isEnglish(),V.esc),'game');break;
     case 'leagueStatsDirection':pager.reset();leagueColumns.descending=!leagueColumns.descending;render();break;
     case 'draftOrder40':$('#main [data-leaf-tab="order"]')?.click();break;
     case 'draftFocus40':{
@@ -1537,6 +1598,7 @@ async function handle(button){
       break;
     }
     case 'player':rememberOffer43(button);showPlayer(id);break;
+    case 'advanced63':show($('#advanced63').innerHTML,'game');break;
     case 'duelRadar':show($('#duelRadar').innerHTML,'game');break;
     case 'shotReport':{
       const court=$('#heatPanel .shot-court'),legend=$('#heatPanel .shot-legend');
@@ -1677,14 +1739,28 @@ async function handle(button){
       if(w.warmupView55&&!dialog.open)show(V.warmupPane55(w),'warm55');
       break;
     }
+    case 'warmReplay59':{
+      const row=w.warmupView55?.games.find(f=>f.score&&f.id!=null&&String(f.id)===id);
+      if(!row)break;
+      const g=await api('game?id='+u.id+'&game='+id);
+      show(V.btn(isEnglish()?'Back to evaluations':'返回考察安排','warmups55',row.date)+V.boxView(w,g),'game');
+      break;
+    }
     case 'warmNext55':{
-      if(!w.warmupView55?.next)break;
-      await action({type:'advance',mode:'date',date:w.warmupView55.next},isEnglish()?'Calendar advanced':'赛历进度已保存');
+      const date=w.warmupView55?.jump?.date??w.warmupView55?.next;
+      if(!date||w.live)break;
+      await action({type:'advance',mode:'date',date},isEnglish()?'Calendar advanced':'赛历进度已保存');
       if(w.warmupView55&&!dialog.open&&!w.league?.paused?.length)show(V.warmupPane55(w),'warm55');
       break;
     }
     case 'advance':{
       const a={type:'advance',mode:id};if(id==='date')a.date=$('#targetDate').value;
+      if(id==='jumpWarmup'){
+        const jump=w.warmupView55?.jump;
+        if(jump&&!w.live)await action({...a,date:jump.date});
+        break;
+      }
+      if(warmCrossing59(id,a.date)){warmSkip59(id,button.textContent);break;}
       if(id==='jumpAllStar'){show(starPrompt(w));break;}
       if(passesAllStar(id,a.date)){confirmSkip(id,button.textContent);break;}
       if(['season','playoffs','month'].includes(id)) {
@@ -1735,6 +1811,7 @@ async function handle(button){
     }
   }
 }
+document.addEventListener('click',e=>{const tab=e.target.closest('button[data-year63],button[data-pulse63]');if(tab)selectBook63(tab);});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b){e.preventDefault();run(()=>handle(b));}});
 $('#save').addEventListener('click',()=>{if(u&&!busy)nodeForm('fork');});
 document.addEventListener('submit',async e=>{
@@ -2021,7 +2098,7 @@ $('#language').addEventListener('click',()=>{if(!w)return;
       pager.schedule();
     }
   }else if(page==='archive')refreshHistory();
-  else if(['dashboard','ecosystem','compare','players','game','training','injuries','coaching','stats','ratings','forecast','finance','trade','playoffs','inbox','draft','goat45','roster'].includes(page))render();
+  else if(['dashboard','ecosystem','compare','players','game','training','injuries','coaching','stats','ratings','forecast','finance','trade','playoffs','inbox','draft','goat45','roster','legacy'].includes(page))render();
   else {
     renderNavigation(preference('managerView',w.simulationRules>=2?'simple':'full')==='simple');
     pager.schedule();const el=$('.desk-mode');if(el)el.outerHTML=M.modeBar(w,el.querySelector('[data-value=simple]').getAttribute('aria-pressed')==='true',isEnglish());}});

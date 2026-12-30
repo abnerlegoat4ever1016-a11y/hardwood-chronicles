@@ -1,6 +1,7 @@
-import {isEnglish} from './locale.js?v=0.9.18.58';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.58';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.58';
+import {isEnglish} from './locale.js?v=0.9.18.59';
+import {coachLabel59} from './coach-honor59.js?v=0.9.18.59';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.59';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.59';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -145,7 +146,7 @@ export function bracket(w,selected){
       Object.entries({series:'新系列赛前',pre:'本队赛前',post:'本队赛后'}).map(([k,text])=>
         '<label><input type="checkbox" name="'+k+'" '+(w.postseason.pauses[k]?'checked':'')+'> '+text+'</label>').join('')+
         '<button class="btn">保存暂停设置</button></div></form>'):'')+
-    awardPanel(w,past?past.awardCalendar:w.awardCalendar,past?.awards);
+    awardPanel(w,past?past.awardCalendar:w.awardCalendar,past?.awards,past?.year);
 }
 export function showMvpBreakdown57(w,data){
   const header='<h2>'+esc(data.year)+'–'+String(data.year+1).slice(-2)+' · '+tr('MVP 评选明细','MVP ballot')+'</h2>';
@@ -161,7 +162,7 @@ export function showMvpBreakdown57(w,data){
     '<details><summary>'+label('查看基础分中的球队因素','Team factors included in the base score')+'</summary>'+
     table([label('球员','Player'),label('胜率','Record'),label('战绩变化','Improvement'),label('在场防守','Lineup defense')],data.rows.map(p=>row([person(w,p.id),signed(p.wins),signed(p.turnaround),signed(p.lineup)])))+'</details></section>';
 }
-export function awardPanel(w,cal,archived){
+export function awardPanel(w,cal,archived,year=cal?.year??w.year){
   if(!cal&&!archived)return '';
   const labels=cal?.names??{mvp:'最有价值球员',roy:'最佳新秀',dpoy:'最佳防守球员',mip:'进步最快球员',sixth:'最佳第六人',
     coach:'年度最佳教练',allNBA:'最佳阵容',allDefense:'最佳防守阵容',allRookie:'最佳新秀阵容',fmvp:'总决赛 MVP'};
@@ -177,9 +178,9 @@ export function awardPanel(w,cal,archived){
   const rows=Object.entries(labels).map(([key,text])=>{
     const r=results[key];
     const scoreName=key==='mvp'?tr('MVP 最终分','MVP final'):key==='allNBA'?tr('阵容分','All-NBA score'):tr('模型分','Rating');
-    const detail57=key==='mvp'&&cal?.model>=12&&r?.length?' '+btn(tr('评选明细','Ballot details'),'mvpBreakdown57',cal.year,'name'):'';
+    const detail57=key==='allDefense'&&r?.length?' '+btn(tr('防阵评选明细','All-Defense ballot'),'defense62',year,'name'):key==='mvp'&&cal?.model>=12&&r?.length?' '+btn(tr('评选明细','Ballot details'),'mvpBreakdown57',cal.year,'name'):'';
     const cell=r?'<div>'+ (Array.isArray(r[0])?r:[r]).filter(v=>v.length).map((level,i)=>
-      (Array.isArray(r[0])?'第 '+(i+1)+' 阵 · ':'')+level.map(x=>(key==='coach'?name(w,x.team)+' · 第 '+x.coachGeneration+' 任模拟教练':person(w,x.id))+
+      (Array.isArray(r[0])?'第 '+(i+1)+' 阵 · ':'')+level.map(x=>(key==='coach'?esc(coachLabel59(w,year,x,isEnglish()))+' · '+esc(x.team):person(w,x.id))+
         (x.score==null?'':' <small data-raw>'+scoreName+' '+x.score.toFixed(2)+'</small>')+(key==='sixth'?split(x):'')).join(' ')).join('<br>')+'</div>':
       cal?'待公布':'无档案';
     return row([esc(text),esc(cal?.announced[key]??cal?.schedule[key]??(key==='fmvp'?'冠军产生后':'—')),

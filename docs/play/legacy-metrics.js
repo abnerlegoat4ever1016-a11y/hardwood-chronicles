@@ -1,8 +1,9 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.58';
-import {opening56} from './compare-history56.js?v=0.9.18.58';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.59';
+import {opening56} from './compare-history56.js?v=0.9.18.59';
 
-import {historicalPlayer} from './player-search.js?v=0.9.18.58';
-import {sumFields} from './stat-lines.js?v=0.9.18.58';
+import {realHonors63,realMilestones63} from './record-book63.js?v=0.9.18.59';
+import {historicalPlayer,statArchive63} from './player-search.js?v=0.9.18.59';
+import {sumFields} from './stat-lines.js?v=0.9.18.59';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});
@@ -15,11 +16,14 @@ const gameFields=w=>({year:w.year??2003,season:w.season,post:w.post});
 // baseline separate from simulated rankings, awards, GOAT scoring and saves.
 // Distinguish an untracked column from a recorded zero. Preserve direct
 // rebounds for years before offensive and defensive splits were reported.
-const openingLine=values=>{
+const openingLine=(values,gaps=[])=>{
   if(!values)return {gp:0};
   const line=Object.fromEntries(sumFields.map((key,i)=>[key,values[i]]));
   line.reb=values.length>sumFields.length?values.at(-1):
     Number.isFinite(line.orb)&&Number.isFinite(line.drb)?line.orb+line.drb:null;
+  for(const index of gaps)line[keys[index]]=null;
+  if(line.fga!=null&&line.fgm>line.fga)line.fga=null;
+  if(line.fta!=null&&line.ftm>line.fta)line.fta=null;
   return line;
 };
 const comparisonTotal=lines=>{
@@ -28,18 +32,25 @@ const comparisonTotal=lines=>{
   return Object.fromEntries(keys.map(k=>[k,played.every(row=>Number.isFinite(row[k]))?
     played.reduce((n,row)=>n+row[k],0):null]));
 };
-export function comparisonLedger(w,id){
+export function comparisonLedger(w,id,finalRows=[]){
   const years=new Map();
   const accolades=[];
   const opening=Object.hasOwn(opening56,id)?opening56[id]:historicalPlayer(id)?.rows??[];
   for(const [year,teams,season,post,honors,postTeam] of opening){
     if(year>=2003)continue;
-    years.set(year,{year,historical:true,teams,postTeam,season:openingLine(season),post:openingLine(post)});
+    years.set(year,{year,historical:true,teams,postTeam,season:openingLine(season),post:openingLine(post,statArchive63?.postGaps63[id]?.[year]),
+      finals:openingLine(statArchive63?.finals63[id]?.[year]),advanced:statArchive63?.advanced63[id]?.[year]});
     for(const name of honors){
       const tier=/^(allNBA|allDefense|allRookie)([123])$/.exec(name);
       const title=name==='champion'||name==='fmvp';
       accolades.push({year,award:tier?.[1]??name,tier:tier?+tier[2]:undefined,team:title?postTeam:teams.join(' / ')});
     }
+  }
+  for(const [year,award,team,date] of realHonors63[id]??[]){
+    if(years.has(year))accolades.push({year,award,team,date});
+  }
+  if(opening.length)for(const [award,calendarYear,team,number] of realMilestones63[id]??[]){
+    accolades.push({year:null,award,calendarYear,team,number});
   }
   const observed=line=>{
     if(!line?.gp)return {gp:0};
@@ -55,8 +66,13 @@ export function comparisonLedger(w,id){
     const season=observed(source.season?.[id]),post=observed(source.post?.[id]);
     if(season.gp||post.gp)years.set(year,{year,season,post,current:source===current&&w.phase!=='complete'});
   }
+  // Finals also count toward postseason totals. Never add them to the playoffs a second time.
+  for(const r of finalRows){
+    if(r.year>=2003&&!r.stint&&r.stats?.gp&&years.has(r.year))years.get(r.year).finals=observed(r.stats);
+  }
   const rows=[...years.values()];
-  return {rows,totals:{season:comparisonTotal(rows.map(r=>r.season)),post:comparisonTotal(rows.map(r=>r.post))},
+  return {rows,totals:{season:comparisonTotal(rows.map(r=>r.season)),post:comparisonTotal(rows.map(r=>r.post)),
+    finals:comparisonTotal(rows.map(r=>r.finals))},
     accolades:[...accolades,...(w.career?.accolades?.[id]??[]).filter(a=>a.year==null||a.year>=2003)]};
 }
 export function careerLedger(w,id,summaryOnly=false){

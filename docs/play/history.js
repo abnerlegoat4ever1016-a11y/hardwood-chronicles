@@ -1,5 +1,6 @@
-import {btn,esc,player} from './views.js?v=0.9.18.58';
-import {ageText} from './age41.js?v=0.9.18.58';
+import {btn,esc,player} from './views.js?v=0.9.18.59';
+import {ageText} from './age41.js?v=0.9.18.59';
+import {coachLabel59} from './coach-honor59.js?v=0.9.18.59';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -85,7 +86,9 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
   const awards=season=>{
     const status={pending:tr('Pending','待公布'),missing:tr('Missing historical record','缺少历史记录'),unavailable:tr('Unavailable for this season','该赛季无可用数据'),'no selection':tr('No selection','无入选者')};
     const cal=(w.history?.find(h=>h.year===season.year)??w).awardCalendar;
-    const winner=(row,year,key)=>typeof row==='string'?person(row):[w.players[row.id]?person(row.id):team(row.team??row.id,year),
+    const winner=(row,year,key)=>key==='coach'?[esc(coachLabel59(w,year,row,english)),
+      team(row.team??row.id,year),Number.isFinite(row.score)?fmt(row.score,2):''].filter(Boolean).join(' · '):
+      typeof row==='string'?person(row):[w.players[row.id]?person(row.id):team(row.team??row.id,year),
       row.team&&w.players[row.id]?team(row.team,year):'',Number.isFinite(row.score)?(key==='allNBA'?tr('All-NBA score ','阵容分 '):key==='mvp'?tr('MVP final ','MVP 最终分 '):'')+fmt(row.score,2):''].filter(Boolean).join(' · ');
     return table([tr('Award','奖项'),tr('Selections and award scores','入选者与各奖项评分'),tr('Announced','公布日期')],season.awards.map(a=>{
       const value=a.status!=='recorded'?esc(status[a.status]):a.key==='allStar'?Object.entries(a.value).map(([conf,t])=>
@@ -93,7 +96,8 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
         Array.isArray(a.value)?a.value.map((row,i)=>Array.isArray(row)?'<div>'+fmt(i+1)+' · '+row.map(p=>winner(p,season.year,a.key)).join(' / ')+'</div>':winner(row,season.year,a.key)).join(' '):winner(a.value,season.year,a.key);
       const group=a.status==='recorded'&&(a.key==='allStar'||Array.isArray(a.value)&&Array.isArray(a.value[0]));
       const content=group?'<details><summary>'+tr('View selections','查看入选名单')+'</summary>'+value+'</details>':value;
-      const link=a.key==='mvp'&&a.status==='recorded'&&cal?.model>=12?' '+btn(tr('Ballot details','评选明细'),'mvpBreakdown57',season.year,'name'):'';
+      const link=a.key==='allDefense'&&a.status==='recorded'&&cal?.published?.allDefense?.length?
+        ' '+btn(tr('All-Defense ballot','防阵评选明细'),'defense62',season.year,'name'):a.key==='mvp'&&a.status==='recorded'&&cal?.model>=12?' '+btn(tr('Ballot details','评选明细'),'mvpBreakdown57',season.year,'name'):'';
       return [esc(label(honors[a.key])),content+link,esc(a.date??(a.status==='pending'?a.scheduled:null)??'—')];
     }));
   };
@@ -143,9 +147,14 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
   };
   const records=r=>{
     const metric=q.metric,award=Object.hasOwn(honors,metric);
+    if(metric==='coach')return (r.rows.length?
+      table([tr('Head coach','主教练'),tr('Season and team','获奖赛季与球队'),tr('Awards','获奖次数')],r.rows.map(row=>[
+        esc(row.coachName||tr('Name not recorded','姓名未存档')),
+        (row.seasons??[row]).map(s=>edition(s.year)+' · '+team(s.team,s.year)).join('<br>'),fmt(row.value)
+      ])):'<p>'+esc(none)+'</p>')+pager(r);
     return (award?'<p>'+tr('Season honors are independent of the competition filter.','赛季荣誉独立于赛事筛选。')+'</p>':'')+
       (r.rows.length?table([tr('Player or team','球员或球队'),tr('Season','赛季'),tr('Team','球队'),tr('Date','日期'),label(stats[metric]??honors[metric]),'GP'],r.rows.map(row=>[
-        metric==='coach'?team(row.id,row.year):person(row.id),edition(row.year),team(row.team,row.year),row.game?btn(row.date,'box',row.game,'name'):esc(row.date??'—'),statValue(metric,row.value),fmt(row.gp)])):'<p>'+esc(none)+'</p>')+pager(r);
+        person(row.id),edition(row.year),team(row.team,row.year),row.game?btn(row.date,'box',row.game,'name'):esc(row.date??'—'),statValue(metric,row.value),fmt(row.gp)])):'<p>'+esc(none)+'</p>')+pager(r);
   };
   const career=r=>{
     if(!r.person)return '<h3>'+tr('Recently retired','近期退役')+'</h3><p>'+tr('Archived retirements','已归档退役人数')+' '+fmt(r.total)+'</p>'+

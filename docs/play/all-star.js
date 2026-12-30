@@ -1,5 +1,5 @@
-import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.58';
-import {isEnglish} from './locale.js?v=0.9.18.58';
+import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.59';
+import {isEnglish} from './locale.js?v=0.9.18.59';
 
 const t=(zh,en)=>isEnglish()?en:zh;
 const title=()=>t('全明星赛','All-Star Game');
@@ -14,7 +14,7 @@ export function starArchive(year,replay){
 }
 
 export function starEntry(w){
-  if(!w.starGame)return '';
+  if(!w.starGame||w.live?.warmup55||w.warmupView55?.jump)return '';
   let controls;
   if(w.live?.exhibition)controls=btn(t('返回全明星现场','Resume All-Star Game'),'nav','game','btn');
   else if(w.starFinal)controls=t('已完赛','Final')+' '+starArchive(w.year,w.starReplay);

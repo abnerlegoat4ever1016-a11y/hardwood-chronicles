@@ -1,3 +1,5 @@
+import {coachNotice59} from './coach-honor59.js?v=0.9.18.59';
+
 // Old saves contain dated text only. Use a recorded category when available and
 // classify the original, untranslated text otherwise. Keep every event once.
 const groups=[
@@ -31,7 +33,7 @@ export function eventSlice(events,{kind='all',year='',page=0}={}) {
 export function eventPanel(w,filters,english,esc){
  const {years,year,kind,counts,n,page,pages,rows}=eventSlice(w.events,filters);
  // Historical schedule creation never certifies that a particular roster is ready.
- const describe=e=>e.text.replace(/赛程已生成，球队可以进入常规赛。$/,english?'schedule generated.':'赛程已生成。');
+ const describe=e=>coachNotice59(w,e.text,e.date,english).replace(/赛程已生成，球队可以进入常规赛。$/,english?'schedule generated.':'赛程已生成。');
  const label=([,zh,en])=>english?en:zh;
  const pick=(id,text,active=false,disabled=false)=>'<button type="button" class="log-tab" data-action="logType" data-value="'+id+'" aria-pressed="'+active+'"'+(disabled?' disabled':'')+'>'+text+'<span>'+(counts[id]??0)+'</span></button>';
  const nav=(delta,text,disabled)=>'<button class="ghost" type="button" data-action="logPage" data-value="'+(page+delta)+'"'+(disabled?' disabled':'')+'>'+text+'</button>';

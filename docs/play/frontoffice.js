@@ -1,8 +1,8 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.58';
-import {openingRoster,supportsMarketRound} from './offseason41.js?v=0.9.18.58';
-import {ageText} from './age41.js?v=0.9.18.58';
-import {profileFold} from './detailed-scouting.js?v=0.9.18.58';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.58';
+import {isEnglish as english31} from './locale.js?v=0.9.18.59';
+import {openingRoster,supportsMarketRound} from './offseason41.js?v=0.9.18.59';
+import {ageText} from './age41.js?v=0.9.18.59';
+import {profileFold} from './detailed-scouting.js?v=0.9.18.59';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.59';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -558,6 +558,12 @@ function marketQuote(o,detail=false){
   if(q?.closed)return '<strong data-raw>'+text38('本季谈判破裂','Talks ended for this season')+'</strong>';
   const term=q?.option?text38('首年 ','Year one ')+amount+' · '+q.years+'+1':en?o.quoteYears+' yr · '+amount+'/yr':o.quoteYears+' 年 · '+amount+'/年';
   const waiting=o.openDays>42?(en?o.openDays+' days unsigned':'待签 '+o.openDays+' 天'):'';
+  if(o.minimumBridge59){
+    const label=o.quoteYears===1?text38('可签一年底薪','One-year minimum accepted'):text38('可谈两年底薪报价单','Two-year minimum offer sheet');
+    const note=o.quoteYears===1?text38('一年保障合同','One guaranteed year'):text38('次年按年资底薪表，原队可匹配','Year two follows the minimum scale. Prior team can match.');
+    const detailText=text38('经纪人接受首年 ','Agent accepts ')+amount+text38(' · 较原报价让步 ',' · Below initial ask by ')+money(o.minimumBridge59-o.asking);
+    return '<span data-raw>'+label+(detail?' · '+detailText+' · '+note+(waiting?' · '+waiting:''):'<br><small>'+amount+'</small>')+'</span>';
+  }
   const cut=o.beforeWait>o.asking?(en?' · Discount for time unsigned ':' · 待签让价 ')+money(o.beforeWait-o.asking):'';
   if(!detail)return '<span data-raw>'+term+(waiting?'<br><small>'+waiting+'</small>':'')+'</span>';
   return '<span data-raw>'+(en?'Agent asks for ':'经纪人报价 ')+term+(waiting?' · '+waiting:'')+cut+'</span>';
@@ -743,7 +749,7 @@ export function offerForm(w,id){
     const noRoom=enabled&&enabled[1].max<o.asking;
     const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?(method===enabled?.[0]?'selected':''):'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
     const routes=table(['签约通道','最高首年薪资','保障年限','最高年涨幅','状态'],Object.entries(o.routes).map(([method,r])=>
-      row([routeNames[method]+(r.rights?' · '+r.rights:'')+(method==='mle'?'<small>'+signingWindow(w).mle+'</small>':''),money(r.max),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])),'routes57');
+      row([routeNames[method]+(r.rights?' · '+r.rights:'')+(method==='mle'?'<small>'+signingWindow(w).mle+'</small>':''),money(r.max)+(r.ownerMax63!=null?'<small data-raw>'+text38('老板预算上限 ','Owner limit ')+money(r.ownerMax63)+'</small>':''),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])),'routes57');
     const intro='<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+priorities57(o)+shortOffers55(w,p)+routes+
       (noRoom&&q?'<p class="note" data-raw>'+text38('所选通道的首年额度低于当前要价，建议先预览。','Initial route falls short of the asking price. Preview before submitting.')+'</p>':'');
     if(!enabled)return intro+'<p class="note">当前无可用签约通道。请审阅各通道状态或球队账本。</p>';
@@ -892,6 +898,10 @@ export function finances(w){
   ])))+'<p class="sub" data-hint>已知年薪为当前登记合同的已知金额。对手资产可用性仍须通过双方交易校验。</p>'):'';
   const projection=f?.payroll?.length?card('未来工资承诺',table(['赛季','合同金额','已保障','未执行选项','裁员承诺','估算来源'],f.payroll.map(r=>row([r.year,money(r.scheduled),money(r.guaranteed),money(r.options),money(r.dead),money(r.estimated)])))+'<p class="sub" data-hint data-raw>'+text38('未执行选项会随球队或球员的决定变化，已保障金额和裁员承诺请分列查看。','Options depend on future decisions. Review guaranteed salary and dead money separately.')+'</p>'):'';
   const audit=w.office?.financialAudit;
+  const leagueGate=w.gate63?.league?.length?'<details data-raw><summary>'+text38('各队主场收入与本地支持度','Team gates and local support')+'</summary>'+
+    table([text38('球队','Club'),text38('本地支持度','Local support'),text38('主场','Games'),text38('本季票房','Gate'),text38('场均','Per game'),text38('老板投入','Backing')],
+    w.gate63.league.slice().sort((a,b)=>b.support-a.support).map(x=>row([esc(x.club),x.support.toFixed(1),x.games,money(x.gross)+(x.estimated?text38(' 含回估',' incl. est.'):''),
+    x.games?money(Math.round(x.gross/x.games)):'—',x.funding.toFixed(2)+'×'])))+'</details>':'';
   const obligations=audit?card('全联盟财务义务核对',table(['球队','工资帽账本','可用空间','生效中产','未解决义务','档案待核验'],audit.map(a=>row([
     esc(a.team),money(a.book),money(a.room),money(a.mle),a.unknown.length?esc(a.unknown.map(id=>w.players[id]?.name??id).join('、')):'—',
     a.review.length?'<details><summary>'+a.review.length+'</summary>'+esc(a.review.map(e=>w.players[e.id]?.name??e.id).join('、'))+'</details>':'—'
@@ -900,6 +910,6 @@ export function finances(w){
     (ledger||card('裁员保障薪资',money(sum)+' · 当前赛季裁员承诺'))+projection+'</section>'+
     (sheet?'<section data-plan="ledger" data-tab-zh="帽账明细" data-tab-en="Cap breakdown" class="sheet38">'+
       card(text38('帽账明细','Cap breakdown'),sheet+'<p class="sub" data-raw data-hint>'+text38('放弃权利会改变可用的签约或交易方式。请先核对占位类型和金额。','Renouncing rights changes your signing or trade options. Check each charge and its amount first.')+'</p>')+'</section>':'')+
-    (obligations||coverage?'<section class="league38" data-plan="leagueFinance" data-tab-zh="联盟财政" data-tab-en="League finances">'+
+    (obligations||coverage?'<section class="league38" data-plan="leagueFinance" data-tab-zh="联盟财政" data-tab-en="League finances">'+leagueGate+
       (coverage?'<details><summary>'+text38('展开薪资与交易限制','Salary and trade restrictions')+'</summary>'+coverage+'</details>':'')+obligations+'</section>':'');
 }

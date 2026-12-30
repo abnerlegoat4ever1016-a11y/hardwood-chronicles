@@ -1,0 +1,95 @@
+/* Contracts, free agency, trade archive and projected draft board */
+#main .contracts38,.line38,.league38>details{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+/* Keep the player and age visible as later contract years scroll into view. */
+#main .contracts38{height:var(--desk-room,620px);display:flex;flex-direction:column;overflow:hidden}
+#main .summary38,.season38{display:flex;align-items:center;flex-wrap:wrap;gap:6px clamp(12px,2vw,30px);color:var(--navy);font-size:13px;font-variant-numeric:tabular-nums}
+#main .summary38{min-height:38px;padding:7px 15px;border-left:4px solid var(--club-primary)}
+#main .summary38>b{margin-right:auto}
+#main .pay-key54{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:4px 15px 10px}
+#main .free54{font-size:12px;display:inline-block;padding:2px 6px;border-radius:4px;font-weight:750}
+#main .pay-key54 .RFA{margin-left:12px}
+#main .free54.UFA{background:#dff1ef;color:#08665e}
+#main .free54.RFA{background:#f9e6eb;color:#962548}
+#main .salary38{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;container-type:size;--age54:52px;--identity54:clamp(206px,18vw,295px);--pay54:112px;scroll-padding-inline-start:calc(var(--age54) + var(--identity54))}
+#main .salary38 table{table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(var(--age54) + var(--identity54) + var(--salary-years)*var(--pay54));font-size:clamp(12px,1.6vh,15px)}
+#main .salary38 col:first-child{width:var(--age54)}
+#main .salary38 col:nth-child(2){width:var(--identity54)}
+#main .salary38 :is(th,td){padding:1px 6px;line-height:1.15;vertical-align:middle;text-align:center;border-bottom:1px solid var(--line);background:var(--panel)}
+#main .salary38 th{height:31px;position:sticky;top:0;z-index:2;font-size:inherit;letter-spacing:0;background:var(--wash)}
+#main .salary38 td{height:max(30px,calc((100cqh - 32px)/15))}
+#main .salary38 tr:nth-child(even) td{background:color-mix(in srgb,var(--wash) 42%,var(--panel))}
+#main .salary38 tr:not(.vacant38):hover td{background:color-mix(in srgb,var(--club-accent) 10%,var(--panel))}
+#main .salary38 tr td:first-child{color:var(--muted)}
+#main .salary38 tr :is(th,td):first-child{position:sticky;left:0}
+#main .salary38 tr :is(th,td):nth-child(2){position:sticky;left:var(--age54);box-shadow:1px 0 var(--line);text-align:left}
+#main .salary38 tr th:nth-child(-n+2){z-index:3}
+#main .salary38 tr td:nth-child(-n+2){z-index:1}
+#main .salary38 .no-pay54{color:color-mix(in srgb,var(--muted) 60%,var(--panel))}
+#main .salary38 button.name{display:flex;align-items:center;gap:9px;width:100%;font-size:inherit;line-height:inherit;min-height:0;padding:0}
+#main .salary38 button.name .player-avatar{flex:none;width:clamp(26px,calc((100cqh - 122px)/15),54px);aspect-ratio:1;height:auto;border-radius:50%;font-size:11px}
+#main .salary38 .contract-player54{min-width:0}
+#main .salary38 .contract-player54 b,#main .salary38 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main .salary38 small{font-weight:400;line-height:1.15;color:var(--muted);font-size:clamp(11px,1.3vh,13px);margin-top:1px}
+@media(max-width:1100px){
+ #main .salary38{--age54:45px;--identity54:190px;--pay54:99px}
+}
+@media(max-width:740px){
+ #main .summary38{min-height:0;display:grid;grid-template-columns:1fr auto;padding:8px 10px;gap:5px 7px;font-size:12px}
+ #main .summary38 span:nth-of-type(2){grid-column:1/-1}
+ #main .pay-key54{padding:1px 10px 7px;gap:4px;font-size:11px}
+ #main .pay-key54 .RFA{margin-left:6px}
+ #main .salary38{--age54:36px;--identity54:clamp(116px,34vw,177px);--pay54:90px;font-size:12px}
+ #main .salary38 tr :is(th,td){padding-inline:3px}
+ #main .salary38 td{height:max(47px,calc((100cqh - 32px)/15))}
+ #main .salary38 button.name{gap:4px}
+ #main .salary38 button.name .player-avatar{width:25px}
+ #main .salary38 .contract-player54 b{white-space:normal;overflow-wrap:anywhere}
+ #main .salary38 .contract-player54 small{display:none}
+}
+.line38{display:grid;grid-template-columns:.8fr 1fr 1.3fr;margin-bottom:12px;font-variant-numeric:tabular-nums;overflow:hidden}
+.line38>div{padding:clamp(10px,1.8vh,20px) clamp(10px,1.4vw,22px);display:grid;gap:4px;align-content:start;border-left:1px solid var(--line)}
+.line38>div:nth-child(3n+1){border-left:none}
+.line38>div:nth-child(n+4){border-top:1px solid var(--line)}
+.line38 small,.line38 span{color:var(--muted);font-size:12px}
+.line38 b{font-weight:720;font-size:clamp(13px,1.23vw,21px);color:var(--navy)}
+.line38.cap38 b{font-size:clamp(16px,1.5vw,24px)}
+.line38.cap38 div:first-child{border-top:3px solid var(--club-primary)}
+.line38.cap38 div:nth-child(3){border-top:3px solid var(--club-accent)}
+#main :is(.capDesk38,.sheet38,.league38,.agents38) :is(th,td){padding:clamp(4px,.88vh,10px) 8px}
+#main :is(.sheet38,.agents38) td button.alt{min-height:0;padding:3px 9px;line-height:1.3}
+#main .league38>details{padding:10px 16px;margin-bottom:10px}
+#main .league38>details>summary{color:var(--navy);font-weight:650}
+#main :is(.agents38,.season38) :is(button.alt,button.btn,select,input){min-height:30px;line-height:1.22;padding:5px 11px;font-size:13px;border-radius:6px}
+#main .agents38 #faFilters .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
+#main .agents38 #faFilters :is(label,select,input){width:100%;min-width:0}
+#main .agents38 :is(.controls,#faCount){margin:8px 0}
+#main .season38{gap:6px;margin-bottom:12px}
+#main .season38 strong{margin-left:auto;font-variant-numeric:tabular-nums}
+#main .season38 button[aria-pressed=true]{background:var(--navy);color:white}
+#main .deal38{display:grid;grid-template-columns:92px minmax(0,1fr) 24px minmax(0,1fr) 62px;align-items:center;gap:10px;padding:clamp(10px,1.6vh,19px) 10px;border-bottom:1px solid var(--line);color:var(--navy);font-size:14px}
+#main .deal38 time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+#main .deal38 div b,.rank38{display:inline-block;min-width:35px;font-size:12px;color:var(--wine);font-variant-numeric:tabular-nums}
+#main .deal38 .memo38{grid-column:2/-1;color:var(--muted)}
+#main .dealHead38{font-size:12px;font-weight:700;background:color-mix(in srgb,var(--gold) 14%,var(--panel));padding-block:7px}
+.rankNote38{display:block;color:var(--muted);margin-bottom:8px;font-size:12px}
+@media(max-width:1050px){
+ #main .agents38 #faFilters .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ #main .agents38 #faFilters .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .line38{grid-template-columns:1fr 1fr}
+ .line38>div{padding:9px}
+ .line38:not(.cap38)>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .line38>div:nth-child(n+2){border-top:1px solid var(--line)}
+ #main .deal38{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #main .deal38>div{grid-column:1/-1}
+ #main .deal38 .memo38{grid-column:1/-1}
+ #main .deal38>button{grid-column:2;grid-row:1}
+ #main .dealHead38,#main .deal38>[aria-hidden]{display:none}
+}
+@media(min-width:900px){
+ #main .capDesk38 .line38>div{padding-block:clamp(12px,calc(var(--desk-room,600px)*.042),42px)}
+ #main .capDesk38 :is(td,th){padding-block:clamp(5px,calc(var(--desk-room,600px)*.017),15px)}
+ #main .capDesk38 .line38{margin-bottom:clamp(12px,2vh,24px)}
+ #main .deal38:not(.dealHead38){padding-block:clamp(7px,1.06vh,13px)}
+}

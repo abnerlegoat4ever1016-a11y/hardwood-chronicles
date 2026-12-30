@@ -1,6 +1,6 @@
-import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.58';
-import {ageText} from './age41.js?v=0.9.18.58';
-import {isEnglish} from './locale.js?v=0.9.18.58';
+import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.59';
+import {ageText} from './age41.js?v=0.9.18.59';
+import {isEnglish} from './locale.js?v=0.9.18.59';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -126,7 +126,13 @@ function pool40(w,ids,filters,en,focus,canPick){
     (first?'<section class="dr40-focus" aria-live="polite">'+focus40(w,first,ids,en)+'</section>':'')+'</div>';
 }
 
-export function liveRoom40(w,ids,filters,showMock,en,focus){
+export function summerOption59(w,en,checked){
+  if(!w.earlySummer59)return '';
+  const label=en?'Jump In before signings':'签约前跳入夏联';
+  return '<label class="watch59" data-raw><input type="checkbox" data-watch-summer59'+(checked?' checked':'')+'>'+
+    esc(w.earlySummer59.slice(5))+' · '+label+'</label>';
+}
+export function liveRoom40(w,ids,filters,showMock,en,focus,watch=false){
   const t=label40(en),n=w.draft.length,owner=w.pickOwners[n],home=owner===w.club,pre=w.draftStage==='management';
   const gm=w.teams[w.club].office?.delegation.gm;
   const next=w.pickOwners.indexOf(w.club,n+1);
@@ -142,7 +148,7 @@ export function liveRoom40(w,ids,filters,showMock,en,focus){
   const banner='<header class="dr40-clock" data-raw>'+clubMark(w,owner)+
     '<div><div class="dr40-kicker">'+w.year+t(' 年选秀大会',' NBA Draft')+'　/　'+status+'</div>'+
     '<strong>#'+(n+1)+' · '+esc(en?club.name:club.nickname)+'</strong><small>'+nextLabel+'</small></div>'+
-    '<div class="dr40-actions">'+advance+(offers.length?btn(t('审阅报价','Review offer')+' · '+offers.length,'rivalOffer',JSON.stringify(offers[0]),'alt'):'')+
+    '<div class="dr40-actions">'+summerOption59(w,en,watch)+advance+(offers.length?btn(t('审阅报价','Review offer')+' · '+offers.length,'rivalOffer',JSON.stringify(offers[0]),'alt'):'')+
     (skip?btn(t('跳过报价，到本队','Skip offers to my pick'),'draftSkip40','','link'):
       !pre?btn(pause?t('取消报价暂停','Skip offer stops'):t('恢复报价暂停','Resume offer stops'),'draftPause',pause?'no':'yes','link'):'')+'</div></header>';
   const pickText=d=>'#'+d.pick+' '+esc(clubDisplay(w,d.team).code)+' · '+esc(w.players[d.id]?.name);

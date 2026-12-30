@@ -364,3 +364,24 @@ export const portraits = {
     "terms": "https://creativecommons.org/licenses/by-sa/3.0"
   }
 };
+
+// Players also present in the 2003 simulation use the same local files as the historical leaderboard.
+export const eraPortraits63 = {
+  "onealsh01": {"photo":"legends45/onealsh01.jpg","credit":"John Mathew Smith & www.celebrity-photos.com from Laurel Maryland, USA","source":"https://commons.wikimedia.org/wiki/File:Shaquille_O%27Neal_1998.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "malonka01": {"photo":"legends45/malonka01-court63.jpg","credit":"Steve Lipofsky Basketballphoto.com","source":"https://commons.wikimedia.org/wiki/File:Lipofsky-Karl-Malone-32727.jpg","license":"CC BY 3.0","terms":"https://creativecommons.org/licenses/by/3.0/"},
+  "pippesc01": {"photo":"legends45/pippesc01.jpg","credit":"Steve Lipofsky, Basketballphoto.com","source":"https://commons.wikimedia.org/wiki/File:Lipofsky_Pippen.jpg","license":"CC BY-SA 3.0","terms":"https://creativecommons.org/licenses/by-sa/3.0"},
+  "duncati01": {"photo":"legends45/duncati01.jpg","credit":"Derral Chen","source":"https://commons.wikimedia.org/wiki/File:Tim_Duncan_All-Star_2011.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "bryanko01": {"photo":"legends45/bryanko01.jpg","credit":"Keith Allison","source":"https://commons.wikimedia.org/wiki/File:Kobe_Bryant_Dec_2014.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "paytoga01": {"photo":"legends45/paytoga01.jpg","credit":"Keith Allison","source":"https://commons.wikimedia.org/wiki/File:Gary_Payton%2C_Miami_Heat_circa_2007_%28cropped%29.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "garneke01": {"photo":"legends45/garneke01.jpg","credit":"Keith Allison from Baltimore, USA","source":"https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "iversal01": {"photo":"legends45/iversal01.jpg","credit":"Keith Allison","source":"https://commons.wikimedia.org/wiki/File:Allen_Iverson_08_B.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "kiddja01": {"photo":"legends45/kiddja01.jpg","credit":"Keith Allison on Flickr","source":"https://commons.wikimedia.org/wiki/File:Jason_Kidd_mavs_allison.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "hillgr01": {"photo":"legends45/hillgr01.jpg","credit":"Keith Allison from Baltimore, USA","source":"https://commons.wikimedia.org/wiki/File:Grant_Hill_2007-12-08.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "mutomdi01": {"photo":"legends45/mutomdi01.jpg","credit":"Steve Lipofsky (Cavic), Basketballphoto.com","source":"https://commons.wikimedia.org/wiki/File:Lipofsky-Dikembe_Mutombo_%28cropped%29.jpg","license":"CC BY-SA 3.0","terms":"https://creativecommons.org/licenses/by-sa/3.0"},
+  "nowitdi01": {"photo":"legends45/nowitdi01.jpg","credit":"Keith Allison from Baltimore, USA","source":"https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_2_%28cropped%29.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "mcgratr01": {"photo":"legends45/mcgratr01.jpg","credit":"Keith Allison from Baltimore, USA","source":"https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "nashst01": {"photo":"legends45/nashst01.jpg","credit":"Scott L from Los Angeles, United States of America","source":"https://commons.wikimedia.org/wiki/File:SteveNash2014.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "piercpa01": {"photo":"legends45/piercpa01.jpg","credit":"Keith Allison from Baltimore, USA","source":"https://commons.wikimedia.org/wiki/File:Paul_Pierce_2008-01-13_%28cropped%29.jpg","license":"CC BY-SA 2.0","terms":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "cartevi01": {"photo":"legends45/cartevi01.jpg","credit":"Danny Bollinger","source":"https://commons.wikimedia.org/wiki/File:Vince_Carter_2013-03-25_%281%29.jpg","license":"CC BY 2.0","terms":"https://creativecommons.org/licenses/by/2.0"},
+  "sabonar01": {"photo":"legends45/sabonar01-court63.jpg","credit":"Steve Lipofsky Basketballphoto.com","source":"https://commons.wikimedia.org/wiki/File:Arvydas_Sabonis.jpg","license":"CC BY-SA 3.0","terms":"https://creativecommons.org/licenses/by-sa/3.0/"}
+};

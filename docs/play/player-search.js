@@ -1,9 +1,15 @@
 // Historical records are separate from the saved world and never enter a
 // lineup, contract, valuation, or the simulation. Fetch the ledger only when
 // a reader visits either search surface or opens a historical player.
+import {opening56} from './compare-history56.js?v=0.9.18.59';
+import {team} from './team-brand.js?v=0.9.18.59';
 let history58=null,inFlight=null;
+export let statArchive63=null;
 export function loadHistory58(){
-  if(!inFlight)inFlight=import('./archive58.js?v=0.9.18.58').then(m=>history58=m.historicalPlayers58).catch(error=>{
+  if(!inFlight)inFlight=Promise.all([import('./archive58.js?v=0.9.18.59'),import('./stat-archive63.js?v=0.9.18.59')]).then(([archive,stats])=>{
+    statArchive63=stats;
+    return history58=archive.historicalPlayers58;
+  }).catch(error=>{
     inFlight=null;
     throw error;
   });
@@ -63,6 +69,25 @@ export function findDirectoryPlayers(players,query){
   };
   return (Array.isArray(players)?players:directoryPool(players)).filter(p=>playerNameMatches(p,key)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
 }
+// A season and a team select players, not team-specific splits. A player
+// traded mid-season still shows all teams and their full season totals.
+const oldClubs63={MNL:'湖人',PHW:'勇士',SFW:'勇士',CHH:'黄蜂',VAN:'灰熊',NYN:'篮网',WSB:'子弹',
+  CAP:'子弹',BAL:'子弹',BLB:'子弹',NOJ:'爵士',FTW:'活塞',STL:'老鹰',SDC:'快船',SDR:'火箭',
+  KCK:'国王',KCO:'国王',SYR:'民族',CIN:'皇家',ROC:'皇家',BUF:'勇敢者'};
+export function teamSeason63(pool,term){
+  const match=/^(.*?)(19\d\d|200[0-2])(?:\s*[-–—/]\s*(\d{4}|\d{2}))?(.*)$/.exec(term);
+  if(!match)return;
+  const year=Number(match[2]),club=playerSearchKey(match[1]+match[4]).replace(/赛季|年|队$/gu,'');
+  if(!club||year<1946||match[3]&&!String(year+1).endsWith(match[3]))return;
+  const results=[];
+  for(const p of pool){
+    const seasons=opening56[p.id]??p.rows;
+    if(!Array.isArray(seasons))continue;
+    const row=seasons.find(s=>s[0]===year);
+    if(row?.[1].some(id=>id.toLowerCase()===club||(oldClubs63[id]??team(id))===club))results.push(p);
+  }
+  return {year,results:results.sort((a,b)=>a.name.localeCompare(b.name))};
+}
 // Both card selectors use the directory's name normalization, including aliases.
 // Searching only replaces the local suggestions, keeping statistics and filters intact.
 export function installComparisonSearch(players,choose,english){
@@ -95,7 +120,8 @@ export function installComparisonSearch(players,choose,english){
         if(input.isConnected&&document.activeElement===input&&input.value===typed&&!list.hidden)suggest(input);
       }).catch(()=>{if(input.isConnected&&!list.hidden)list.append(english()?' · Historical archive unavailable':' · 历史档案暂不可用');});
     }
-    const results=term?findDirectoryPlayers(pool,term):pool.sort((a,b)=>a.name.localeCompare(b.name));
+    const season=teamSeason63(pool,term);
+    const results=season?season.results:term?findDirectoryPlayers(pool,term):pool.sort((a,b)=>a.name.localeCompare(b.name));
     list.hidden=false;
     list.replaceChildren();
     list.onscroll=null;
@@ -114,7 +140,8 @@ export function installComparisonSearch(players,choose,english){
         item.setAttribute('aria-selected','false');
         item.id=list.id+'-'+shown;
         item.dataset.person=p.id;
-        item.textContent=[p.name,p.pos,p.team,p.status==='retired'?(english()?'Retired':'已退役'):null].filter(Boolean).join(' · ');
+        if(season)item.dataset.year=String(season.year);
+        item.textContent=season?[p.name,p.pos,(opening56[p.id]??p.rows).find(s=>s[0]===season.year)[1].join(' / '),season.year+'–'+String(season.year+1).slice(2)].filter(Boolean).join(' · '):[p.name,p.pos,p.team,p.status==='retired'?(english()?'Retired':'已退役'):null].filter(Boolean).join(' · ');
         fragment.append(item);
       }
       list.append(fragment);
@@ -131,7 +158,7 @@ export function installComparisonSearch(players,choose,english){
   document.addEventListener('mousedown',event=>{if(event.target.closest('.duel-picker [role=listbox]'))event.preventDefault()});
   document.addEventListener('click',event=>{
     const item=event.target.closest('.duel-picker [data-person]');
-    if(item)choose(item.closest('.duel-picker').querySelector(field).dataset.duelSearch,item.dataset.person);
+    if(item)choose(item.closest('.duel-picker').querySelector(field).dataset.duelSearch,item.dataset.person,item.dataset.year);
     else if(event.target.matches(field)&&listFor(event.target)?.hidden)suggest(event.target);
   });
   document.addEventListener('keydown',event=>{
@@ -144,7 +171,7 @@ export function installComparisonSearch(players,choose,english){
     if(list.hidden){suggest(input);if(event.key!=='Enter')return;}
     const current=list.querySelector('[aria-selected=true]');
     if(!current)return;
-    if(event.key==='Enter')choose(input.dataset.duelSearch,current.dataset.person);
+    if(event.key==='Enter')choose(input.dataset.duelSearch,current.dataset.person,current.dataset.year);
     else highlight(input,[...list.children].indexOf(current)+(event.key==='ArrowUp'?-1:1));
   });
 }

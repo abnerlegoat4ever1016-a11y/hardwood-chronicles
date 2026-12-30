@@ -2318,7 +2318,7 @@ function phrases(value){
     .replace(/球探完成对 (.+?) 的第 (\d+) 次观察。/g,'Scouting visit $2 completed for $1.')
     .replace(/在第 (\d+) 顺位选择 (.+?)。/g,'selects $2 with pick No. $1.')
     .replace(/接受骑士报价，首年 (.+?)。/g,'accepts Cleveland’s offer at $1 in year one.')
-    .replace(/第 (\d+) 任模拟教练/g,'Coach No. $1')
+    .replace(/第 \d+ 任模拟教练/g,'Name not recorded')
     .replace(/原约前(\d+)保护/g,'Top-$1 protected').replace(/前(\d+)（/g,'Top $1 (')
     .replace(/接管(.+?)。(.+?)持有第 (.+?) 顺位。/g,'takes over $1. $2 holds picks $3.');
 }
