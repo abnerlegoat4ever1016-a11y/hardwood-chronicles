@@ -1,5 +1,15 @@
 # 数据来源与缺口
 
+## 0.9.18.56 球员对比
+
+生涯对比仅使用开档前的 NBA 现实数据。赛季年份取开赛年，历史源表的 2003 对应 2002–03。2003–04 起只读当前时间线的赛季和已归档赛季。新秀不会导入该时间线之外的职业表现。
+
+沿用项目的 Player Totals、NBA 逐场 PlayerStatistics 和历史荣誉档案。425 名开档老将合计 2,364 条常规赛季记录、9,856 条季后赛出场记录。多队球员按实际球队分段合并，以赛季合计行核对。季后赛按 NBA 人员编号匹配，缺少编号时再按姓名、赛季和球队一致性校验。缺少出场时间的未登场名单排除，记作零分钟的短暂登场保留。分钟数精度受原表舍入影响。
+
+历史荣誉限已有记录的最佳阵容、个人奖项、全明星入选和实际在冠军队季后赛出场的冠军记录。历史周奖、五项单项王、全明星 MVP 等未另行补录。以上数据仅供球员对比，不写入存档或模拟引擎。
+
+本地重建依次运行 validation/compare-post56.mjs 和 validation/compare-history56.mjs。分发时只需生成的 public/compare-history56.js，无需带入原始历史档案。
+
 ## Player portraits
 
 The desktop game requests current library photos by verified player ID. Some photos show a different team or year than the active save. NBA IDs are matched against the public [nba_api player index](https://github.com/swar/nba_api/blob/master/src/nba_api/stats/library/data.py). ESPN fallback IDs use unambiguous exact-name entries in the [SportsDataverse historical crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_crosswalk). The game bundles the ID mapping. Unavailable images and the NBA generic silhouette fall back to initials. The [NBA usage terms](https://www.nba.com/termsofuse) restrict public and commercial reuse of its photos.

@@ -1,5 +1,5 @@
-import {browserRequest} from './client.js?v=0.9.18.54';
-import {goatPage45,goatDetail45,filterGoat45} from './goat45.js?v=0.9.18.54';
+import {browserRequest} from './client.js?v=0.9.18.56';
+import {goatPage45,goatDetail45,filterGoat45} from './goat45.js?v=0.9.18.56';
 const chase45={tab:'all'};
 document.addEventListener('input',e=>{
   if(e.target.id==='goatSearch45')filterGoat45(document,e.target.value);
@@ -7,24 +7,24 @@ document.addEventListener('input',e=>{
 document.addEventListener('error',e=>{
   if(e.target.matches?.('.g45face img'))e.target.remove();
 },true);
-import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.54';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.54';
-import {installComparisonSearch} from './player-search.js?v=0.9.18.54';
-import {eventPanel} from './event-log.js?v=0.9.18.54';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.54';
-import * as M from './manager.js?v=0.9.18.54';
-import * as A from './analytics.js?v=0.9.18.54';
-import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.54';
-import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.54';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.54';
-import * as F from './frontoffice.js?v=0.9.18.54';
-import * as V from './views.js?v=0.9.18.54';
-import * as I from './interaction.js?v=0.9.18.54';
-import * as P from './playoffs.js?v=0.9.18.54';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.54';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.54';
-import {createPager} from './pagination.js?v=0.9.18.54';
-import * as D from './draft-room.js?v=0.9.18.54';
+import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.56';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.56';
+import {installComparisonSearch} from './player-search.js?v=0.9.18.56';
+import {eventPanel} from './event-log.js?v=0.9.18.56';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.56';
+import * as M from './manager.js?v=0.9.18.56';
+import * as A from './analytics.js?v=0.9.18.56';
+import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.56';
+import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.56';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.56';
+import * as F from './frontoffice.js?v=0.9.18.56';
+import * as V from './views.js?v=0.9.18.56';
+import * as I from './interaction.js?v=0.9.18.56';
+import * as P from './playoffs.js?v=0.9.18.56';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.56';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.56';
+import {createPager} from './pagination.js?v=0.9.18.56';
+import * as D from './draft-room.js?v=0.9.18.56';
 let traineeId,injurySort='grade';
 const duel={left:'',right:'',yearA:'all',yearB:'all',phase:'season',mode:'avg'};
 installComparisonSearch(()=>w.players,(side,id)=>{
@@ -186,7 +186,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.54').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.56').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -233,7 +233,7 @@ async function fetchMargins(){
   }catch(e){if(key===pmState.key)console.warn('Plus/minus',e.message);}
 }
 const leagueColumns={columns:[],data:null,key:null,descending:true};
-const rosterComparison={kind:'skills',sort:null,ascending:true};
+const rosterComparison={kind:'skills',sort:'overall',ascending:false};
 const clubStats={club:'CLE',scope:'regular',average:true,sort:'pts',descending:true,data:null};
 let clubStatsKey=null;
 const dialog=$('#dialog');
@@ -1011,6 +1011,24 @@ function confirmSkip(mode,label){
 document.addEventListener('change',e=>{
   if(e.target.id==='teamSwitch44')show(benchPanel44(w,e.target.value,isEnglish()),'coach44');
 });
+function refreshPlan55(el,entries){
+  const p=w.players[el.dataset.player];
+  $('#detail').innerHTML=V.practicePlan55(w,p,entries);
+  dialog.querySelectorAll('.alloc55').forEach(V.readGym55);
+}
+dialog.addEventListener('input',event=>{
+  if(event.target.matches('[data-gym55]')){
+    V.readGym55(event.target.closest('.alloc55'));
+    const submit=dialog.querySelector('[data-action=commitPractice]');
+    if(submit)submit.disabled=!!dialog.querySelector('.alloc55 .invalid55');
+  }
+  const panel=event.target.closest('.planner55');
+  if(panel)panel.querySelector('[role=alert]').textContent=V.planIssue55(w,w.players[panel.dataset.player],V.readPlan55(panel));
+});
+dialog.addEventListener('change',event=>{
+  const panel=event.target.closest('.planner55');
+  if(panel&&event.target.matches('select,input[type=date]'))refreshPlan55(panel,V.readPlan55(panel));
+});
 async function handle(button){
   const a=button.dataset.action,id=button.dataset.value;
   switch(a){
@@ -1284,6 +1302,35 @@ async function handle(button){
       if(p?.practiceState)show(V.workoutCosts41(p),'campCosts');
       break;
     }
+    case 'practiceCalendar':{
+      const p=w.players[id];
+      if(p?.practiceState?.pending)show(V.practicePlan55(w,p),'practicePlan55');
+      break;
+    }
+    case 'planAdd55':case 'planFill55':case 'planRemove55':case 'planSave55':{
+      const panel=button.closest('.planner55');
+      if(!panel||!dialog.open)break;
+      const p=w.players[panel.dataset.player],entries=V.readPlan55(panel);
+      const message=panel.querySelector('[role=alert]');
+      if(a==='planSave55'){
+        message.textContent=V.planIssue55(w,p,entries);
+        if(message.textContent)break;
+        try{await action({type:'practiceCalendar',id:p.id,entries},isEnglish()?'Workout calendar saved':'训练日历已更新');}
+        catch(err){message.textContent=err.message;throw err;}
+        break;
+      }
+      if(a==='planRemove55')entries.splice(Number(id),1);
+      else{
+        const before=entries.length;
+        V.addPractice55(w,p,entries,a==='planFill55');
+        if(before===entries.length){
+          message.textContent=isEnglish()?'No eligible date or credit left.':'没有可预约日期或剩余额度。';
+          break;
+        }
+      }
+      refreshPlan55(panel,entries);
+      break;
+    }
     case 'practice':{
       const target=w.players[$('#trainee').value],s=target.practiceState.sessions.find(x=>x.kind===id);
       if(!s||!Object.keys(s.gains).length||target.practiceState.reason)break;
@@ -1298,7 +1345,9 @@ async function handle(button){
       if(!dialog.open||dialog.dataset.kind!=='practice')break;
       const [player,kind]=JSON.parse(id);
       if(player!==$('#trainee').value)break;
-      await action({type:'practice',id:player,kind},'已完成专项训练');
+      const gym=V.readGym55(dialog);
+      if(dialog.querySelector('.alloc55 .invalid55'))break;
+      await action({type:'practice',id:player,kind,...(gym?{gym}:{})},'已完成专项训练');
       break;
     }
     case 'player':rememberOffer43(button);showPlayer(id);break;
@@ -1329,7 +1378,6 @@ async function handle(button){
     }
     case 'tender':await action({type:'tender',id,offer:w.qualifying?.includes(id)?!w.players[id].qualifyingTender?.offer:!w.players[id].tender});break;
     case 'hireScout':await action({type:'hireScout',tier:id,year:w.draftDesk.year},'球探已签约');break;
-    case 'priorReport':show(V.fieldNotes(w.draftDesk.previous.find(s=>s.id===id)),'game');break;
     case 'fieldReport':case 'observeNext':{
       const search=$('#findRookie')?.value,only=$('#onlySeen')?.checked;
       if(a==='observeNext'){
@@ -1360,6 +1408,12 @@ async function handle(button){
     case 'tradeDetails38':show($('#tradeDetail38-'+id).innerHTML);break;
     case 'faPosition':setFreeFilters({...freeFilters(),...Object.fromEntries(new FormData($('#faFilters'))),position:id});break;
     case 'faReset':setFreeFilters({});break;
+    case 'shortReview55':show(F.shortReview55(w,...id.split('|')));break;
+    case 'short55':{
+      const [playerId,mode]=id.split('|');
+      await action({type:'short55',id:playerId,mode},isEnglish()?'Contract status updated':'合同状态已更新');
+      break;
+    }
     case 'freeOffer':show(F.offerForm(w,id));break;
     case 'release':{
       const p=w.players[id],years=p.contract?.guaranteed??p.contract?.years??w.office.records[id]?.guaranteed??[p.salary];
@@ -1430,6 +1484,18 @@ async function handle(button){
     case 'liveDecision39':$('#main .notice-jump')?.click();break;
     case 'gameExtras39':if(w.live)show('<h2>'+(isEnglish()?'Schedule & results':'战报与日程')+'</h2>'+V.game(w,true),'game');break;
     case 'matchStats39':if(w.live)show('<h2>'+(isEnglish()?'Live box score':'本场技术统计')+'</h2>'+V.boxView(w,w.live),'game');break;
+    case 'warmups55':if(w.warmupView55)show(V.warmupPane55(w,id),'warm55');break;
+    case 'warmPick55':{
+      await action({type:'warmupPlan',kind:id,id:$('#wu-'+id).value},isEnglish()?'Evaluation plan saved':'考察安排已保存');
+      if(w.warmupView55&&!dialog.open)show(V.warmupPane55(w),'warm55');
+      break;
+    }
+    case 'warmNext55':{
+      if(!w.warmupView55?.next)break;
+      await action({type:'advance',mode:'date',date:w.warmupView55.next},isEnglish()?'Calendar advanced':'赛历进度已保存');
+      if(w.warmupView55&&!dialog.open&&!w.league?.paused?.length)show(V.warmupPane55(w),'warm55');
+      break;
+    }
     case 'advance':{
       const a={type:'advance',mode:id};if(id==='date')a.date=$('#targetDate').value;
       if(id==='jumpAllStar'){show(starPrompt(w));break;}
@@ -1700,8 +1766,8 @@ document.addEventListener('change',e=>{
     conversation.mode=target.value;localStorage.setItem('hardwood.dialogue.mode',target.value);
     renderConversation54();
   }
-  if(target.id==='rosterKind'){rosterComparison.kind=target.value;rosterComparison.sort=null;rosterComparison.ascending=true;render();}
-  if(target.id==='rosterSort'){rosterComparison.sort=target.value;rosterComparison.ascending=!target.value;render();}
+  if(target.id==='rosterKind'){rosterComparison.kind=target.value;render();}
+  if(target.id==='rosterSort'){rosterComparison.sort=target.value;render();}
   if(target.id==='rosterTeam'){rosterTeam=target.value;render();}
   if(target.id==='historyYear'){historyYear=target.value;pager.reset();render();}
   if(target.id==='historyClub'){historyClub=target.value;pager.reset();render();}
@@ -1770,12 +1836,8 @@ $('#language').addEventListener('click',()=>{if(!w)return;
       pager.schedule();
     }
   }else if(page==='archive')refreshHistory();
-  else if(['dashboard','ecosystem','compare','players','game','training','injuries','coaching','stats','ratings','forecast','finance','trade','playoffs','inbox','draft','goat45'].includes(page))render();
+  else if(['dashboard','ecosystem','compare','players','game','training','injuries','coaching','stats','ratings','forecast','finance','trade','playoffs','inbox','draft','goat45','roster'].includes(page))render();
   else {
-    if(w.bench44&&page==='roster'){
-      const link=$('.launch44');
-      if(link)link.outerHTML=benchButton44(w,page,isEnglish(),page==='roster'?rosterTeam:null);
-    }
     renderNavigation(preference('managerView',w.simulationRules>=2?'simple':'full')==='simple');
     pager.schedule();const el=$('.desk-mode');if(el)el.outerHTML=M.modeBar(w,el.querySelector('[data-value=simple]').getAttribute('aria-pressed')==='true',isEnglish());}});
 const launchUrl=new URL(location.href);

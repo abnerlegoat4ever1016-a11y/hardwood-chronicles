@@ -1,7 +1,7 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.54';
-import {ageText} from './age41.js?v=0.9.18.54';
-import {profileFold} from './detailed-scouting.js?v=0.9.18.54';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.54';
+import {isEnglish as english31} from './locale.js?v=0.9.18.56';
+import {ageText} from './age41.js?v=0.9.18.56';
+import {profileFold} from './detailed-scouting.js?v=0.9.18.56';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.56';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -288,7 +288,7 @@ function comparablePick49(w,team,burden){
 export function assetStars51(value,label){
   if(!Number.isFinite(value))return '';
   const halves=Math.max(1,Math.min(10,Math.round(value*2)));
-  const icon=half=>'<svg aria-hidden="true" focusable="false" width="'+(half?8:16)+'" height="16" viewBox="0 0 '+(half?10:20)+' 20"><path fill="currentColor" d="M10 1 L7 7 0 8 5 13 4 20 10 16.5'+(half?'':' 16 20 15 13 20 8 13 7')+' Z"/></svg>';
+  const icon=half=>'<svg aria-hidden="true" focusable="false" width="'+(half?8:16)+'" height="16" viewBox="0 0 '+(half?10:20)+' 20"><path fill="currentColor" d="M10 1.2 7.8 8 1 8 6.5 12.15 4.4 18.8 10 14.7 15.6 18.8 13.5 12.15 19 8 12.2 8Z"/></svg>';
   const number=halves/2;
   const alt=label+' '+number+text38(' 星',number===1?' star':' stars');
   return '<span class="rating51" role="img" aria-label="'+esc(alt)+'" data-stars="'+number+'">'+
@@ -508,6 +508,64 @@ function signingBadge49(w,p,o){
   const label=text38('签约吸引力','Signing appeal');
   return '<small class="pick41 market49" data-raw title="'+label+text38(' · 综合当前能力、轮换表现、成长空间和要价。',' · Accounts for current ability, rotation role, upside and asking price.')+'">'+assetStars51(stars,label)+'</small>';
 }
+function shortReason55(key){
+  const t=text38;
+  return ({window:t('请在签约期或两场常规赛之间操作','Wait for a signing window between games'),
+    early:t('尚未开放','Not open yet'),late:t('签约窗口已过','Window closed'),
+    full:t('标准名额已满','Standard roster full'),injury:t('本赛季仅可替补伤员','Injury replacement only'),
+    limit:t('合同名额已满','No slots left'),era:t('2017–18 赛季起开放','Available from 2017–18'),
+    rights:t('仅可签约符合条件的完全自由球员','Eligible unrestricted free agents only'),
+    twice:t('与本队单季已签两次','Already signed twice this season'),
+    price:t('经纪人要求标准合同','Agent wants a standard deal'),
+    service:t('仅限 NBA 年资 0–3 年','Requires 0–3 years of service'),
+    three:t('与本队已签满三季','Already signed for three seasons with this team')})[key];
+}
+
+function shortOffers55(w,p){
+  const o=w.office.free[p.id]?.short55,b=w.office.short55,t=text38;
+  if(!o||!b)return '';
+  const label=t('十天合同','10-day'),two=t('双向合同','Two-way');
+  return '<div data-raw class="controls">'+
+    (o.ten?'<small>'+label+' · '+shortReason55(o.ten)+'</small>':btn(label+' '+o.number+'/2 · '+money(o.pay)+' · '+t('至 ','through ')+b.until,'shortReview55',p.id+'|tenDay'))+
+    (o.two?'<small>'+two+' · '+shortReason55(o.two)+'</small>':btn(two+' · '+money(b.twoPay)+' · '+b.quota+t(b.daysMode?' 天':' 场',b.daysMode?' days':' games'),'shortReview55',p.id+'|twoWay'))+
+    '</div>';
+}
+
+export function shortReview55(w,id,mode){
+  const p=w.players[id],b=w.office.short55,t=text38;
+  const message={
+    tenDay:t('签十天合同，至 ','Sign through ')+b.until+' · '+money(w.office.free[id]?.short55?.pay)+t('。到期自动返回自由市场，费用继续计入本季工资帽。',' · Returns to free agency at expiry. The cap charge stays on the books.'),
+    twoWay:t('签本赛季双向合同，先进入发展名单。','Sign a one-season two-way deal. Starts on assignment.')+' '+money(b.twoPay)+' · '+b.quota+t(b.daysMode?' 天':' 场',b.daysMode?' days':' games'),
+    convert:t('转为本季标准底薪合同，计入 15 人名单。','Convert to a standard minimum deal for the season. Counts toward 15.')+' '+money(b.conversion[id]),
+    release:t('解除双向合同。球员进入自由市场，本季不能签回。','Release from the two-way deal. Cannot re-sign here this season.')
+  }[mode];
+  return '<div data-raw><h2>'+esc(p.name)+'</h2><p>'+esc(message)+'</p>'+btn(t('确认','Confirm'),'short55',id+'|'+mode,'btn')+'</div>';
+}
+
+function shortDesk55(w,free){
+  const b=w.office.short55,t=text38;
+  if(!b)return '';
+  const eligible=free.filter(p=>{const o=w.office.free[p.id].short55;return !o.ten||!o.two});
+  const rules='<div class="sub">'+t('十天合同','10-day')+' · '+b.opens+' · '+t('十天与三场取较长者，同队每季最多两次，占标准名额。','Longer of ten days or three games. Twice per team per season. Uses a standard slot.')+
+    (b.tenBlock?' <b>'+shortReason55(b.tenBlock)+'</b>':'')+'</div><div class="sub">'+
+    t('双向合同','Two-way')+' · '+(b.slots?b.used+'/'+b.slots+' · '+t('截止 ','Through ')+b.deadline+' · '+t('年资 0–3 年，另计名额，不计工资帽。季后赛前需转正。','0–3 years of service. Separate roster slots and cap exempt. Convert before playoffs.')+
+      (b.daysMode?t('召回按天计薪。','NBA days earn extra salary.'):t('召回后一队比赛都计入额度。','All NBA games while recalled count.'))+
+      (w.year>=2023?' · '+t('标准合同不足 15 人时激活','Activations below 15')+' '+b.under+'/90':''):'')+
+    (b.twoBlock?' <b>'+shortReason55(b.twoBlock)+'</b>':'')+'</div>';
+  const list=b.active.map(id=>{
+    const p=w.players[id],c=p.contract,two=c.mode55==='twoWay',value=two?
+      t('双向','Two-way')+' · '+(p.unavailable?t('发展名单','Assigned'):t('一队','Recalled'))+' · '+c.used55+'/'+c.quota55+t(b.daysMode?' 天':' 场',b.daysMode?' days':' games'):
+      t('十天 · 至 ','10-day · Through ')+c.until55;
+    const buttons=(!b.open?'':(two?(p.unavailable?(c.used55<c.quota55?btn(t('召回','Recall'),'short55',id+'|recall'):''):btn(t('下放','Assign'),'short55',id+'|park')):'')+
+      (!two||b.room>0?btn(t('转正','Convert'),'shortReview55',id+'|convert'):t('转正需空位','Needs a slot'))+
+      (two?btn(t('解约','Release'),'shortReview55',id+'|release'):''));
+    return '<div class="listrow">'+player(p)+' · '+value+' · '+money(p.salary)+' '+buttons+'</div>';
+  }).join('');
+  return '<section class="sheet38" data-raw data-plan="short55" data-tab-zh="短约与双向" data-tab-en="Short deals">'+
+    card(t('短约与双向','Short deals'),rules+list+(eligible.length?table([t('可签球员','Eligible'),t('位置','Pos'),t('年资','Service'),t('合同选择','Contract options')],eligible.map(p=>
+      row([player(p),esc(p.pos),p.service??0,shortOffers55(w,p)]))):'<p class="sub">'+t('当前没有可签短约的球员。','No eligible short deals today.')+'</p>'))+'</section>';
+}
+
 export function freeAgency(w,filters={}){
   if(!w.office)return card('自由市场','此时间线沿用 0.1 引擎。');
   const free=Object.values(w.players).filter(p=>p.status==='free'&&!p.team&&!p.contract&&w.office.free[p.id]).sort((a,b)=>Number(w.office.free[b.id].minimumReady)-Number(w.office.free[a.id].minimumReady)||(b.mpg??0)-(a.mpg??0));
@@ -518,12 +576,12 @@ export function freeAgency(w,filters={}){
     '<section data-plan="agents" data-tab-zh="签约市场" data-tab-en="Free agents" class="agents38">'+
     (['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.phase==='regular'&&!w.cursor&&!w.market.marketYears?.includes(w.year)?btn('开启自由市场报价轮次','openMarket'):'')+
     (Object.keys(w.market.offers??{}).length?card('待匹配报价单',Object.entries(w.market.offers).map(([id,o])=>'<div class="listrow">'+player(w.players[id])+' · '+esc(team(o.rival))+' · '+o.due+' 截止 · '+money(o.salary)+' / 年'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&o.rival===w.club?btn('匹配','matchSheet',id)+btn('放弃匹配','declineSheet',id):'')+'</div>').join('')):'')+
-    rosterWindows(w,own.length)+
+    rosterWindows(w,own.filter(p=>p.contract?.mode55!=='twoWay').length)+
     (w.phase==='draft'?card('资质报价决定',own.filter(p=>p.expiry==='qualifying').map(p=>'<div class="listrow">'+player(p)+btn(p.tender?'撤回预设意向':'选秀后保留匹配权','tender',p.id)+'</div>').join('')||'暂无'):'')+
     '<div class="section">'+card('可谈判球员 · '+free.length,['0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&free.length?marketList(w,free,actionable,filters):free.length?table(['球员','位置','类别','年资底薪','经纪人参考价',''],free.map(p=>{
       const o=w.office.free[p.id];return row([player(p),p.pos,o.restricted?'受限':o.minimumReady?'可谈一年底薪':'完全自由',money(o.minimum),money(o.asking),actionable?btn('谈合同','freeOffer',p.id):'—']);
     })):w.phase==='draft'?'签约窗口 '+ (w.calendar?.sign??'2003-07-16')+' 开启。本队到期名单：'+expected.map(p=>esc(p.name)).join('、'):'暂无球员')+'</div>'+
-    '</section><section class="sheet38" data-plan="roster" data-tab-zh="名单管理" data-tab-en="Roster management">'+card('本队名单管理',table(['球员','保障年薪','操作'],own.map(p=>row([player(p),money(p.salary),actionable&&(p.contract||(w.finance?w.office.records[p.id]?.guaranteed:w.office.records[p.id]?.through===2004))&&p.salary!=null?btn('审阅裁员','release',p.id):'—']))))+'</section>';
+    '</section>'+shortDesk55(w,free)+'<section class="sheet38" data-plan="roster" data-tab-zh="名单管理" data-tab-en="Roster management">'+card('本队名单管理',table(['球员','保障年薪','操作'],own.map(p=>row([player(p),money(p.salary),p.contract?.mode55==='twoWay'?text38('双向合同','Two-way'):actionable&&(p.contract||(w.finance?w.office.records[p.id]?.guaranteed:w.office.records[p.id]?.through===2004))&&p.salary!=null?btn('审阅裁员','release',p.id):'—']))))+'</section>';
 }
 function incentiveForm(w){
   const t=(a,b)=>english31()?b:a;
@@ -543,7 +601,7 @@ export function offerForm(w,id){
     const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?(method===enabled?.[0]?'selected':''):'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
     const routes=table(['签约通道','最高首年薪资','保障年限','最高年涨幅','状态'],Object.entries(o.routes).map(([method,r])=>
       row([routeNames[method]+(r.rights?' · '+r.rights:'')+(method==='mle'?'<small>'+signingWindow(w).mle+'</small>':''),money(r.max),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])));
-    return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+routes+
+    return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+shortOffers55(w,p)+routes+
       (enabled?'<form id="freeForm" data-id="'+esc(id)+'"><div class="controls"><label>签约通道<select name="method">'+options+'</select></label>'+
       '<label>首年薪资（美元）<input name="salary" type="number" min="'+o.minimum+'" step="1" value="'+Math.min(enabled[1].max,o.asking)+'" required></label>'+
       '<label>保障年数<input name="years" type="number" min="1" max="7" value="'+enabled[1].minYears+'" required></label>'+

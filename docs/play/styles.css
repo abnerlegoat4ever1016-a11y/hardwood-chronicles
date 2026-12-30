@@ -791,6 +791,30 @@ dialog[data-kind="game"]{width:min(1220px,calc(100vw - 24px));max-height:92dvh;p
 .cal-days span{display:flex;justify-content:center;gap:3px;min-height:9px;margin-top:4px}
 .cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px #0001}
 .cal-dot.final{background:#89929e}
+.cal-dot.workout55{background:#008675}
+.cal-dot.summer55{background:#8153b4}
+.cal-dot.pre55{background:#196996}
+#dialog[data-kind="practicePlan55"]{width:min(680px,96vw);max-height:92dvh;overflow:auto}
+.planner55 h2{margin:0 32px 8px 0}
+.planner55 p{margin:8px 0 12px;line-height:1.5}
+.planner55 .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.planner55 .controls b{margin-left:auto;color:var(--wine)}
+.planner55 .planRows55{max-height:39dvh;overflow-y:auto;margin:12px 0;border-block:1px solid var(--line)}
+.appointment55,.alloc55{display:grid;grid-template-columns:minmax(140px,1fr) minmax(170px,1.4fr) auto;align-items:end;gap:8px;padding:10px 0}
+.appointment55+.appointment55{border-top:1px solid var(--line)}
+.appointment55 label,.alloc55 label{display:block;font-size:13px;color:var(--navy)}
+.appointment55 :is(input,select),.alloc55 input{display:block;width:100%;min-width:0;padding:6px 8px;margin-top:3px}
+.alloc55{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr)) auto;background:color-mix(in srgb,var(--gold) 9%,var(--panel));border-radius:9px;padding:10px}
+.alloc55 output{align-self:center;font-size:14px;font-weight:700}
+.planner55 .invalid55,.alloc55 .invalid55{color:#aa193e}
+.planner55 .rep-actions{display:flex;justify-content:end;gap:10px}
+.planner55 details{margin-top:10px}
+@media(max-width:560px){
+ .appointment55{grid-template-columns:1fr}
+ .alloc55{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .alloc55 output{grid-column:1/-1}
+ .planner55 .planRows55{max-height:none}
+}
 #starBallot .controls,.star-slots,.star-slots>div{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 #starBallot .controls{margin:.85rem 0}
 #starBallot [type=submit]{margin-left:auto}
@@ -1429,9 +1453,14 @@ button.desk-record38{font:inherit;padding:0;border:0;background:none;color:inher
 #main[data-route=game] .cal-days small{color:var(--navy);font-weight:700;text-align:center;padding-block:4px}
 #main[data-route=game] .cal-days button{display:grid;grid-template-columns:auto 1fr;align-content:space-between;align-items:center;justify-items:start;position:relative;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-variant-numeric:tabular-nums;font-size:clamp(12px,1.7vh,17px);min-width:0;min-height:0;height:clamp(41px,calc((var(--desk-room,590px) - 253px) / 6),100px);background:var(--panel);color:var(--navy)}
 #main[data-route=game] .game-now38 .cal-days button{height:clamp(37px,calc((var(--desk-room,620px) - 332px) / 6),88px);padding:3px}
-#main[data-route=game] .cal-days button:has(.opponent38){border-color:color-mix(in srgb,var(--navy) 22%,var(--line));background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
-#main[data-route=game] .cal-days button[aria-current=date]{box-shadow:inset 0 0 0 2px var(--gold)}
-#main[data-route=game] .cal-days button:is([aria-pressed=true],:hover){background:var(--navy);color:white}
+#main[data-route=game] .cal-days button[data-venue=home],.cal-days button[data-venue=home],.home-key56{background:#fff2bc;border-color:#dfc66e}
+.home-key56{display:inline-block;width:12px;height:10px;border:1px solid #dfc66e;border-radius:2px}
+.cal-dot.fixture[data-league],.cal-dot.league56{background:transparent;box-shadow:none;border:1px solid #8293a6}
+.cal-days button:is([aria-pressed=true],:hover) .cal-dot[data-league]{border-color:currentColor}
+.cal-days button[data-venue=home]:is([aria-pressed=true],:hover){color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+#main[data-route=game] .cal-days button[aria-current=date]{box-shadow:inset 0 0 0 2px var(--wine)}
+#main[data-route=game] .cal-days button:is([aria-pressed=true],:hover):not([data-venue=home]){background:var(--navy);color:white}
+#main[data-route=game] .cal-days button[data-venue=home]:is([aria-pressed=true],:hover){box-shadow:inset 0 0 0 2px var(--navy)}
 #main[data-route=game] .cal-days button span{justify-self:end;margin:0;gap:3px;display:flex;align-items:center;flex-wrap:wrap;justify-content:end}
 #main[data-route=game] .opponent38{display:block;font-size:clamp(10px,1.3vh,14px);font-style:normal;grid-column:1/-1;white-space:nowrap;line-height:1.1;font-weight:700}
 #main[data-route=game] .cal-detail:not(:has(*)){display:none}
@@ -1557,10 +1586,11 @@ button.desk-record38{font:inherit;padding:0;border:0;background:none;color:inher
 #main .controls.roster-filters{align-items:end;gap:10px;margin:clamp(8px,1.35vh,18px) 0 clamp(10px,1.7vh,20px)}
 #main .roster-filters :is(select,button){box-sizing:border-box;height:36px;min-height:36px;line-height:1.15;margin-bottom:0;padding-block:4px;border-radius:6px}
 #main[data-route=roster] .leaf-paper td{font-variant-numeric:tabular-nums;padding-block:1px;line-height:1.18;height:clamp(26px,calc((var(--desk-room,700px) - 204px)/15),49px)}
-#main[data-route=roster] .leaf-paper td:nth-child(2){white-space:nowrap}
+#main[data-route=roster] .leaf-paper :is(th,td):nth-child(2){white-space:nowrap;text-align:center;color:var(--wine-deep);font-variant-numeric:tabular-nums}
+#main[data-route=roster] .leaf-paper td:nth-child(3){white-space:nowrap}
 #main[data-route=roster] .leaf-paper :is(th,td){padding-inline:4px}
-#main[data-route=roster] .leaf-paper :is(th,td):nth-child(n+5){text-align:center}
-html:not([lang=en]) #main[data-route=roster] .leaf-paper th:nth-child(n+5){white-space:normal;min-width:calc(2em + 7px);padding:5px 3px;line-height:1.18;text-wrap:balance}
+#main[data-route=roster] .leaf-paper :is(th,td):nth-child(n+6){text-align:center}
+html:not([lang=en]) #main[data-route=roster] .leaf-paper th:nth-child(n+6){white-space:normal;min-width:calc(2em + 7px);padding:5px 3px;line-height:1.18;text-wrap:balance}
 #main .roster-role{display:block;font-size:clamp(12px,.91vw,14px);line-height:1.14;white-space:nowrap}
 #main .roster-role+.roster-role{color:var(--muted)}
 @media(min-width:1680px){
@@ -2971,8 +3001,8 @@ dialog[data-kind=challenges43]{width:min(925px,95vw);padding:clamp(14px,2vw,26px
 #main .pick41 b{background:var(--wash);color:var(--navy)}
 #main .pick41.market49{align-items:center;line-height:1.3;gap:4px 8px;color:var(--muted)}
 #main .pick41.market49 b:has(.rating51){display:inline-flex;padding:0;background:none}
-.rating51{color:#ffda33;display:inline-flex;vertical-align:middle;align-items:center;flex:none;gap:1px;height:17px}
-.rating51 svg{display:block;flex:none;overflow:hidden;stroke:#987407;stroke-width:1;stroke-linejoin:round}
+.rating51{color:#ffed38;display:inline-flex;vertical-align:middle;align-items:center;flex:none;gap:1px;height:17px}
+.rating51 svg{display:block;flex:none;overflow:hidden;stroke:#987b06;stroke-width:.88;stroke-linejoin:miter}
 #main .agents38 #faFilters{display:flex;flex-wrap:wrap;align-items:end;column-gap:14px}
 #main .agents38 #faFilters>.controls{grid-template-columns:minmax(130px,1fr) minmax(124px,auto) auto auto auto;gap:10px}
 #main .agents38 #faFilters .refine51{margin:8px 0}
@@ -3167,5 +3197,32 @@ dialog[data-kind=challenges43]{width:min(925px,95vw);padding:clamp(14px,2vw,26px
 #detail .slot-matrix53{padding:10px 0}
 #detail .slot-matrix53 summary{font-weight:700;cursor:pointer;color:var(--wine-deep)}
 #detail .slot-matrix53 td:nth-child(n+3){white-space:normal;min-width:12em}
+
+#dialog[data-kind=warm55]{width:min(1080px,96vw);max-height:94dvh;padding:clamp(14px,2.2vw,28px);overflow:auto}
+.warm55 h2{margin:0 40px 6px 0}
+.warm55 .sub{margin:6px 0 12px}
+.warm55 h3{font-size:15px;margin:12px 0 6px}
+.warm55 small{display:block;margin:6px 0 0}
+.wu-choose{background:color-mix(in srgb,var(--navy) 5%,transparent);border-radius:10px;display:flex;flex-wrap:wrap;column-gap:20px;row-gap:4px;padding:12px 14px}
+.wu-choose>small{flex-basis:100%}
+.wu-plan{display:flex;flex:1 1 390px;gap:8px;align-items:center;min-width:0;font-size:14px}
+.wu-plan label{font-weight:700}
+.wu-plan select{min-width:0;flex:1;width:auto}
+.wu-desk{display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px;margin-top:14px}
+.wu-desk .wu-dates{max-height:55vh;padding:6px;box-sizing:border-box;border:1px solid #8883;border-radius:10px;overflow:auto;scrollbar-gutter:stable}
+.wu-desk .wu-dates .btn{width:100%;position:sticky;top:0}
+.wu-row{display:grid;grid-template-columns:45px 63px 1fr;width:100%;border:none;border-bottom:1px solid #8882;background:transparent;color:inherit;text-align:left;font:inherit;font-size:13px;line-height:1.4;padding:8px 6px;border-radius:4px;align-items:center;font-variant-numeric:tabular-nums}
+.wu-row small{grid-column:2/-1;margin:0}
+.wu-row strong{text-align:right}
+.wu-desk button.wu-row:hover,.wu-row[aria-pressed=true]{background:var(--navy);color:white}
+.wu-score{text-align:center;border-radius:8px;padding:10px 8px;background:var(--navy);color:white;font-weight:800;font-size:21px;font-variant-numeric:tabular-nums}
+.wu-desk article{min-width:0}
+.wu-desk .tablewrap{overflow:auto}
+.wu-desk table{min-width:585px;width:100%;font-size:13px}
+.wu-desk :is(td,th){text-align:right;white-space:nowrap;padding:6px 4px}
+.wu-desk :is(td,th):first-child{text-align:left}
+.wu-desk .pill{padding:2px 4px;font-size:11px;margin-left:4px}
+.wu-desk details{margin:10px 0}
+@media(max-width:850px){.wu-desk{grid-template-columns:1fr;gap:4px}.wu-desk .wu-dates{max-height:185px}.wu-plan{font-size:12px;gap:4px}.wu-plan :is(select,button){font-size:12px;padding-inline:6px}}
 
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}

@@ -1,6 +1,7 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.54';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.56';
+import {opening56} from './compare-history56.js?v=0.9.18.56';
 
-import {sumFields} from './stat-lines.js?v=0.9.18.54';
+import {sumFields} from './stat-lines.js?v=0.9.18.56';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});
@@ -9,6 +10,28 @@ const total=lines=>lines.reduce((sum,line)=>{
   return sum;
 },numbers());
 const gameFields=w=>({year:w.year??2003,season:w.season,post:w.post});
+// The historical year denotes the start of the season. Keep this display-only
+// baseline separate from simulated rankings, awards, GOAT scoring and saves.
+const openingLine=values=>numbers(values&&Object.fromEntries(sumFields.map((key,i)=>[key,values[i]]))||{});
+export function comparisonLedger(w,id){
+  const years=new Map();
+  const accolades=[];
+  const opening=Object.hasOwn(opening56,id)?opening56[id]:[];
+  for(const [year,teams,season,post,honors,postTeam] of opening){
+    if(year>=2003)continue;
+    years.set(year,{year,historical:true,teams,postTeam,season:openingLine(season),post:openingLine(post)});
+    for(const name of honors){
+      const tier=/^(allNBA|allDefense|allRookie)([123])$/.exec(name);
+      const title=name==='champion'||name==='fmvp';
+      accolades.push({year,award:tier?.[1]??name,tier:tier?+tier[2]:undefined,team:title?postTeam:teams.join(' / ')});
+    }
+  }
+  const simulated=careerLedger(w,id,true);
+  for(const row of simulated.rows)if(row.year>=2003&&!years.has(row.year))years.set(row.year,row);
+  const rows=[...years.values()];
+  return {rows,totals:{season:total(rows.map(r=>r.season)),post:total(rows.map(r=>r.post))},
+    accolades:[...accolades,...simulated.accolades.filter(a=>a.year==null||a.year>=2003)]};
+}
 export function careerLedger(w,id,summaryOnly=false){
   const history=w.history??[];
   const current=gameFields(w);
