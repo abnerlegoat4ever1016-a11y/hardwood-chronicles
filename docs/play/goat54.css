@@ -27,7 +27,12 @@ body:has([data-hint-anchor=formula54] > .rule-hint[aria-expanded=true]) > .rule-
 .g45dyn .link54 summary b:last-child{font-weight:550}
 .g45dyn .link54 p,.g45bio .credit54 p{font-size:13px;line-height:1.6;margin:3px 0 7px;overflow-wrap:anywhere}
 .g45bio .credit54 summary{overflow-wrap:anywhere}
+.g45title b,.g45bio .score-total,.g45career-line span{white-space:nowrap}
+.g45bio .g45career-line{display:flex;flex-wrap:wrap;gap:3px 14px}
 @media(max-width:600px){
+ .g45bio .g45career-line{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 26px}
+ .g45title{gap:14px}
+ .g45title b{display:block;margin-top:3px;font-size:21px}
  .g45 .g45scroll{padding:8px}
  .g45dyn .link54 summary{min-height:36px}
  .g45dyn .shares54{font-size:12px}

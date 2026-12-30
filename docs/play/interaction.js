@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.57';
-import {terms} from './frontoffice.js?v=0.9.18.57';
+import {btn,card,esc} from './views.js?v=0.9.18.58';
+import {terms} from './frontoffice.js?v=0.9.18.58';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -43,8 +43,8 @@ export function briefing(w,items=[]){
     if(item.kind==='vote')action=btn('查看议案','nav','inbox');
     else if(item.kind==='retirement')action=btn('查看生涯档案','careerArchive',item.detail);
     else if(item.kind==='offer'){
-      const {team,give,receive}=item.detail;
-      action=btn('审阅报价','rivalOffer',JSON.stringify({type:'trade',team,give,receive}));
+      const {team,give,receive,date}=item.detail;
+      action=btn('审阅报价','rivalOffer',JSON.stringify({type:'trade',team,give,receive,date}));
     }else if(routes[item.kind]){
       const [label,verb,fixed]=routes[item.kind];action=btn(label,verb,fixed??item.detail??'');
     }

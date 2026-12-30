@@ -1,8 +1,8 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.57';
-import {opening56} from './compare-history56.js?v=0.9.18.57';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.58';
+import {opening56} from './compare-history56.js?v=0.9.18.58';
 
-import {historicalPlayer} from './player-search.js?v=0.9.18.57';
-import {sumFields} from './stat-lines.js?v=0.9.18.57';
+import {historicalPlayer} from './player-search.js?v=0.9.18.58';
+import {sumFields} from './stat-lines.js?v=0.9.18.58';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});

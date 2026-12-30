@@ -49,6 +49,53 @@ export function playbookHint(dual){
     'Your featured set gets priority. The coach mixes in counters based on your scoring options, lineup and the defense. Calls for a specific player stop when he sits. Freelance skips set plays. Late-game instructions take priority.')+'</small>';
 }
 
+export function attackReport(g,{club,esc,dual:t}){
+  if(!g.done||g.exhibition||!g.attackReview)return {lead:'',panel:''};
+  const plans={inside:t('攻击篮下','Attack the paint'),outside:t('外线投射','Perimeter'),balanced:t('均衡','Balanced')};
+  const rates={threeAtt:t('三分出手','3PA'),paint:t('禁区出手','Paint FGA'),ast:t('助攻','Assists'),pts:t('得分','Points')};
+  const shots={fg:t('实际命中率','Actual FG%'),expected:t('预期命中率','Expected FG%')};
+  const fmt=(n,suffix='')=>Number.isFinite(n)?n.toFixed(1)+suffix:'—';
+  const diff=(n,suffix='')=>Math.abs(n)<.05?'0.0'+suffix:(n>0?'+':'−')+fmt(Math.abs(n),suffix);
+  const teams=[g.away,g.home].map(code=>{
+    const {current,games,baseline}=g.attackReview[code];
+    const plan=g.plans?.[code],attack=plan?.attack;
+    const main=Object.hasOwn(plans,attack)?plans[attack]:t('未记录','Unrecorded');
+    const other=Object.hasOwn(plans,plan?.secondaryAttack)?t(' · 副攻 ',' · Secondary ')+plans[plan.secondaryAttack]:'';
+    const title=esc(code)+t(' · 终场主攻 ',' · Final focus ')+main+other;
+    const focus=attack==='inside'?['paint']:attack==='outside'?['threeAtt']:['threeAtt','paint'];
+    const change=k=>{
+      const now=current?.[k],{n,mean}=baseline[k];
+      if(!Number.isFinite(now))return rates[k]+' —';
+      const delta=n?diff(now-mean):null;
+      return rates[k]+' '+fmt(now)+(delta?t('（较此前 '+n+' 场 '+delta+'）',' ('+delta+' vs. prior '+n+')'):'');
+    };
+    const feedback=current?.poss?t('每百回合 ','Per 100 possessions ')+focus.map(change).join(' · '):t('回合记录不完整','Incomplete possession data');
+    const lead='<div><b>'+title+'</b>　'+feedback+'</div>';
+    const rows=labels=>Object.entries(labels).map(([k,label])=>{
+      const now=current?.[k],{n,mean}=baseline[k],pct=Object.hasOwn(shots,k);
+      const delta=n&&Number.isFinite(now)?diff(now-mean,pct?t(' 点',' pp'):''):'—';
+      return '<tr data-rate="'+k+'"'+(focus.length===1&&focus.includes(k)?' class="attack-focus"':'')+'><th scope="row">'+label+
+        '</th><td>'+fmt(now,pct?'%':'')+'</td><td>'+fmt(mean,pct?'%':'')+'</td><td>'+delta+'</td><td>'+(games?n+'/'+games:'—')+'</td></tr>';
+    }).join('');
+    const status=games===null?t('缺少赛程，无法对照。','Schedule unavailable.'):games===0?
+      t('本赛季首场，没有此前场次。','Season opener. No prior games.'):!current?.poss?t('本场回合记录不完整。','Incomplete possession data for this game.'):'';
+    const section='<article data-attack-team="'+esc(code)+'"><h4>'+title+'</h4>'+
+      '<p>'+(current?.poss?current.poss+t(' 回合',' possessions')+' · ':'')+
+      (status||t('此前 '+games+' 场','Previous games · '+games))+'</p>'+
+      '<table><thead><tr>'+[t('每百回合','Per 100'),t('本场','Game'),t('此前均值','Prior avg.'),t('变化','Change'),t('有效场次','Valid GP')].map(x=>'<th scope="col">'+x+'</th>').join('')+
+      '</tr></thead><tbody>'+rows(rates)+'</tbody><tbody>'+rows(shots)+'</tbody></table></article>';
+    return {code,lead,section};
+  });
+  const lead=(teams.find(x=>x.code===club)?.lead??teams.map(x=>x.lead).join(''));
+  const panel='<section class="attack-review" data-raw><h3>'+t('主攻执行复盘','Offensive focus review')+'</h3>'+
+    '<div>'+teams.map(x=>x.section).join('')+'</div>'+
+    '<p>'+t('主攻按终场方案显示，数据覆盖全场含加时。对照同队本赛季此前最多 10 场，含附加赛和季后赛。前四项逐场按进攻回合折算后平均。有效场次按各项记录单独计算，缺失显示 —。',
+    'Focus reflects the final plan. Results include overtime. Each team is compared with its previous 10 games this season, including play-in and playoffs. The first four rows average per-game rates per 100 offensive possessions. Valid games vary by row. A dash means unavailable.')+'</p>'+
+    '<p>'+t('实际命中率按投篮命中数计算，预期命中率是每次出手前命中概率的平均值。两者变化均以百分点计。单场差异还受对手和阵容影响。',
+    'Actual FG% uses made shots. Expected FG% averages the probabilities before each attempt. Changes are in percentage points. Opponents and lineups also influence a single game.')+'</p></section>';
+  return {lead,panel};
+}
+
 export function playBreakdown(g,{table,tr,gameTeam,dual,archivedName}){
   if(!g.schemeCounts)return '';
   const teams=g.exhibition?[g.home,g.away]:[g.away,g.home];

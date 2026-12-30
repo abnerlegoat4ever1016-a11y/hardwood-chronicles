@@ -3,7 +3,7 @@
 // a reader visits either search surface or opens a historical player.
 let history58=null,inFlight=null;
 export function loadHistory58(){
-  if(!inFlight)inFlight=import('./archive58.js?v=0.9.18.57').then(m=>history58=m.historicalPlayers58).catch(error=>{
+  if(!inFlight)inFlight=import('./archive58.js?v=0.9.18.58').then(m=>history58=m.historicalPlayers58).catch(error=>{
     inFlight=null;
     throw error;
   });

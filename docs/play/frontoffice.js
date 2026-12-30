@@ -1,7 +1,8 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.57';
-import {ageText} from './age41.js?v=0.9.18.57';
-import {profileFold} from './detailed-scouting.js?v=0.9.18.57';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.57';
+import {isEnglish as english31} from './locale.js?v=0.9.18.58';
+import {openingRoster,supportsMarketRound} from './offseason41.js?v=0.9.18.58';
+import {ageText} from './age41.js?v=0.9.18.58';
+import {profileFold} from './detailed-scouting.js?v=0.9.18.58';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.58';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -120,7 +121,7 @@ function salaryImpact46(side,w){
     (liabilities.length?'<small>'+t('合同负担已计入球员单项估值。','The penalty is already included in each player’s valuation.')+'</small>':'')+
     (side.floorApplied?'<p>'+t('可填补最低工资总额缺口 ','Payroll credited toward the salary floor ')+money(side.floorApplied)+t('。接收薪资仍会占用帽下空间。','. Incoming salary still uses cap space.')+'</p>':'')+'</div>';
 }
-export function negotiationView(side,w){
+export function negotiationView(side,w,fold){
   if(!side)return '';
   const review=side.market58;
   const premium=list=>(list??[]).reduce((sum,x)=>sum+(x.reputation57?.points??0)*(x.total?x.marginal/x.total:0),0);
@@ -141,7 +142,8 @@ export function negotiationView(side,w){
   const line=(label,value)=>row([label,Number.isFinite(value)?value.toFixed(1):'—']);
   const prospects=list=>list.reduce((n,q)=>n+(q.option??0)*(q.total?q.marginal/q.total:0),0);
   const option=prospects(side.acquired??[])-prospects(side.sold??[]);
-  return '<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>'+
+  const verdict='<p><strong>'+esc(team(side.team))+'</strong> · '+esc(modeLabel[side.mode]??side.mode)+' · '+(side.willing?'愿意接受':'回报不足')+'</p>';
+  const detail=
     (review?'<p class="sub" data-raw>'+text38('整包估值按市场基准 85% 和球队判断 15% 计算。星级只展示区间，薪资、留队及首轮风险另计。','Package value blends 85% market and 15% team assessment. Stars show ranges. Financial, retention and pick costs apply separately.')+'</p>':'')+
     salaryImpact46(side,w)+
     (side.acquired??[]).filter(x=>x.specialty!=null).map(x=>{
@@ -168,6 +170,10 @@ export function negotiationView(side,w){
       ...(side.continuity==null?[]:[line(english31()?'Cost of trading down':'主要资产降档成本',-side.continuity)]),
       ...(side.flexibility?[line(english31()?'Future pick flexibility':'未来首轮运作成本',-side.flexibility)]:[]),
       line('核心球员整合成本',-side.consolidation),line('元勋留队成本',-(side.retention??0)+(side.youthRisk??0)+(side.reversal??0)),...(side.youthRisk?[line(english31()?'Young rotation value':'年轻轮换保留价值',-side.youthRisk)]:[]),...(side.reversal?[line(english31()?'Quick turnaround cost':'短期再交易成本',-side.reversal)]:[]),line('谈判成本',-side.friction),line('净收益',side.margin)]);
+  if(fold===undefined)return verdict+detail;
+  return verdict+'<details class="valuation60"'+(fold?'':' open')+'><summary data-raw>'+
+    text38('估值明细','Valuation details')+(Number.isFinite(side.margin)?text38(' · 净收益 ',' · Net value ')+side.margin.toFixed(1):'')+
+    '</summary>'+detail+'</details>';
 }
 export function tradeVerdict40(preview){
   const m=preview?.matching;
@@ -216,16 +222,23 @@ function talkTerms(w,offer){
 const instructions43=()=>'<p data-raw class="sub">'+text38(
   '在我方勾选更多资产可以加价，在对方勾选更多资产可以要求加码。反复提出回报不足的条件，对方会暂停谈判 7 天。',
   'Add assets on your side to sweeten the deal, or select more on theirs to ask for more. Repeated low offers can stall talks for seven days.')+'</p>';
+// Keep controls inside their original form and outside the scrolling terms.
+export function offerPanel60(content,actions,form=null){
+  const tag=form?'form':'div';
+  return '<'+tag+' class="quote-panel60"'+(form?' id="'+form.name+'" data-id="'+esc(form.id)+'"':'')+'>'+
+    '<div class="quote-scroll60" tabindex="0">'+content+'</div><div class="quote-actions60">'+actions+'</div></'+tag+'>';
+}
+export const cancelQuote60=()=>btn(text38('取消','Cancel'),'closeQuote60');
 export function bargaining(w,offer,preview){
   const t=text38,talk=recentBargain(w,offer.team);
   const valid=preview.legal&&!preview.reason;
-  return '<div class="talk43"><h2 data-raw>'+t('议价','Bargaining')+' · '+esc(offer.team)+'</h2>'+
+  return offerPanel60('<div class="talk43"><h2 data-raw>'+t('议价','Bargaining')+' · '+esc(offer.team)+'</h2>'+
     instructions43()+talkTerms(w,offer)+tradeVerdict40(preview)+
     (valid?'<p data-raw>'+t('只向对方征求意见，双方确认前不成交。','Sound out the other GM. No trade goes through until you confirm.')+
       (talk?.strikes===2?t(' 对方的耐心已接近极限。',' Their patience is wearing thin.'):'')+'</p>':
-      '<p class="note">'+esc(preview.reason)+'</p>')+
-    '<div class="controls" data-raw>'+(valid?btn(t('发送议价方案','Send proposal'),'sendBargain43',JSON.stringify(offer),'btn'):'')+
-    discuss43(offer,t('调整筹码','Edit package'))+'</div></div>';
+      '<p class="note">'+esc(preview.reason)+'</p>')+'</div>',
+    (valid?btn(t('发送议价方案','Send proposal'),'sendBargain43',JSON.stringify(offer),'btn'):'')+
+    discuss43(offer,t('调整筹码','Edit package'))+cancelQuote60());
 }
 export function talkReply(w,rival){
   const t=text38,talk=recentBargain(w,rival);
@@ -235,7 +248,7 @@ export function talkReply(w,rival){
   const heading={agreed:t('对方愿意接受','Ready to deal'),counter:t('对方还价','Counteroffer'),
     declined:t('回报不足','Offer declined'),closed:t('对方已终止谈判','Talks suspended')};
   const aim={win:t('争冠','Contending'),rebuild:t('重建','Rebuilding'),balance:t('均衡','Balanced')};
-  return '<div class="talk43"><h2 data-raw>'+esc(rival)+' · '+heading[status]+'</h2>'+
+  return offerPanel60('<div class="talk43"><h2 data-raw>'+esc(rival)+' · '+heading[status]+'</h2>'+
     '<div class="talk-note43" data-raw><strong>'+date+' · '+(english31()?'Round '+round:'第 '+round+' 轮')+' · '+aim[mode]+'</strong><p>'+
     (closed?t('反复索取过多，对方已暂停谈判。最早可再联系的日期为 ','Repeated low offers. Talks can resume on ')+until:
       status==='agreed'?t('对方愿意按原条件交易。请审阅后决定是否提交。','They like your offer. Review it before committing.'):
@@ -244,17 +257,18 @@ export function talkReply(w,rival){
       (strikes===2?t(' 再不让步，对方可能终止谈判。',' They may walk away without a concession.'):''))+
     '</p></div>'+
     (reply?talkTerms(w,reply):'')+
-    (closed?'':'<div class="controls" data-raw>'+
+    (closed?'':instructions43())+
+    (status==='agreed'?'':'<h3 data-raw>'+t('我方原报价','Your original proposal')+'</h3>'+talkTerms(w,offer))+'</div>',
+    (closed?btn(t('关闭','Close'),'closeQuote60'):
       (reply?btn(t('审阅后决定','Review terms'),'reviewBargain43',JSON.stringify(reply),'btn'):'')+
       (reply&&status==='counter'?discuss43(reply,t('基于还价再谈','Counter their offer')):'')+
-      discuss43(offer,t('修改我方方案','Revise my offer'))+'</div>'+instructions43())+
-    (status==='agreed'?'':'<h3 data-raw>'+t('我方原报价','Your original proposal')+'</h3>'+talkTerms(w,offer))+'</div>';
+      discuss43(offer,t('修改我方方案','Revise my offer'))+cancelQuote60()));
 }
-export function tradeReview(w,offer,preview){
+export function tradeReview(w,offer,preview,simple=false){
   const talk=recentBargain(w,offer.team);
   const edit=preview&&talk?.status!=='closed'?'<div class="controls" data-raw>'+discuss43(offer,text38('议价 · 调整筹码','Bargaining · Edit package'))+'</div>':'';
   return edit+tradeVerdict40(preview)+terms(w,offer)+(preview?'<p>'+ (preview.legal?'通过交易规则检查':'未通过交易规则检查')+'</p>'+
-    (preview.reason?'<p class="note">'+esc(preview.reason)+'</p>':'')+negotiationView(preview.recipient,w)+negotiationView(preview.initiator,w):'');
+    (preview.reason?'<p class="note">'+esc(preview.reason)+'</p>':'')+negotiationView(preview.recipient,w,simple)+negotiationView(preview.initiator,w,simple):'');
 }
 export function askingPriceView(w,code,result){
   return '<h2>询问要价</h2>'+tradeAsset(w,code,result.asset.id)+tradeRatings(w,result.asset.id)+(result.available?
@@ -644,7 +658,7 @@ export function shortReview55(w,id,mode){
     convert:t('转为本季标准底薪合同，计入 15 人名单。','Convert to a standard minimum deal for the season. Counts toward 15.')+' '+money(b.conversion[id]),
     release:t('解除双向合同。球员进入自由市场，本季不能签回。','Release from the two-way deal. Cannot re-sign here this season.')
   }[mode];
-  return '<div data-raw><h2>'+esc(p.name)+'</h2><p>'+esc(message)+'</p>'+btn(t('确认','Confirm'),'short55',id+'|'+mode,'btn')+'</div>';
+  return offerPanel60('<div data-raw><h2>'+esc(p.name)+'</h2><p>'+esc(message)+'</p></div>',btn(t('确认','Confirm'),'short55',id+'|'+mode,'btn')+cancelQuote60());
 }
 
 function shortDesk55(w,free){
@@ -679,7 +693,7 @@ export function freeAgency(w,filters={}){
   const expected=Object.values(w.players).filter(p=>p.team===w.club && ['restricted','unrestricted'].includes(p.expiry));
   return '<div class="page-head"><h1 class="page-title">自由市场</h1><p class="sub" data-hint>双方确认后登记合同。模拟报价、原队匹配与保障薪资写入本时间线。</p></div>'+
     '<section data-plan="agents" data-tab-zh="签约市场" data-tab-en="Free agents" class="agents38">'+
-    (['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&w.phase==='regular'&&!w.cursor&&!w.market.marketYears?.includes(w.year)?btn('开启自由市场报价轮次','openMarket'):'')+
+    (supportsMarketRound(w)&&w.phase==='regular'&&!w.cursor&&!w.market.marketYears?.includes(w.year)?btn('开启自由市场报价轮次','openMarket'):'')+
     (Object.keys(w.market.offers??{}).length?card('待匹配报价单',Object.entries(w.market.offers).map(([id,o])=>'<div class="listrow">'+player(w.players[id])+' · '+esc(team(o.rival))+' · '+o.due+' 截止 · '+money(o.salary)+' / 年'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)&&o.rival===w.club?btn('匹配','matchSheet',id)+btn('放弃匹配','declineSheet',id):'')+'</div>').join('')):'')+
     rosterWindows(w,own.filter(p=>p.contract?.mode55!=='twoWay').length)+
     (w.phase==='draft'?card('资质报价决定',own.filter(p=>p.expiry==='qualifying').map(p=>'<div class="listrow">'+player(p)+btn(p.tender?'撤回预设意向':'选秀后保留匹配权','tender',p.id)+'</div>').join('')||'暂无'):'')+
@@ -715,6 +729,9 @@ function priorities57(o){
 export function offerForm(w,id){
   const p=w.players[id],o=w.office.free[id];
   if(!o)return '<h2>自由球员谈判</h2><p>该球员当前不可报价。</p>';
+  const contractForm=content=>offerPanel60(content+'<p class="note" id="offerPreview" aria-live="polite"></p>',
+    (o.routes||supportsMarketRound(w)?'<button class="alt" name="preview" value="yes">预览报价</button>':'')+
+    '<button class="btn">确认提交报价</button>'+cancelQuote60(),{name:'freeForm',id});
   if(o.routes){
     if(o.agent57?.closed)return '<h2>'+esc(p.name)+' · '+text38('合同谈判','Contract talks')+'</h2>'+priorities57(o);
     const allowed=Object.entries(o.routes).filter(([,r])=>r.enabled);
@@ -727,22 +744,22 @@ export function offerForm(w,id){
     const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?(method===enabled?.[0]?'selected':''):'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
     const routes=table(['签约通道','最高首年薪资','保障年限','最高年涨幅','状态'],Object.entries(o.routes).map(([method,r])=>
       row([routeNames[method]+(r.rights?' · '+r.rights:'')+(method==='mle'?'<small>'+signingWindow(w).mle+'</small>':''),money(r.max),r.minYears>r.maxYears?'—':r.minYears+'–'+r.maxYears,r.raise+'%',r.enabled?'可用':r.reason==='受限报价单窗口已关闭'&&english31()?'Offer-sheet deadline has passed':esc(r.reason)])),'routes57');
-    return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+priorities57(o)+shortOffers55(w,p)+routes+
-      (noRoom&&q?'<p class="note" data-raw>'+text38('所选通道的首年额度低于当前要价，建议先预览。','Initial route falls short of the asking price. Preview before submitting.')+'</p>':'')+
-      (enabled?'<form id="freeForm" data-id="'+esc(id)+'"><div class="controls"><label>签约通道<select name="method">'+options+'</select></label>'+
+    const intro='<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+' · 估算市值 '+money(o.market)+' · '+marketQuote(o,true)+'</p>'+priorities57(o)+shortOffers55(w,p)+routes+
+      (noRoom&&q?'<p class="note" data-raw>'+text38('所选通道的首年额度低于当前要价，建议先预览。','Initial route falls short of the asking price. Preview before submitting.')+'</p>':'');
+    if(!enabled)return intro+'<p class="note">当前无可用签约通道。请审阅各通道状态或球队账本。</p>';
+    return contractForm(intro+'<div class="controls"><label>签约通道<select name="method">'+options+'</select></label>'+
       '<label>首年薪资（美元）<input name="salary" type="number" min="'+o.minimum+'" step="1" value="'+Math.min(enabled[1].max,o.asking)+'" required></label>'+
       '<label>保障年数<input name="years" type="number" min="1" max="7" value="'+(requested?q.years:enabled[1].minYears)+'" required></label>'+
       '<label>每年涨幅（%）<input name="raise" type="number" min="0" max="12.5" step="0.1" value="'+(requested?q.raise:0)+'"></label>'+
       '<label>额外选项年<select name="option"><option value="">无</option><option value="team">球队</option><option value="player"'+(requested?' selected':'')+'>球员</option></select></label></div>'+
       (o.restricted&&!o.own?'<p>接受后原队可在匹配期限内保留球员。</p>':'')+
-      (w.year>=2005&&(!o.restricted||o.own)?incentiveForm(w):'')+
-      '<button class="alt" name="preview" value="yes">预览报价</button> <button class="btn">确认提交报价</button><p class="note" id="offerPreview" aria-live="polite"></p></form>':'<p class="note">当前无可用签约通道。请审阅各通道状态或球队账本。</p>');
+      (w.year>=2005&&(!o.restricted||o.own)?incentiveForm(w):''));
   }
-  return '<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+'。经纪人参考价 '+money(o.asking)+'，球员会考虑角色及年限。</p>'+(o.legal?'<p class="sub">顶薪 '+money(o.legal.max)+' · 可用帽下空间 '+money(o.legal.capRoom)+(o.legal.ownMax!=null?' · 原队续约额度 '+money(o.legal.ownMax):'')+'</p>':'')+'<form id="freeForm" data-id="'+esc(id)+'"><div class="controls"><label>签约通道<select name="method"><option value="minimum">'+(w.finance?'年资底薪（1–2 年）':'一年底薪')+'</option>'+
+  return contractForm('<h2>'+esc(p.name)+' · 合同谈判</h2><p class="sub">年资底薪 '+money(o.minimum)+'。经纪人参考价 '+money(o.asking)+'，球员会考虑角色及年限。</p>'+(o.legal?'<p class="sub">顶薪 '+money(o.legal.max)+' · 可用帽下空间 '+money(o.legal.capRoom)+(o.legal.ownMax!=null?' · 原队续约额度 '+money(o.legal.ownMax):'')+'</p>':'')+'<div class="controls"><label>签约通道<select name="method"><option value="minimum">'+(w.finance?'年资底薪（1–2 年）':'一年底薪')+'</option>'+
     ((w.finance?.mleAvailable??w.teams[w.club].mleConfirmed)?'<option value="mle">中产特例</option>':'')+(w.finance?'<option value="room">工资帽空间</option>':'')+(o.own?'<option value="own">原队续约</option>':'')+
     '</select></label><label>每年薪资（美元）<input type="number" style="width:145px" min="'+o.minimum+'" step="1" name="salary" value="'+o.minimum+'" required></label><label>保障年数<input name="years" type="number" min="1" max="6" value="1" required></label></div>'+
     (w.year?'<div class="controls"><label>每年涨幅（%）<input name="raise" type="number" min="0" max="12.5" step="0.1" value="0"></label><label>额外选项年<select name="option"><option value="">无</option><option value="team">球队</option><option value="player">球员</option></select></label></div>':'')+
-    '<p class="note">底薪按年资计算。确认后，球员可接受或拒绝；受限球员的原队可匹配。</p><button class="btn">确认提交报价</button>'+(['0.9.10','0.9.10.1','0.9.11','0.9.12','0.9.14','0.9.14.1','0.9.14.2','0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?'<button class="alt" name="preview" value="yes">预览报价</button><p class="note" id="offerPreview" aria-live="polite"></p>':'')+'</form>';
+    '<p class="note">底薪按年资计算。确认后，球员可接受或拒绝；受限球员的原队可匹配。</p>');
 }
 export function signingWindow(w){
   const f=w.finance??{}, from=w.calendar?.sign, to=w.calendar?.last;
@@ -756,7 +773,7 @@ export function signingWindow(w){
   const normal=closed?text38('窗口已关闭','Closed'):w.live?text38('比赛中暂停','Game in progress'):open?text38('开放','Open'):text38('尚未开放','Not yet open');
   const retained=f.mleRetained??f.mleAvailable??w.teams[w.club].mleConfirmed;
   const amount=stale?null:f.mleBalance??f.mleRemaining??w.teams[w.club].mle;
-  const full=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active').length>=15;
+  const full=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active'&&p.contract?.mode55!=='twoWay').length>=15;
   const status=closed?normal:stale?text38('新赛季额度待结算','Pending annual reset'):!retained?text38('未保留额度','Not retained'):
     amount===0?text38('已用完','Exhausted'):!open?normal:opens&&w.date<opens?text38('尚未开放','Not yet open'):
     full?text38('名额已满','Roster full'):f.mleAvailable?text38('可申请，须逐笔审核','Subject to review'):text38('当前不可用','Unavailable');
@@ -766,9 +783,9 @@ export function signingWindow(w){
 const block38=(name,value,note='',tip='')=>'<div><small'+(tip?' data-hint-anchor="financeRule"':'')+'>'+name+'</small><b>'+value+'</b>'+
   (note?'<span>'+note+'</span>':'')+(tip?'<span data-hint="financeRule" data-raw>'+esc(tip)+'</span>':'')+'</div>';
 function rosterWindows(w,count){
-  const d=signingWindow(w);
+  const d=signingWindow(w),camp=openingRoster(w,english31());
   return '<div class="line38" data-whole38 data-raw>'+
-    block38(text38('球队名额','Roster spots'),count+' / 15',text38('常规赛至少 ','Regular-season minimum · ')+(w.year>=2017?14:12))+
+    block38(text38('球队名额','Roster spots'),count+' / 15',text38('常规赛至少 ','Regular-season minimum · ')+(w.year>=2017?14:12)+(camp?' · '+camp.label:''))+
     block38(text38('合同签约期','Signing window'),d.signing,d.normal+' · '+w.date)+
     block38(text38('中产特例使用期','Mid-level exception window'),d.mle,d.status+(d.amount>0?' · '+money(d.amount):''),text38('在可用期内还要核对剩余额度、球队名额和合同条件。','Check the remaining exception, open roster spots and contract terms before signing.'))+'</div>';
 }

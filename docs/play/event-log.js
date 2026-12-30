@@ -30,6 +30,8 @@ export function eventSlice(events,{kind='all',year='',page=0}={}) {
 }
 export function eventPanel(w,filters,english,esc){
  const {years,year,kind,counts,n,page,pages,rows}=eventSlice(w.events,filters);
+ // Historical schedule creation never certifies that a particular roster is ready.
+ const describe=e=>e.text.replace(/赛程已生成，球队可以进入常规赛。$/,english?'schedule generated.':'赛程已生成。');
  const label=([,zh,en])=>english?en:zh;
  const pick=(id,text,active=false,disabled=false)=>'<button type="button" class="log-tab" data-action="logType" data-value="'+id+'" aria-pressed="'+active+'"'+(disabled?' disabled':'')+'>'+text+'<span>'+(counts[id]??0)+'</span></button>';
  const nav=(delta,text,disabled)=>'<button class="ghost" type="button" data-action="logPage" data-value="'+(page+delta)+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
@@ -41,7 +43,7 @@ export function eventPanel(w,filters,english,esc){
    '<button type="button" class="link" data-action="leagueHeadlines">'+(english?'League headlines':'查看联盟新闻')+' →</button></div>'+
    '<div class="log-tabs" role="group" data-raw aria-label="'+title+'">'+tabs+'</div>'+
    '<div class="log-rows" role="region" tabindex="0" aria-label="'+title+'">'+
-   (rows.map(({e,group})=>'<div class="log-row"><time>'+esc(e.date)+'</time><span data-raw class="log-tag log-'+group+'">'+label(groups.find(g=>g[0]===group))+'</span><span>'+esc(e.text)+'</span></div>').join('')||
+   (rows.map(({e,group})=>'<div class="log-row"><time>'+esc(e.date)+'</time><span data-raw class="log-tag log-'+group+'">'+label(groups.find(g=>g[0]===group))+'</span><span>'+esc(describe(e))+'</span></div>').join('')||
     '<p class="sub" data-raw>'+(english?'No events for these filters.':'当前条件下暂无记录。')+'</p>')+
    '</div><div class="log-pager" data-raw><span>'+n+(english?' events':' 条记录')+'</span>'+paging+'</div></section>';
 }

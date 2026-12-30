@@ -1,6 +1,6 @@
-import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.57';
-import {ageText} from './age41.js?v=0.9.18.57';
-import {isEnglish} from './locale.js?v=0.9.18.57';
+import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.58';
+import {ageText} from './age41.js?v=0.9.18.58';
+import {isEnglish} from './locale.js?v=0.9.18.58';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -79,6 +79,15 @@ export function draftOffers40(w){
     (o.give.includes(current)||o.receive.includes(current)));
 }
 
+export function draftProgress60(w,mode,en=false){
+  const t=label40(en),next=w.pickOwners.indexOf(w.club,w.draft.length+1);
+  if(mode==='all')return t('总经理正在完成选秀与签约…','GM drafting and signing rookies…');
+  if(mode==='one')return t('正在处理第 '+(w.draft.length+1)+' 签…','Processing pick #'+(w.draft.length+1)+'…');
+  const target=next<0?t('正在推进至选秀结束','Simulating to the end'):
+    t('正在推进至第 '+(next+1)+' 签','Simulating to pick #'+(next+1));
+  return target+(mode!=='skip'&&w.draftPause!==false?t('，遇报价暂停…',' · Stops for offers…'):t('，跳过报价…',' · Skipping offers…'));
+}
+
 export function focus40(w,p,ids,en){
   const t=label40(en),s=report(w,p);
   const key={inside:'Finishing',mid:'Mid-range',three:'3PT',free:'FT',pass:'Passing',handle:'Handles',
@@ -122,8 +131,8 @@ export function liveRoom40(w,ids,filters,showMock,en,focus){
   const gm=w.teams[w.club].office?.delegation.gm;
   const next=w.pickOwners.indexOf(w.club,n+1);
   const club=clubDisplay(w,owner),offers=draftOffers40(w),pause=w.draftPause!==false;
-  const status=pre?t('选秀前管理','Pre-draft'):home?t('轮到本队决定','Your pick'):offers.length&&pause?
-    t('收到本签报价，可审阅或继续','Offer on this pick · Review or advance'):t('正在选秀','On the clock');
+  const status=pre?t('选秀前管理','Pre-draft'):home?t('轮到本队决定，请选择球员','Your pick · Select a player'):offers.length&&pause?
+    t('收到本签报价，已暂停。请审阅或继续','Paused for an offer · Review or advance'):t('正在选秀','On the clock');
   const nextLabel=next>=0?t('本队下一签 #','Your next pick #')+(next+1):home?t('本队最后一签','Your final pick'):t('本队无剩余签位','No picks left for your team');
   const skip=!pre&&!home&&pause&&next>=0;
   const advance=pre?btn(t('开启现场选秀','Start draft'),'openDraft','','btn'):

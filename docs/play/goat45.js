@@ -1,5 +1,5 @@
-import {esc} from './views.js?v=0.9.18.57';
-import {portraits} from './portrait-credits.js?v=0.9.18.57';
+import {esc} from './views.js?v=0.9.18.58';
+import {portraits} from './portrait-credits.js?v=0.9.18.58';
 
 const columns=en=>en?['Honors','Peak','Impact','Longevity','Titles','Continuity']:['荣誉','巅峰高度','高阶表现','持续性','冠军贡献','王朝延续'];
 const labels=en=>en?['MVP','Finals MVP','Defensive Player of the Year','Rookie of the Year','Sixth Man','Most Improved','All-NBA 1st','All-NBA 2nd','All-NBA 3rd','All-Defense 1st','All-Defense 2nd','All-Rookie 1st','All-Rookie 2nd','All-Star','Scoring champion']:['MVP','总决赛 MVP','最佳防守球员','最佳新秀','最佳第六人','最快进步','最佳一阵','最佳二阵','最佳三阵','防守一阵','防守二阵','新秀一阵','新秀二阵','全明星','得分王'];
@@ -111,9 +111,9 @@ export function goatDetail45(d,id,en,players){
  const src=p.photo??portraits[id];
  const links=src?'<a href="'+esc(src.source)+'" target="_blank" rel="noreferrer">'+esc(src.credit||p.name)+'</a> · '+(src.terms?'<a href="'+esc(src.terms)+'" target="_blank" rel="noreferrer">'+esc(src.license)+'</a>':esc(src.license)):'';
  const awards=Object.keys(d.weights).map((k,i)=>p.h[k]?labels(en)[i]+' × '+p.h[k]:'').filter(Boolean);
- return '<article class="g45bio" data-raw><div class="g45title">'+picture(p,players)+'<div><small>#'+p.rank+' · '+esc(p.club||t('历史档案','Career archive'))+'</small><h2>'+esc(p.name)+'</h2><button type="button" class="link" data-action="directoryPlayer" data-value="'+esc(id)+'">'+t('球员专栏','Player profile')+'</button> · <b>'+f(p.score)+' / 100</b></div></div><div class="g45line">'+p.parts.map((x,i)=>'<div>'+columns(en)[i]+'<b>'+f(x)+'</b></div>').join('')+'</div>'+
- goatMedals58(d,p.id,en)+'<p>'+p.gp+t(' 场',' GP')+'　'+p.pts+' PTS　'+p.reb+' REB　'+p.ast+' AST</p><p>'+t('正式荣誉原分 ','Official honors ')+f(p.official??p.raw)+'　'+awards.join(' · ')+'</p>'+
- (p.estimated>0&&p.withoutRank?'<p>'+t('若全联盟关闭缺奖估计','Excluding estimated awards league-wide')+' · #'+p.withoutRank+' · '+f(p.withoutScore)+' / 100</p>':'')+
+ return '<article class="g45bio" data-raw><div class="g45title">'+picture(p,players)+'<div><small>#'+p.rank+' · '+esc(p.club||t('历史档案','Career archive'))+'</small><h2>'+esc(p.name)+'</h2><button type="button" class="link" data-action="directoryPlayer" data-value="'+esc(id)+'">'+t('球员专栏','Player profile')+'</button> <b>'+f(p.score)+' / 100</b></div></div><div class="g45line">'+p.parts.map((x,i)=>'<div>'+columns(en)[i]+'<b>'+f(x)+'</b></div>').join('')+'</div>'+
+ goatMedals58(d,p.id,en)+'<p class="g45career-line"><span>'+p.gp+t(' 场',' GP')+'</span><span>'+p.pts+' PTS</span><span>'+p.reb+' REB</span><span>'+p.ast+' AST</span></p><p>'+t('正式荣誉原分 ','Official honors ')+f(p.official??p.raw)+'　'+awards.join(' · ')+'</p>'+
+ (p.estimated>0&&p.withoutRank?'<p>'+t('若全联盟关闭缺奖估计','Excluding estimated awards league-wide')+' · #'+p.withoutRank+' · <span class="score-total">'+f(p.withoutScore)+' / 100</span></p>':'')+
  (p.estimated>0?'<details><summary>'+t('跨年代估计原分 +','Estimated era credit +')+f(p.estimated)+t('　不计入正式奖项','　Excluded from official awards')+'</summary><p>MVP +'+f(p.estimates.mvp)+' · FMVP +'+f(p.estimates.fmvp)+' · '+t('防守 +','Defense +')+f(p.estimates.defense)+'</p>'+(p.estimates.series?.length?'<p>'+t('各年总决赛估计份额　','Estimated Finals shares　')+p.estimates.series.map(s=>yr(s.year)+' '+pct(s.share)).join(' · ')+'</p>':'')+'</details>':'')+
  '<h3>'+t('巅峰三季','Three best seasons')+' · '+t('等效巅峰季 ','Elite seasons ')+f(p.elite)+'</h3>'+
  p.peak.map(x=>'<div class="g45split"><span>'+yr(x.year)+'　'+x.badges.map(k=>labels(en)[Object.keys(d.weights).indexOf(k)]).join(' · ')+'</span><b>q '+f(x.q)+'　+'+f(28*x.level/3)+'</b></div>').join('')+

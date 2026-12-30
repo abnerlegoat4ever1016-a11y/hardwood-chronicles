@@ -1,5 +1,5 @@
-import {browserRequest} from './client.js?v=0.9.18.57';
-import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.57';
+import {browserRequest} from './client.js?v=0.9.18.58';
+import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.58';
 const chase45={tab:'all'};
 document.addEventListener('input',e=>{
   if(e.target.id==='goatSearch45')filterGoat45(document,e.target.value);
@@ -7,24 +7,24 @@ document.addEventListener('input',e=>{
 document.addEventListener('error',e=>{
   if(e.target.matches?.('.g45face img'))e.target.remove();
 },true);
-import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.57';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.57';
-import {installComparisonSearch,loadHistory58,directoryPlayer} from './player-search.js?v=0.9.18.57';
-import {eventPanel} from './event-log.js?v=0.9.18.57';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.57';
-import * as M from './manager.js?v=0.9.18.57';
-import * as A from './analytics.js?v=0.9.18.57';
-import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.57';
-import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.57';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.57';
-import * as F from './frontoffice.js?v=0.9.18.57';
-import * as V from './views.js?v=0.9.18.57';
-import * as I from './interaction.js?v=0.9.18.57';
-import * as P from './playoffs.js?v=0.9.18.57';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.57';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.57';
-import {createPager} from './pagination.js?v=0.9.18.57';
-import * as D from './draft-room.js?v=0.9.18.57';
+import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.58';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.58';
+import {installComparisonSearch,loadHistory58,directoryPlayer} from './player-search.js?v=0.9.18.58';
+import {eventPanel} from './event-log.js?v=0.9.18.58';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.58';
+import * as M from './manager.js?v=0.9.18.58';
+import * as A from './analytics.js?v=0.9.18.58';
+import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.58';
+import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.58';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.58';
+import * as F from './frontoffice.js?v=0.9.18.58';
+import * as V from './views.js?v=0.9.18.58';
+import * as I from './interaction.js?v=0.9.18.58';
+import * as P from './playoffs.js?v=0.9.18.58';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.58';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.58';
+import {createPager} from './pagination.js?v=0.9.18.58';
+import * as D from './draft-room.js?v=0.9.18.58';
 let traineeId,injurySort='grade';
 const duel={left:'',right:'',yearA:'all',yearB:'all',phase:'season',mode:'avg'};
 installComparisonSearch(()=>w.players,(side,id)=>{
@@ -195,7 +195,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.57').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.58').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -243,6 +243,8 @@ async function fetchMargins(){
 }
 const leagueColumns={columns:[],data:null,key:null,descending:true};
 const rosterComparison={kind:'skills',sort:'overall',ascending:false};
+const narrowRoster=matchMedia('(max-width:1190px)');
+narrowRoster.addEventListener('change',()=>{if(w&&page==='roster')render();});
 const clubStats={club:'CLE',scope:'regular',average:true,sort:'pts',descending:true,data:null};
 let clubStatsKey=null;
 const dialog=$('#dialog');
@@ -515,10 +517,14 @@ async function showDirectoryPlayer(id,custom=false){
   playerDirectory.custom=custom&&!person.historical58;
   navigate('players');
 }
-async function reviewTrade(offer,title,label){
+function simpleView60(){return preference('managerView',w.simulationRules>=2?'simple':'full')==='simple';}
+async function reviewTrade(offer,title,label,incoming=false){
   const preview=['0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?await api('trade-preview',{id:u.id,revision:u.revision,offer}):null;
-  show('<h2>'+title+'</h2>'+F.tradeReview(w,offer,preview)+
-    (!preview||preview.legal&&!preview.reason?V.btn(label,'submitTrade',JSON.stringify(offer),'btn'):''));
+  const value=JSON.stringify(offer);
+  const decline=incoming&&w.draftStage?V.btn('拒绝选秀报价','declineDraftTrade',value):
+    incoming?V.btn(isEnglish()?'Pass for now':'暂不接受','closeQuote60','pass'):F.cancelQuote60();
+  show(F.offerPanel60('<h2>'+title+'</h2>'+F.tradeReview(w,offer,preview,simpleView60()),
+    (!preview||preview.legal&&!preview.reason?V.btn(label,'submitTrade',value,'btn'):'')+decline));
 }
 async function showLog(){
   const data=await api('player-log?'+new URLSearchParams({id:u.id,player:logPlayer,...logFilters}));
@@ -733,7 +739,7 @@ function render(){
     fetchMargins();
     if(leagueColumns.columns.length)archiveQuery('milestone-leaders',{...leagueMilestoneScope(),metrics:leagueColumns.columns.join(',')},leagueColumns,'stats');
   }
-  const simple=preference('managerView',w.simulationRules>=2?'simple':'full')==='simple';
+  const simple=simpleView60();
   const deskView=()=>{const book=challengeBook();return M.desk(w,book.current,isEnglish(),simple,preference('openingReceipt',null),book.records);};
   const views={goat45:()=>goatPage45(chase45.data,chase45.tab,isEnglish(),w.players),compare:()=>V.comparePlayers(w,duel),injuries:()=>V.injuryCenter(w,injurySort),dashboard:deskView,draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
     players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
@@ -772,6 +778,12 @@ function render(){
       const link=document.createElement('button');
       link.type='button';link.className='summer-open41';link.dataset.action='summerInfo';link.dataset.raw='';
       link.textContent=(isEnglish()?'Offseason':'休赛流程')+' · '+(plan.index+1)+'/'+plan.steps.length;
+      if(plan.camp&&!plan.paused){
+        const summary=document.createElement('span');
+        summary.textContent=' · '+(plan.camp.match?plan.camp.next:plan.camp.short?
+          (isEnglish()?'Free agency':'自由市场')+' · '+plan.camp.label:plan.camp.next);
+        link.append(summary);
+      }
       link.title=plan.note;heading.append(link);
     }
   }
@@ -827,6 +839,7 @@ function render(){
   if(u.latestEngine&&u.latestEngine!==w.engine)$('#branch').append(' ',Object.assign(document.createElement('a'),{href:'#universes',textContent:'新版 '+u.latestEngine}));
   renderNavigation(simple);
   pager.mount(u.id,page,leaders,page==='players'&&playerOrigin?returnLabel(playerOrigin.page):'');
+  if(page==='roster')V.bindRosterGroups(main,rosterComparison,narrowRoster.matches);
   if(page==='forecast')bindForecast(main,w,isEnglish());
   if(page==='ratings')bindRatingBoard(main,next=>{ratingFilters=next;pager.reset();render();});
   if(page==='coaching')restoreBoard();
@@ -1014,9 +1027,9 @@ function offer(id) {
   const p=w.players[id],c=w.contracts[id];
   if(!p||!c)return;
   const first=c.kind==='首轮新秀特例';
-  show('<h2>审阅新秀合同</h2><p>'+V.esc(p.name)+' · 第 '+p.pick+' 顺位</p><form id="offerForm" data-id="'+V.esc(id)+'">'+
+  show(F.offerPanel60('<h2>审阅新秀合同</h2><p>'+V.esc(p.name)+' · 第 '+p.pick+' 顺位</p>'+
     (first?'<label class="field">薪级百分比（80–120）<input id="percent" type="number" min="80" max="120" step="1" value="120" required></label>':'')+
-    '<div id="terms"></div><div class="controls"><button class="btn">确认提交报价</button>'+V.btn('保留签约权','confirmHold',id)+'</div></form>');
+    '<div id="terms"></div>','<button class="btn">确认提交报价</button>'+V.btn('保留签约权','confirmHold',id),{name:'offerForm',id}));
   function terms(){const pct=Number($('#percent')?.value??100);const ratio=first?pct/120:1;
     $('#terms').innerHTML='<h3>'+V.esc(c.kind)+'</h3>'+c.years.map((v,i)=>'<div class="listrow">第 '+(i+1)+' 年　'+V.money(Math.round(v*ratio))+'</div>').join('')+(c.options?.length?c.options.map(o=>'<p class="sub">'+o.year+' 球队选项 · '+V.money(Math.round(o.salary*ratio))+'</p>').join(''):(first?'<p class="sub">第 4 年为球队选项，约 '+V.money(Math.round(c.option*ratio))+'。</p>':''));}
   terms();$('#percent')?.addEventListener('input',terms);
@@ -1096,6 +1109,72 @@ document.addEventListener('input',e=>{
   const output=e.target.closest('#freeForm')?.querySelector('#offerPreview');
   if(output)output.textContent='';
 });
+async function pendingButton60(button,text,work){
+  if(!button)return work();
+  const original=button.textContent;
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
+  button.setAttribute('aria-live','polite');
+  button.textContent=text;
+  try{return await work();}
+  finally{
+    button.disabled=false;button.textContent=original;
+    button.removeAttribute('aria-busy');button.removeAttribute('aria-live');
+  }
+}
+function openingNotice60(){
+  const plan=offseasonPlan(w,isEnglish());
+  if(!plan?.camp)return;
+  notice(plan.camp.summary+' · '+(plan.paused?plan.action:plan.camp.next));
+}
+function endDraft60(){
+  const en=isEnglish();
+  if(w.phase==='contracts'){
+    pager.target('finance','rookies');navigate('finance');
+    notice(en?'Draft complete. Review your rookie contracts.':'选秀结束，请审阅新秀合同。');
+  }else if(w.phase==='regular'){
+    pager.target('finance','contracts');navigate('finance');openingNotice60();
+  }else if(w.phase==='draft'){
+    const pick=w.draft.length+1;
+    if(w.pickOwners[pick-1]===w.club)notice(en?'Your pick #'+pick+' · Select a player.':'已到本队第 '+pick+' 签，请选择球员。');
+    else if(w.draftPause!==false&&D.draftOffers40(w).length)
+      notice(en?'Paused at #'+pick+' for an offer. Review it or advance.':'第 '+pick+' 签收到报价，已暂停。请审阅报价或继续推进。');
+    else notice(en?'Pick #'+pick+' is on the clock. Advance or discuss a trade.':'已到第 '+pick+' 签，可继续推进或洽谈交易。');
+  }
+}
+async function advanceDraft60(button,mode){
+  const message=D.draftProgress60(w,mode,isEnglish());
+  await pendingButton60(button,message,async()=>{
+    if(mode==='skip'){
+      if(w.phase!=='draft'||w.draftStage!=='live'||w.pickOwners[w.draft.length]===w.club)return;
+      const universe=u.id,clock=w.draft.length;
+      await action({type:'draftPause',enabled:false});
+      if(u.id!==universe||w.phase!=='draft'||w.draft.length!==clock||w.pickOwners[clock]===w.club||w.draftPause!==false)return;
+      // Saving the pause preference replaces the button before the simulation starts.
+      await pendingButton60($('.dr40-actions [data-action=draftForward][data-value=fast]'),message,
+        ()=>action({type:'draftForward',fast:true}));
+    }else await action({type:'draftForward',fast:mode!=='one',...(mode==='all'?{all:true}:{})});
+    endDraft60();
+  });
+}
+async function rookieDecision60(decision){
+  const previous=w.events.length;
+  await action(decision);
+  const player=w.players[decision.id];
+  if(player?.status!==(decision.hold?'held':'active')){
+    notice(w.events.slice(previous).at(-1)?.text??(isEnglish()?'Review this contract again.':'请重新审阅新秀合同。'));
+    return;
+  }
+  if(offseasonPlan(w)?.camp){
+    pager.target('finance','contracts');navigate('finance');openingNotice60();
+  }else notice(w.events[previous]?.text??(isEnglish()?'Contract decision saved.':'新秀合同决定已保存。'));
+}
+async function delegateFill60(){
+  const plan=offseasonPlan(w);
+  if(!plan?.camp?.canDelegate||plan.paused)return;
+  await action({type:'openMarket',fillRoster60:true});
+  openingNotice60();
+}
 async function handle(button){
   const a=button.dataset.action,id=button.dataset.value;
   switch(a){
@@ -1163,7 +1242,10 @@ async function handle(button){
       if(!office||w.phase!=='draft'||!w.draftStage)return;
       if(!office.delegation.gm)await action({type:'governance',goal:office.owner.goal,gm:true,coach:office.delegation.coach});
       if(w.draftStage==='management')await action({type:'openDraft'});
-      if(w.phase==='draft'&&w.draftStage==='live')await action({type:'draftForward',fast:true,all:true});
+      if(w.phase==='draft'&&w.draftStage==='live'){
+        notice(D.draftProgress60(w,'all',isEnglish()));
+        await advanceDraft60($('[data-action=draftForward][data-value=all]')??$('[data-action=delegate]'),'all');
+      }
       break;
     }
     case 'skipStars':
@@ -1196,6 +1278,19 @@ async function handle(button){
       break;
     }
     case 'summerGo':followSummer();break;
+    case 'fillRoster60':{
+      const plan=offseasonPlan(w,isEnglish());
+      if(!plan?.camp?.canDelegate||plan.paused)break;
+      const en=isEnglish();
+      show(F.offerPanel60('<h2 data-raw>'+(en?'Delegate one market round?':'委托总经理补员？')+'</h2><p data-raw>'+plan.camp.numbers+
+        '</p><p data-raw>'+(en?'The league will run one free agency round. Your GM will try to fill the vacancies under the salary and roster rules. New contracts are saved immediately.':
+        '全联盟将进行一轮自由市场报价。总经理会在薪资和名额规则内尝试补员，新合同立即存档。')+'</p>'+
+        '<p data-raw>'+(en?'This request covers signings for this round only. The date and existing GM and coach permissions stay unchanged.':
+        '本次只委托签约补员。日期、总经理和教练的原有授权均不变。')+'</p>',
+        V.btn(en?'Confirm delegation':'确认委托','confirmFill60','','btn')+F.cancelQuote60()));
+      break;
+    }
+    case 'confirmFill60':await pendingButton60(button,isEnglish()?'Signing players…':'正在补员…',delegateFill60);break;
     case 'mvpBreakdown57':{
       const owner=u;
       show('<p role="status">'+(isEnglish()?'Checking the regular-season ballot…':'正在核对常规赛评选记录…')+'</p>',a);
@@ -1340,12 +1435,11 @@ async function handle(button){
       const result=await api('trade-asking-price',{id:u.id,revision:u.revision,team,asset});
       show(F.askingPriceView(w,team,result));break;
     }
-    case 'rivalOffer':{
-      const a=JSON.parse(id);
-      const preview=['0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?await api('trade-preview',{id:u.id,revision:u.revision,offer:a}):null;
-      show('<h2>对手交易报价</h2>'+F.tradeReview(w,a,preview)+(!preview||preview.legal&&!preview.reason?V.btn('提交交易','submitTrade',id,'btn'):'')+
-        (w.draftStage?V.btn('拒绝选秀报价','declineDraftTrade',id):''));break;
-    }
+    case 'rivalOffer':await reviewTrade(JSON.parse(id),'对手交易报价','提交交易',true);break;
+    case 'closeQuote60':
+      dialog.close();
+      if(id==='pass')notice(isEnglish()?'No trade submitted. You can review this offer while valid.':'未提交交易，报价有效期内可再次审阅。');
+      break;
     case 'declineDraftTrade':await action({...JSON.parse(id),type:'declineDraftTrade'},'已拒绝选秀报价');break;
     case 'playerLog':logPlayer=id;logFilters={};await showLog();break;
     case 'restart54':
@@ -1519,7 +1613,7 @@ async function handle(button){
         show('<div data-raw><h2>Confirm pick #'+w.nextPick+'</h2><p>'+V.esc(w.teams[w.club].name)+' select <b>'+V.esc(w.players[id].name)+'</b>.</p>'+V.btn('Confirm pick','confirmPick',id,'btn')+'</div>');break;
       }
       show('<h2>确认第 '+w.nextPick+' 顺位</h2><p>'+V.esc(w.teams[w.club].name)+' 选择 <b>'+V.esc(w.players[id].name)+'</b>。'+(w.draftStage?'提交本次选择后可继续交易或推进。':'提交后其他球队将选到骑士的下一次决策。')+'</p>'+V.btn('确认提交选秀','confirmPick',id,'btn'));break;
-    case 'confirmPick':await action({type:'draft',id},'选秀决定已存档');if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
+    case 'confirmPick':await action({type:'draft',id},'选秀决定已存档');if(w.phase!=='draft')endDraft60();break;
     case 'offer':offer(id);break;
     case 'adjust43':editPackage43(JSON.parse(id));break;
     case 'talkReply':show(F.talkReply(w,id));break;
@@ -1544,7 +1638,7 @@ async function handle(button){
         }
         await reviewTrade(proposal,'确认交易报价','提交报价');break;
       }
-      show('<h2>确认选秀权报价</h2><p>本队送出 #'+give.join('、#')+'，向 '+V.esc(tradeTeam)+' 请求 #'+receive.join('、#')+'。对方接受后立即生效。</p>'+V.btn('提交报价','submitTrade',JSON.stringify({type:'pickTrade',team:tradeTeam,give,receive}),'btn'));break;
+      show(F.offerPanel60('<h2>确认选秀权报价</h2><p>本队送出 #'+give.join('、#')+'，向 '+V.esc(tradeTeam)+' 请求 #'+receive.join('、#')+'。对方接受后立即生效。</p>',V.btn('提交报价','submitTrade',JSON.stringify({type:'pickTrade',team:tradeTeam,give,receive}),'btn')+F.cancelQuote60()));break;
     }
     case 'submitTrade':{
       cancelPreview43();
@@ -1557,7 +1651,7 @@ async function handle(button){
       break;
     }
     case 'confirmHold':show('<h2>保留签约权</h2><p>'+V.esc(w.players[id].name)+' 将不参加本赛季轮换。</p>'+V.btn('确认保留','hold',id,'btn'));break;
-    case 'hold':await action({type:'contract',id,hold:true},'已保留签约权');break;
+    case 'hold':await rookieDecision60({type:'contract',id,hold:true});break;
     case 'recapTab':{
       const key=id==='key'?'replay':id;
       const panel=dialog.querySelector('#recap-'+key);
@@ -1632,19 +1726,9 @@ async function handle(button){
     case 'watchProspect':await action({type:'watchProspect',id});break;
     case 'openMarket':await action({type:'openMarket'});break;
     case 'matchSheet':case 'declineSheet':await action({type:'offerSheet',id,match:a==='matchSheet'});break;
-    case 'draftSkip40':{
-      if(w.phase!=='draft'||w.draftStage!=='live'||w.pickOwners[w.draft.length]===w.club)break;
-      const universe=u.id,clock=w.draft.length;
-      await action({type:'draftPause',enabled:false});
-      // Recheck after the write. Fast sim stops at our pick even with GM delegation.
-      if(u.id!==universe||w.phase!=='draft'||w.draft.length!==clock||w.pickOwners[clock]===w.club||w.draftPause!==false)break;
-      await action({type:'draftForward',fast:true});
-      if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}
-      else notice(isEnglish()?'Offer pauses are off. Use Resume offer stops to turn them back on.':'已跳过报价。需要时可随时恢复报价暂停。');
-      break;
-    }
+    case 'draftSkip40':await advanceDraft60(button,'skip');break;
     case 'draftPause':await action({type:'draftPause',enabled:id==='yes'});break;
-    case 'draftForward':await action({type:'draftForward',fast:id!=='one',...(id==='all'?{all:true}:{})});if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
+    case 'draftForward':await advanceDraft60(button,id);break;
     case 'export':{
       const data=await api('export?id='+u.id),href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
       const link=document.createElement('a');link.href=href;link.download='hardwood-'+w.date+'-'+u.id.slice(0,8)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(href),1500);break;
@@ -1778,14 +1862,14 @@ document.addEventListener('submit',async e=>{
             result.impact?(en?'Projected cap room ':'若签约，帽下空间 ')+V.money(result.impact.roomBefore)+' → '+V.money(result.impact.roomAfter)+(en?', remaining MLE ':'，中产余额 ')+V.money(result.impact.mleAfter):null,
             result.impact?.guarantees?.map(r=>r.year+'–'+(r.year+1)+' '+V.money(r.total)).join(' / ')].filter(Boolean).join(' · ')||'请检查报价通道与合同条款。';
         }catch(error){output.textContent=error.message||'无法预览。请检查报价通道与合同条款后重试。';}
+        output.scrollIntoView({block:'nearest'});
         return;
       }
       await action(offer);
       notice(w.events.at(-1).text);return;
     }
     if(form.id==='offerForm') {
-      const id=form.dataset.id;await action({type:'contract',id,percent:Number($('#percent')?.value??100)});
-      notice(w.events.at(-1).text);return;
+      await rookieDecision60({type:'contract',id:form.dataset.id,percent:Number($('#percent')?.value??100)});return;
     }
     const slots=f.getAll('slot'),mins=f.getAll('minutes').map(Number);
     const rotation=slots.filter(Boolean),minutes=mins.filter((_,i)=>slots[i]);
