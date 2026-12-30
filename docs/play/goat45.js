@@ -1,5 +1,5 @@
-import {esc} from './views.js?v=0.9.18.56';
-import {portraits} from './portrait-credits.js?v=0.9.18.56';
+import {esc} from './views.js?v=0.9.18.57';
+import {portraits} from './portrait-credits.js?v=0.9.18.57';
 
 const columns=en=>en?['Honors','Peak','Impact','Longevity','Titles','Continuity']:['荣誉','巅峰高度','高阶表现','持续性','冠军贡献','王朝延续'];
 const labels=en=>en?['MVP','Finals MVP','Defensive Player of the Year','Rookie of the Year','Sixth Man','Most Improved','All-NBA 1st','All-NBA 2nd','All-NBA 3rd','All-Defense 1st','All-Defense 2nd','All-Rookie 1st','All-Rookie 2nd','All-Star','Scoring champion']:['MVP','总决赛 MVP','最佳防守球员','最佳新秀','最佳第六人','最快进步','最佳一阵','最佳二阵','最佳三阵','防守一阵','防守二阵','新秀一阵','新秀二阵','全明星','得分王'];
@@ -84,7 +84,7 @@ export function goatPage45(d,tab,en,players){
  const head='<div class="page-head" data-raw><h1 class="page-title" data-hint-anchor="formula54">'+t('GOAT 追逐','GOAT Chase')+'</h1>';
  if(!d?.top)return head+'</div><p>'+esc(d?.error||t('正在核对历史档案…','Reading career records…'))+'</p>';
  if(tab==='rules')tab='all';
- return head+rules45(d,en)+'<div class="g45tabs">'+[['all',t('历史前 100','Top 100')],['active',t('现役追逐','Active')],['eras',t('球队王朝','Dynasties')]].map(([k,label])=>'<button type="button" data-action="goatTab45" data-value="'+k+'" aria-pressed="'+(tab===k)+'">'+label+'</button>').join('')+'</div>'+(['active','all'].includes(tab)?'<input id="goatSearch45" type="search" placeholder="'+t('搜索球员','Find a player')+'" aria-label="'+t('搜索球员','Find a player')+'">':'')+'</div>'+
+ return head+rules45(d,en)+'<div class="g45tabs">'+[['all',t('历史前 100','Top 100')],['active',t('现役追逐','Active')],['eras',t('球队王朝','Dynasties')]].map(([k,label])=>'<button type="button" data-action="goatTab45" data-value="'+k+'" aria-pressed="'+(tab===k)+'">'+label+'</button>').join('')+'</div>'+'<button class="alt g58shelf" type="button" data-action="goatHonors58">'+t('入榜成就','Achievements')+'</button>'+(['active','all'].includes(tab)?'<input id="goatSearch45" type="search" placeholder="'+t('搜索球员','Find a player')+'" aria-label="'+t('搜索球员','Find a player')+'">':'')+'</div>'+
  '<div class="g45" data-raw>'+(tab==='eras'?eras(d,en):board(d,tab,en,players))+'</div>';
 }
 function championship54(d,p,en){
@@ -111,8 +111,8 @@ export function goatDetail45(d,id,en,players){
  const src=p.photo??portraits[id];
  const links=src?'<a href="'+esc(src.source)+'" target="_blank" rel="noreferrer">'+esc(src.credit||p.name)+'</a> · '+(src.terms?'<a href="'+esc(src.terms)+'" target="_blank" rel="noreferrer">'+esc(src.license)+'</a>':esc(src.license)):'';
  const awards=Object.keys(d.weights).map((k,i)=>p.h[k]?labels(en)[i]+' × '+p.h[k]:'').filter(Boolean);
- return '<article class="g45bio" data-raw><div class="g45title">'+picture(p,players)+'<div><small>#'+p.rank+' · '+esc(p.club||t('历史档案','Career archive'))+'</small><h2>'+esc(p.name)+'</h2><b>'+f(p.score)+' / 100</b></div></div><div class="g45line">'+p.parts.map((x,i)=>'<div>'+columns(en)[i]+'<b>'+f(x)+'</b></div>').join('')+'</div>'+
- '<p>'+p.gp+t(' 场',' GP')+'　'+p.pts+' PTS　'+p.reb+' REB　'+p.ast+' AST</p><p>'+t('正式荣誉原分 ','Official honors ')+f(p.official??p.raw)+'　'+awards.join(' · ')+'</p>'+
+ return '<article class="g45bio" data-raw><div class="g45title">'+picture(p,players)+'<div><small>#'+p.rank+' · '+esc(p.club||t('历史档案','Career archive'))+'</small><h2>'+esc(p.name)+'</h2><button type="button" class="link" data-action="directoryPlayer" data-value="'+esc(id)+'">'+t('球员专栏','Player profile')+'</button> · <b>'+f(p.score)+' / 100</b></div></div><div class="g45line">'+p.parts.map((x,i)=>'<div>'+columns(en)[i]+'<b>'+f(x)+'</b></div>').join('')+'</div>'+
+ goatMedals58(d,p.id,en)+'<p>'+p.gp+t(' 场',' GP')+'　'+p.pts+' PTS　'+p.reb+' REB　'+p.ast+' AST</p><p>'+t('正式荣誉原分 ','Official honors ')+f(p.official??p.raw)+'　'+awards.join(' · ')+'</p>'+
  (p.estimated>0&&p.withoutRank?'<p>'+t('若全联盟关闭缺奖估计','Excluding estimated awards league-wide')+' · #'+p.withoutRank+' · '+f(p.withoutScore)+' / 100</p>':'')+
  (p.estimated>0?'<details><summary>'+t('跨年代估计原分 +','Estimated era credit +')+f(p.estimated)+t('　不计入正式奖项','　Excluded from official awards')+'</summary><p>MVP +'+f(p.estimates.mvp)+' · FMVP +'+f(p.estimates.fmvp)+' · '+t('防守 +','Defense +')+f(p.estimates.defense)+'</p>'+(p.estimates.series?.length?'<p>'+t('各年总决赛估计份额　','Estimated Finals shares　')+p.estimates.series.map(s=>yr(s.year)+' '+pct(s.share)).join(' · ')+'</p>':'')+'</details>':'')+
  '<h3>'+t('巅峰三季','Three best seasons')+' · '+t('等效巅峰季 ','Elite seasons ')+f(p.elite)+'</h3>'+
@@ -143,4 +143,84 @@ export function filterGoat45(root,term){
  }
  root.querySelector('.g45empty').hidden=!!n;
  root.querySelector('.g45table').scrollTop=0;
+}
+
+// Only sealed seasons can set a record. The live board is still visible while
+// votes and playoff results are being published.
+const tiers58=[
+ [100,'百强留名','Top 100 debut'],[75,'跻身七十五强','Top 75 milestone'],
+ [50,'五十杰','Top 50 honors'],[25,'历史二十五强','Top 25 distinction'],
+ [10,'十强殿堂','All-time top ten'],[5,'五强传奇','All-time top five'],
+ [3,'登上领奖台','Podium debut'],[1,'登顶历史第一','Greatest of all time']
+];
+const tierName58=(level,en)=>tiers58.find(row=>row[0]===level)?.[en?2:1]??'';
+const mark58=(level,en)=>'<span class="g58mark" data-tier="'+level+'"><b>'+(level===1?'#1':'TOP '+level)+'</b> '+tierName58(level,en)+'</span>';
+function goatMedals58(d,id,en){
+ const earned=d.achievements58?.filter(r=>r.id===id)??[];
+ if(!earned.length)return '';
+ return '<div class="g58earned"><h3>'+(en?'GOAT milestones':'GOAT 入榜成就')+'</h3>'+
+ earned.map(r=>'<div><time>'+yr(r.year+1)+'</time> '+r.levels.map(level=>mark58(level,en)).join('')+'</div>').join('')+'</div>';
+}
+export function goatHonors58(d,en){
+ const t=(cn,eng)=>en?eng:cn;
+ const earned=[...(d.achievements58??[])].sort((a,b)=>b.year-a.year||a.rank-b.rank);
+ return '<section class="g58list" data-raw><h2>GOAT · '+t('入榜成就','Ranking milestones')+'</h2>'+
+  '<p>'+t('每季总决赛结束后按历史总榜结算。首次跨过每道门槛各得一枚，掉出后重返不重复。开档时已有的名次不补发。','Awarded on the all-time board after each Finals. Each new threshold earns one medal. Opening ranks and re-entries earn none.')+'</p>'+
+  '<div class="g58tiers">'+tiers58.map(([level])=>mark58(level,en)).join('')+'</div>'+
+  '<h3>'+t('首次达成','First entries')+'</h3>'+
+  (earned.map(r=>'<div class="g58item"><time>'+yr(r.year+1)+'</time><div><button type="button" class="link" data-action="directoryPlayer" data-value="'+esc(r.id)+'">'+esc(r.name)+'</button> · #'+r.rank+' · '+f(r.score)+
+    '<div>'+r.levels.map(level=>mark58(level,en)).join('')+'</div></div></div>').join('')||
+   '<p>'+t('还没有新的入榜成就。','No new milestones yet.')+'</p>')+'</section>';
+}
+export function goatCongrats58(data,year,en){
+ const records=(data.achievements58??[]).filter(r=>r.year===year).sort((a,b)=>a.rank-b.rank);
+ if(!records.length)return '';
+ const first=records[0],best=first.levels.at(-1);
+ return '<button type="button" data-action="goatHonors58" data-tier="'+best+'">'+
+ mark58(best,en)+'<strong>'+esc(first.name)+'</strong> · '+(en?'Congratulations on reaching #':'恭喜首次升至历史第 ')+
+ first.rank+(en?'!':' 名！')+(records.length>1?' +'+(records.length-1):'')+' ›</button>';
+}
+
+// A farewell announcement is a future plan. Only the lifecycle log confirms
+// a departure. Do not reveal the private considerations of other teams.
+function announcements58(w){
+ return Object.entries(w.retirement?.plans??{}).filter(([,p])=>p.status==='announced').map(([id,p])=>({...p,id}));
+}
+export function retirementNews58(before,w,en){
+ const prior=before.lifecycle?.retirements?.length??0;
+ const retired=(w.lifecycle?.retirements??[]).slice(prior);
+ const plans=announcements58(w).filter(p=>before.retirement?.plans?.[p.id]?.status!=='announced');
+ if(!plans.length&&!retired.length)return '';
+ const summary=(list,cn,eng)=>{
+   if(!list.length)return '';
+   const ours=list.filter(x=>x.team===w.club).map(x=>esc(w.players[x.id]?.name??x.id));
+   const lead=ours.length?ours[0]:esc(w.players[list[0].id]?.name??list[0].id);
+   return '<strong>'+(en?eng:cn)+' '+list.length+'</strong> · '+(ours.length?(en?'Our team · ':'本队 · '):'')+lead+(list.length>1?(en?' and others':' 等'):'');
+ };
+ return '<button type="button" data-action="retirement58">'+[summary(retired,'正式退役','Retired'),summary(plans,'宣布退役计划','Retirements announced')].filter(Boolean).join(' · ')+' ›</button>';
+}
+export function retirementList58(w,en){
+ const t=(cn,eng)=>en?eng:cn;
+ const ours=(a,b)=>Number(b.team===w.club)-Number(a.team===w.club);
+ const plans=announcements58(w).sort((a,b)=>ours(a,b)||a.endSeason-b.endSeason);
+ const retired=[...(w.lifecycle?.retirements??[])].sort((a,b)=>b.year-a.year||ours(a,b));
+ const groups=new Map();
+ for(const r of retired){
+   if(!groups.has(r.year))groups.set(r.year,[]);
+   groups.get(r.year).push(r);
+ }
+ const row=(p,announced)=>{
+   const name=esc(w.players[p.id]?.name??p.id);
+   const label=announced?(p.farewell?t('告别赛季','Farewell season'):t('已宣布退役','Announced')):t('正式退役','Retired');
+   const date=announced?yr(p.endSeason+1)+(en?' season end':' 结束后'):esc(p.date??p.year);
+   return '<div class="g58item" data-club="'+(p.team===w.club)+'"><time>'+date+'</time><div>'+
+    (w.players[p.id]?'<button type="button" class="link" data-action="directoryPlayer" data-value="'+esc(p.id)+'">'+name+'</button>':name)+
+    '<small>'+[label,p.team?esc(p.team):'',p.team===w.club?t('本队','Our team'):'',
+      !announced&&Number.isFinite(p.age)?p.age+t(' 岁',' yrs'):''].filter(Boolean).map(x=>'<span>'+x+'</span>').join(' · ')+'</small></div></div>';
+ };
+ return '<section class="g58list" data-raw><h2>'+t('退役公告','Retirement report')+'</h2>'+
+   '<h3>'+t('已宣布 · 待生效','Announced · Pending')+' ('+plans.length+')</h3>'+
+   (plans.map(p=>row(p,true)).join('')||'<p>'+t('暂无退役声明。','No pending announcements.')+'</p>')+
+   '<h3>'+t('历年正式退役','Retirement history')+' ('+retired.length+')</h3>'+
+   ([...groups].map(([year,people],i)=>'<details class="g58group"'+(!i?' open':'')+'><summary>'+year+' · '+people.length+t(' 人',' players')+'</summary>'+people.map(p=>row(p,false)).join('')+'</details>').join('')||'<p>'+t('尚无正式退役记录。','No retirements recorded.')+'</p>')+'</section>';
 }

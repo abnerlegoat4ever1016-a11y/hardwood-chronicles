@@ -2211,6 +2211,15 @@ html[lang=en] #main .workout-sessions .camp-art{height:clamp(72px,calc(var(--des
 .trade-extra39>.card:last-child{margin-bottom:0}
 .trade-extra39>.card:has(.season38){padding-top:0!important}
 .trade-extra39 .season38{position:sticky;top:0;background:var(--panel);z-index:2;padding:9px 0}
+#transactionLog58 .logPages58{display:inline-flex;align-items:center;gap:4px}
+#transactionLog58 .deal38[data-move58]{--log-ink:color-mix(in srgb,var(--wine) 32%,#812649);border-inline-start:3px solid var(--log-ink);overflow-wrap:anywhere}
+#transactionLog58 .deal38[data-move58="sign"]{--log-ink:#096756;background:color-mix(in srgb,var(--log-ink) 4%,var(--panel))}
+#transactionLog58 .deal38[data-move58] :is(b,[aria-hidden]){color:var(--log-ink)}
+#transactionLog58 .logLabel58{display:block;width:fit-content;font-weight:700;margin-top:3px;padding:2px 7px;color:var(--log-ink);border-radius:5px;background:color-mix(in srgb,var(--log-ink) 10%,var(--panel))}
+@media(max-width:740px){
+ #transactionLog58 .season38{position:static}
+ #transactionLog58 .logLabel58{display:inline-block;margin:0 6px}
+}
 @media(max-height:730px),(max-width:1160px){
  #main .live39 .score{padding-block:7px}
  #main .live39 .panelhead h2{font-size:15px}
@@ -2675,6 +2684,35 @@ dialog[data-kind=challenges43]{width:min(925px,95vw);padding:clamp(14px,2vw,26px
 .choices43 .choice43:disabled{cursor:not-allowed;opacity:.58;background:#f1eee9}
 .challengeSheet43 .record43 summary{cursor:pointer}
 .challengeSheet43 .record43 textarea{min-height:65px}
+
+/* The shape, engraving and tier label carry the meaning without motion. */
+.collection57{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:10px;align-items:start;margin:14px 0}
+.trophy57{--metal:#935330;--tint:#f9eee4;margin:0;border:1px solid color-mix(in srgb,var(--metal) 31%,white);background:linear-gradient(115deg,var(--tint),var(--panel) 84%);border-radius:12px;color:var(--navy)}
+.trophy57.rarity57-1{--metal:#24698f;--tint:#e4f4ff}
+.trophy57.rarity57-2{--metal:#6646a2;--tint:#f0ebfc}
+.trophy57.rarity57-3{--metal:#8b5a10;--tint:#fff3bf;box-shadow:inset 0 0 0 2px #fff7d9,0 3px 12px #ae7c181a}
+.trophy57.sealed57{--metal:#798491;--tint:#f1f3f5;border-color:var(--line);color:var(--muted)}
+.sealed57,.trophy57>summary{display:flex;align-items:center;gap:10px;min-height:84px;padding:10px 12px;overflow-wrap:anywhere}
+.trophy57>summary{cursor:pointer;list-style:none;border-radius:inherit}
+.trophy57>summary::-webkit-details-marker{display:none}
+.trophy57>summary:after{margin-left:auto;content:"+";color:var(--metal)}
+.trophy57[open]>summary:after{content:"−"}
+.trophy57>summary:focus-visible{outline:2px solid var(--metal)}
+.trophy57[open]>div{padding:0 14px 12px;overflow-wrap:anywhere;font-size:13px}
+.collection57 .trophy57 strong,.collection57 .trophy57 small{display:block;line-height:1.4;font-weight:500;font-size:12px;color:var(--muted)}
+.collection57 .trophy57 strong{font-size:16px;font-weight:700;color:inherit}
+.trophy57 .medal57{flex:0 0 54px;width:54px;height:54px;color:var(--metal);filter:drop-shadow(0 3px 2px #101e3021)}
+.trophy57 .medal57 text{fill:#fff;font-weight:800;font-family:system-ui,sans-serif}
+.sealed57 .medal57 path:first-child{opacity:.12}
+.record57{padding:8px 12px;border-left:3px solid var(--wine);background:var(--wash)}
+@media (prefers-reduced-motion:no-preference){
+  .trophy57>summary:is(:hover,:focus-visible) .medal57{transform:translateY(-2px)}
+  .rarity57-1[open] .medal57{animation:rise57 .45s ease-out}
+  .rarity57-2[open] .medal57{animation:shine57 .7s ease-out}
+  .rarity57-3[open] .medal57{animation:shine57 1.1s ease-out,rise57 .75s ease-out}
+  @keyframes rise57{50%{transform:translateY(-4px) rotate(-6deg) scale(1.08)}}
+  @keyframes shine57{45%{filter:brightness(1.25) drop-shadow(0 0 7px var(--metal))}}
+}
 
 /* Player-specific goals and the availability log. */
 .goalProfile44{display:block;min-height:16px;color:var(--muted);font-size:13px;margin-top:4px}
@@ -3224,5 +3262,27 @@ dialog[data-kind=challenges43]{width:min(925px,95vw);padding:clamp(14px,2vw,26px
 .wu-desk .pill{padding:2px 4px;font-size:11px;margin-left:4px}
 .wu-desk details{margin:10px 0}
 @media(max-width:850px){.wu-desk{grid-template-columns:1fr;gap:4px}.wu-desk .wu-dates{max-height:185px}.wu-plan{font-size:12px;gap:4px}.wu-plan :is(select,button){font-size:12px;padding-inline:6px}}
+
+/* Contract constraints need to wrap on tablets and at high zoom. */
+#detail .routes57 :is(th,td):last-child{white-space:normal;overflow-wrap:anywhere;min-width:10em;line-height:1.45}
+#detail .routes57 :is(th,td):first-child{white-space:normal;min-width:8em}
+#detail .routes57 :is(th,td){padding-inline:6px}
+#detail .routes57 small{display:block}
+#offerPreview:empty{display:none}
+#detail .mvp-ledger57 table{font-variant-numeric:tabular-nums}
+#detail .mvp-ledger57 tbody tr:first-child{background:rgba(198,157,50,.10)}
+#detail .mvp-ledger57 summary{cursor:pointer;font-weight:650}
+
+/* Recorded season lines take the full sheet when there is no shot archive. */
+#main .pd-body.archive58{grid-template: minmax(0,1fr) / minmax(0,1fr)}
+#main .pd-body.archive58>.pd-stats{grid-template-rows:auto minmax(0,1fr) auto}
+#main .archive58 .pd-stats>.sub{margin:0;font-size:12px}
+#main .archive58 .pd-sheet td,#main .archive58 .pd-sheet th{height:2.4em}
+#main .archive58 .pd-sheet table{height:auto}
+#main .archive58 .pd-sheet thead th{position:sticky;top:0;z-index:1}
+#main .archive58 .pd-sheet thead th:first-child{z-index:2}
+#main .pd-player .retired58{font-weight:700;font-size:12px;color:var(--wine-deep);border:1px solid var(--line);padding:4px 8px;border-radius:1rem;white-space:nowrap}
+@media(max-width:740px){#main .pd-player .retired58{font-size:10px;padding:2px 5px}}
+#main .archive58 .pd-sheet .historical td{font-weight:400;color:inherit}
 
 .web-home{display:block;color:var(--gold);font-size:12px;padding:0 12px 8px;text-decoration:none}

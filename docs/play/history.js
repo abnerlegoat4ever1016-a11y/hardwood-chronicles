@@ -1,5 +1,5 @@
-import {btn,esc,player} from './views.js?v=0.9.18.56';
-import {ageText} from './age41.js?v=0.9.18.56';
+import {btn,esc,player} from './views.js?v=0.9.18.57';
+import {ageText} from './age41.js?v=0.9.18.57';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -84,15 +84,17 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
   })):'<p>'+esc(none)+'</p>';
   const awards=season=>{
     const status={pending:tr('Pending','待公布'),missing:tr('Missing historical record','缺少历史记录'),unavailable:tr('Unavailable for this season','该赛季无可用数据'),'no selection':tr('No selection','无入选者')};
-    const winner=(row,year)=>typeof row==='string'?person(row):[w.players[row.id]?person(row.id):team(row.team??row.id,year),
-      row.team&&w.players[row.id]?team(row.team,year):'',Number.isFinite(row.score)?fmt(row.score,2):''].filter(Boolean).join(' · ');
-    return table([tr('Award','奖项'),tr('Selections and model scores','入选与模型评分'),tr('Announced','公布日期')],season.awards.map(a=>{
+    const cal=(w.history?.find(h=>h.year===season.year)??w).awardCalendar;
+    const winner=(row,year,key)=>typeof row==='string'?person(row):[w.players[row.id]?person(row.id):team(row.team??row.id,year),
+      row.team&&w.players[row.id]?team(row.team,year):'',Number.isFinite(row.score)?(key==='allNBA'?tr('All-NBA score ','阵容分 '):key==='mvp'?tr('MVP final ','MVP 最终分 '):'')+fmt(row.score,2):''].filter(Boolean).join(' · ');
+    return table([tr('Award','奖项'),tr('Selections and award scores','入选者与各奖项评分'),tr('Announced','公布日期')],season.awards.map(a=>{
       const value=a.status!=='recorded'?esc(status[a.status]):a.key==='allStar'?Object.entries(a.value).map(([conf,t])=>
         '<div><strong>'+esc(conf)+'</strong> '+tr('Starters','首发')+' '+t.starters.map(person).join(', ')+' · '+tr('Reserves','替补')+' '+t.reserves.map(person).join(', ')+'</div>').join(''):
-        Array.isArray(a.value)?a.value.map((row,i)=>Array.isArray(row)?'<div>'+fmt(i+1)+' · '+row.map(p=>winner(p,season.year)).join(' / ')+'</div>':winner(row,season.year)).join(' '):winner(a.value,season.year);
+        Array.isArray(a.value)?a.value.map((row,i)=>Array.isArray(row)?'<div>'+fmt(i+1)+' · '+row.map(p=>winner(p,season.year,a.key)).join(' / ')+'</div>':winner(row,season.year,a.key)).join(' '):winner(a.value,season.year,a.key);
       const group=a.status==='recorded'&&(a.key==='allStar'||Array.isArray(a.value)&&Array.isArray(a.value[0]));
       const content=group?'<details><summary>'+tr('View selections','查看入选名单')+'</summary>'+value+'</details>':value;
-      return [esc(label(honors[a.key])),content,esc(a.date??(a.status==='pending'?a.scheduled:null)??'—')];
+      const link=a.key==='mvp'&&a.status==='recorded'&&cal?.model>=12?' '+btn(tr('Ballot details','评选明细'),'mvpBreakdown57',season.year,'name'):'';
+      return [esc(label(honors[a.key])),content+link,esc(a.date??(a.status==='pending'?a.scheduled:null)??'—')];
     }));
   };
   // The archive indexes shots by shooter, even when the two players swap sides.

@@ -1,6 +1,6 @@
-import {isEnglish} from './locale.js?v=0.9.18.56';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.56';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.56';
+import {isEnglish} from './locale.js?v=0.9.18.57';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.57';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.57';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -147,6 +147,20 @@ export function bracket(w,selected){
         '<button class="btn">保存暂停设置</button></div></form>'):'')+
     awardPanel(w,past?past.awardCalendar:w.awardCalendar,past?.awards);
 }
+export function showMvpBreakdown57(w,data){
+  const header='<h2>'+esc(data.year)+'–'+String(data.year+1).slice(-2)+' · '+tr('MVP 评选明细','MVP ballot')+'</h2>';
+  if(!data.rows.length)return header+'<p>'+tr('旧档证据不足，无法核对原始评分。已公布的结果保持不变。','Insufficient evidence to verify this archive. The published award stands.')+'</p>';
+  const label=(zh,en)=>esc(tr(zh,en));
+  const signed=n=>(n>0?'+':'')+n.toFixed(2);
+  const rows=data.rows.map(p=>row([p.rank,person(w,p.id),esc(p.team),p.gp,p.raw.toFixed(2),
+    p.streak?signed(p.adjustment)+' · '+p.streak+label(' 连庄',' in a row'):'—','<strong>'+p.score.toFixed(2)+'</strong>']));
+  return '<section data-raw class="mvp-ledger57">'+header+
+    '<p>'+label('基础分已计入战绩、战绩变化与在场防守。卫冕者和最强挑战者越接近，连庄越久，卫冕调整越大。','Base scores include wins, team improvement and lineup defense. A close race and a longer title streak raise the bar for a repeat winner.')+'</p>'+
+    table(['#',label('球员','Player'),label('球队','Team'),label('场次','GP'),label('基础分','Base'),label('卫冕调整','Repeat adjustment'),label('最终分','Final')],rows)+
+    '<p class="sub">'+label('按未取整的最终分排序。最佳阵容独立评分，不含卫冕调整。','Ranked before rounding. All-NBA uses its own formula without a repeat adjustment.')+'</p>'+
+    '<details><summary>'+label('查看基础分中的球队因素','Team factors included in the base score')+'</summary>'+
+    table([label('球员','Player'),label('胜率','Record'),label('战绩变化','Improvement'),label('在场防守','Lineup defense')],data.rows.map(p=>row([person(w,p.id),signed(p.wins),signed(p.turnaround),signed(p.lineup)])))+'</details></section>';
+}
 export function awardPanel(w,cal,archived){
   if(!cal&&!archived)return '';
   const labels=cal?.names??{mvp:'最有价值球员',roy:'最佳新秀',dpoy:'最佳防守球员',mip:'进步最快球员',sixth:'最佳第六人',
@@ -162,12 +176,14 @@ export function awardPanel(w,cal,archived){
   };
   const rows=Object.entries(labels).map(([key,text])=>{
     const r=results[key];
+    const scoreName=key==='mvp'?tr('MVP 最终分','MVP final'):key==='allNBA'?tr('阵容分','All-NBA score'):tr('模型分','Rating');
+    const detail57=key==='mvp'&&cal?.model>=12&&r?.length?' '+btn(tr('评选明细','Ballot details'),'mvpBreakdown57',cal.year,'name'):'';
     const cell=r?'<div>'+ (Array.isArray(r[0])?r:[r]).filter(v=>v.length).map((level,i)=>
       (Array.isArray(r[0])?'第 '+(i+1)+' 阵 · ':'')+level.map(x=>(key==='coach'?name(w,x.team)+' · 第 '+x.coachGeneration+' 任模拟教练':person(w,x.id))+
-        (x.score==null?'':' <small>模型分 '+x.score.toFixed(2)+'</small>')+(key==='sixth'?split(x):'')).join(' ')).join('<br>')+'</div>':
+        (x.score==null?'':' <small data-raw>'+scoreName+' '+x.score.toFixed(2)+'</small>')+(key==='sixth'?split(x):'')).join(' ')).join('<br>')+'</div>':
       cal?'待公布':'无档案';
     return row([esc(text),esc(cal?.announced[key]??cal?.schedule[key]??(key==='fmvp'?'冠军产生后':'—')),
-      r&&!r.flat().length?'样本不足':cell,esc(key==='sixth'&&isEnglish()&&criteria[key]?.includes('替补技术统计')?
+      r&&!r.flat().length?'样本不足':cell+detail57,esc(key==='sixth'&&isEnglish()&&criteria[key]?.includes('替补技术统计')?
         'More games off the bench than as a starter. Ranked by production and availability as a reserve. Prior games lacking bench splits use season averages. Incomplete starts are ineligible.':criteria[key]??'—')]);
   });
   return card('<span data-hint-anchor="awards">赛季奖项日历</span>',(cal?'<p data-hint="awards" class="sub">常规赛证据已于 '+cal.frozen+' 冻结。'+

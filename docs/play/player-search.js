@@ -1,4 +1,32 @@
+// Historical records are separate from the saved world and never enter a
+// lineup, contract, valuation, or the simulation. Fetch the ledger only when
+// a reader visits either search surface or opens a historical player.
+let history58=null,inFlight=null;
+export function loadHistory58(){
+  if(!inFlight)inFlight=import('./archive58.js?v=0.9.18.57').then(m=>history58=m.historicalPlayers58).catch(error=>{
+    inFlight=null;
+    throw error;
+  });
+  return inFlight;
+}
+export const historicalPlayer=id=>history58&&Object.hasOwn(history58,id)?history58[id]:null;
+export const directoryPlayer=(players,id)=>players[id]??historicalPlayer(id);
+export const directoryPool=players=>history58?
+  [...Object.values(players),...Object.values(history58).filter(p=>!Object.hasOwn(players,p.id))]:Object.values(players);
 const aliases={
+  jordami01:'乔丹 乔登 喬丹 迈克尔乔丹 飞人 MJ Michael Jeffrey Jordan',
+  mikange01:'乔治麦肯 乔治迈肯 麦肯 迈肯',russebi01:'比尔拉塞尔 比尔罗素 指环王',
+  chambwi01:'威尔特张伯伦 张伯伦 大帅',abdulka01:'卡里姆阿卜杜勒贾巴尔 贾巴尔 天勾 LewAlcindor',
+  johnsma02:'魔术师约翰逊 魔术师 埃尔文约翰逊 EarvinJohnson',birdla01:'拉里伯德 大鸟',
+  roberos01:'奥斯卡罗伯特森 大O',westje01:'杰里韦斯特 logo男',olajuha01:'哈基姆奥拉朱旺 大梦',
+  cousybo01:'鲍勃库西',sharmbi01:'比尔沙曼',pettibo01:'鲍勃佩蒂特',schaydo01:'多尔夫谢伊斯',
+  bayloel01:'埃尔金贝勒',havlijo01:'约翰哈夫利切克',barryri01:'里克巴里',fraziwa01:'沃尔特弗雷泽',
+  maravpe01:'皮特马拉维奇 手枪',waltobi01:'比尔沃顿',ervinju01:'朱利叶斯欧文 J博士 DrJ',
+  gervige01:'乔治格文 冰人',malonmo01:'摩西马龙 摩西马隆',thomais01:'伊赛亚托马斯 微笑刺客',
+  drexlcl01:'克莱德德雷克斯勒 滑翔机',barklch01:'查尔斯巴克利 大嘴',stockjo01:'约翰斯托克顿',
+  ewingpa01:'帕特里克尤因',rodmade01:'丹尼斯罗德曼 大虫',pippesc01:'斯科蒂皮蓬',robinda01:'大卫罗宾逊 海军上将',
+  malonka01:'卡尔马龙 卡尔马隆 邮差',wilkido01:'多米尼克威尔金斯',worthja01:'詹姆斯沃西',
+  duranke01:'凯文杜兰特 KD',westbru01:'拉塞尔威斯布鲁克 威少',
   wadedw01:'韦德 闪电侠',boshch01:'波什 龙王',piercpa01:'皮尔斯',garneke01:'加内特 狼王',
   nowitdi01:'诺维茨基 德克',nashst01:'纳什',allenra02:'雷阿伦',cartevi01:'卡特',
   billuch01:'比卢普斯',wallabe01:'本华莱士 大本',hamilri01:'汉密尔顿',paulch01:'保罗 克里斯保罗',
@@ -33,7 +61,7 @@ export function findDirectoryPlayers(players,query){
     const item=searchTerms(p);
     return item.full===key||item.code===key||item.aliases.includes(key)?0:item.full.startsWith(key)?1:2;
   };
-  return Object.values(players).filter(p=>playerNameMatches(p,key)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  return (Array.isArray(players)?players:directoryPool(players)).filter(p=>playerNameMatches(p,key)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
 }
 // Both card selectors use the directory's name normalization, including aliases.
 // Searching only replaces the local suggestions, keeping statistics and filters intact.
@@ -60,7 +88,13 @@ export function installComparisonSearch(players,choose,english){
     const list=listFor(input);
     if(!list)return;
     const term=input.value.trim();
-    const pool=Object.values(players()).filter(eligibleForComparison);
+    const pool=directoryPool(players()).filter(eligibleForComparison);
+    if(!history58){
+      const typed=input.value;
+      loadHistory58().then(()=>{
+        if(input.isConnected&&document.activeElement===input&&input.value===typed&&!list.hidden)suggest(input);
+      }).catch(()=>{if(input.isConnected&&!list.hidden)list.append(english()?' · Historical archive unavailable':' · 历史档案暂不可用');});
+    }
     const results=term?findDirectoryPlayers(pool,term):pool.sort((a,b)=>a.name.localeCompare(b.name));
     list.hidden=false;
     list.replaceChildren();
@@ -80,7 +114,7 @@ export function installComparisonSearch(players,choose,english){
         item.setAttribute('aria-selected','false');
         item.id=list.id+'-'+shown;
         item.dataset.person=p.id;
-        item.textContent=[p.name,p.pos,p.team].filter(Boolean).join(' · ');
+        item.textContent=[p.name,p.pos,p.team,p.status==='retired'?(english()?'Retired':'已退役'):null].filter(Boolean).join(' · ');
         fragment.append(item);
       }
       list.append(fragment);
@@ -114,5 +148,5 @@ export function installComparisonSearch(players,choose,english){
     else highlight(input,[...list.children].indexOf(current)+(event.key==='ArrowUp'?-1:1));
   });
 }
-export const eligibleForComparison=p=>p.currentOverall!=null&&p.status!=='prospect';
+export const eligibleForComparison=p=>p.status==='retired'||p.currentOverall!=null&&p.status!=='prospect';
 

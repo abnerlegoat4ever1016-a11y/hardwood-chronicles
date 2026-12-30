@@ -1,6 +1,7 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.56';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.56';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.57';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.57';
+import {hiddenCount57,hiddenShelf57} from './badges57.js?v=0.9.18.57';
 
 // One device-local challenge per timeline. Only the schedule and official box scores count.
 const regular=(w,g)=>(g.home===w.club||g.away===w.club)&&!g.playIn&&!g.series;
@@ -159,17 +160,17 @@ export function challenge(w,run,en,records=[]){
   const t=(zh,eng)=>en?eng:zh;
   const tally=scoreRun(w,run),last=records[0];
   const available=!!availableGames(w,'win').length;
-  if(!tally&&!last&&!available)return '';
+  const [hidden,hiddenTotal]=hiddenCount57(w);
   const badgeCount=new Set(records.filter(r=>r.success).map(r=>r.goal)).size;
   const info=tally?goalTitle(run.goal,en)+' · '+(run.player?run.name+' · ':'')+goalText(run,en):
     last?goalTitle(last.goal,en)+' · '+(last.success?t('已解锁','Unlocked'):t('未达成','Missed'))+' · '+goalText(last,en):
     t('球队与球员挑战','Team & Player Challenges');
   const status=tally?tally.results.length+' / '+run.ids.length+t(' 场',' games')+' · '+(tally.pending.length?t('等待技术统计','Awaiting box scores'):t('目标进度 ','Progress ')+progress(run,tally.value)):
     last?last.results.at(-1).date+' · '+(last.name??last.club)+' · '+t('实际 ','Result ')+last.value:
-    t('从下一场常规赛开始，完成目标收集成就。','Earn badges starting with your next regular-season game.');
+    t('隐藏成就自动记录，常规赛还可选择挑战。','Hidden badges unlock automatically. Choose extra challenges during the regular season.');
   return '<section class="card sprint sprint43" data-whole38><div class="challengeBar43"><div><h2>'+esc(info)+'</h2><small>'+esc(status)+'</small></div><div class="controls">'+
     (tally?btn(t('查看进度','View progress'),'challenge43','progress'):available?btn(t('选择挑战','Choose challenge'),'challenge43','choose','btn'):'')+
-    btn(t('成就 ','Badges ')+badgeCount+' / '+Object.keys(challenges).length,'challenge43','records')+
+    btn(t('成就 ','Badges ')+(badgeCount+hidden)+' / '+(Object.keys(challenges).length+hiddenTotal),'challenge43','records')+
     '</div></div>'+(tally?resultStrip(run,tally.results,en):'')+'</section>';
 }
 function choice44(w,goal,en,rules44,earned=false){
@@ -190,6 +191,7 @@ export function playerChoices44(w,p,en,records=[]){
 export function challengeSheet(w,book,mode,en){
   const t=(zh,eng)=>en?eng:zh;
   const wrap=content=>'<section class="challengeSheet43" data-raw>'+content+'</section>';
+  if(mode==='hidden57')return wrap(hiddenShelf57(w,en));
   if(mode==='records'){
     const history=book.records.map(r=>{
       const start=r.results[0].date,end=r.results.at(-1).date;
@@ -201,7 +203,10 @@ export function challengeSheet(w,book,mode,en){
         t(r.success?'已解锁':'未达成',r.success?'Unlocked':'Missed')+'<small>'+esc(recap)+'</small></summary>'+resultStrip(r,r.results,en)+
         '<label class="field">'+t('可复制战报','Copyable recap')+'<textarea readonly rows="2">'+esc('Hardwood Chronicles · '+recap+' · '+summary+' · '+report)+'</textarea></label></details>';
     }).join('');
-    return wrap('<h2>'+t('成就与挑战记录','Badges & Challenge History')+'</h2><p>'+t('仅保存在本设备的当前时间线，换季后仍可查看。','Saved across seasons on this device and timeline only.')+'</p>'+
+    return wrap('<h2>'+t('成就与挑战记录','Badges & Challenge History')+'</h2>'+
+      btn(t('隐藏成就 ','Hidden badges ')+hiddenCount57(w).join(' / ')+' ›','challenge43','hidden57','btn')+
+      btn(t('GOAT 入榜成就 ›','GOAT milestones ›'),'goatHonors58')+
+      '<p>'+t('隐藏成就随存档保存。下方挑战记录仅保存在本设备的当前时间线。','Hidden badges travel with this save. Challenges below are local to this device and timeline.')+'</p>'+
       (history||'<p>'+t('还没有完成的挑战。','No completed challenges yet.')+'</p>')+
       (!book.current&&availableGames(w,'win').length?btn(t('选择挑战','Choose challenge'),'challenge43','choose'):''));
   }

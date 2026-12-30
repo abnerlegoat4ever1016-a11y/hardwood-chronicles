@@ -1714,6 +1714,8 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 收到本队资质报价并保留匹配权|received a qualifying offer. The team retains matching rights
 赢得|won the
 宣布本赛季结束后退役|will retire after this season
+宣布下赛季将是告别赛季|announces a farewell season next year
+正式退役|officially retired
 总决赛 MVP|Finals MVP
 分区冠军|conference title
 常规赛结束，季后赛开打前已暂停。|Regular season complete. Simulation paused before the playoffs.

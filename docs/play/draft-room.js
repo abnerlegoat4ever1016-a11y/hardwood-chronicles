@@ -1,6 +1,6 @@
-import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.56';
-import {ageText} from './age41.js?v=0.9.18.56';
-import {isEnglish} from './locale.js?v=0.9.18.56';
+import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.57';
+import {ageText} from './age41.js?v=0.9.18.57';
+import {isEnglish} from './locale.js?v=0.9.18.57';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];

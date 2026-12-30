@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.56';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.56';
-import {isEnglish} from './locale.js?v=0.9.18.56';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.56';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.57';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.57';
+import {isEnglish} from './locale.js?v=0.9.18.57';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.57';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -219,9 +219,10 @@ export function ecosystem(w,data,edition=null){
     const sixth=key==='sixth'&&rows.some(x=>Number.isInteger(x.reserves));
     const headers=sixth?[cols[0],cols[1],isEnglish()?'GP · GS / Bench':'场次 · 首发 / 替补',
       isEnglish()?'Bench MPG / PPG':'替补分钟 / 得分',cols[3]]:cols;
-    return card(titles[key],rows.length?table(headers,rows.map(p=>row([labelPlayer(w,p.id),esc(team(p.team)),
+    const displayHeaders=key==='mvp'||key==='allNBA'?[...headers.slice(0,-1),key==='mvp'?(isEnglish()?'MVP score':'MVP 评选分'):(isEnglish()?'All-NBA score':'阵容分')]:headers;
+    return card(titles[key],rows.length?table(displayHeaders,rows.map(p=>row([labelPlayer(w,p.id),esc(team(p.team)),
       ...(sixth?[p.gp+' · '+p.starts+' / '+p.reserves,n(p.benchMPG,1)+' / '+n(p.benchPPG,1)+
-        (p.benchSample<p.reserves?' ('+p.benchSample+' GP)':'')]:[p.gp]),n(p.score,1)]))):'<p class="sub">比赛样本不足</p>');
+        (p.benchSample<p.reserves?' ('+p.benchSample+' GP)':'')]:[p.gp]),n(p.score,key==='mvp'||key==='allNBA'?2:1)]))):'<p class="sub">比赛样本不足</p>');
   }).join('');
   const weekly=card('周最佳',table(['周次','分区','球员','场次','PTS','AST','REB'],data.weekly.flatMap(week=>week.winners.map(p=>
     row([week.from,p.conf,labelPlayer(w,p.id),p.gp,p.pts,p.ast,p.reb])))));

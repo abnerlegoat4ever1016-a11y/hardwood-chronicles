@@ -1,7 +1,8 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.56';
-import {opening56} from './compare-history56.js?v=0.9.18.56';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.57';
+import {opening56} from './compare-history56.js?v=0.9.18.57';
 
-import {sumFields} from './stat-lines.js?v=0.9.18.56';
+import {historicalPlayer} from './player-search.js?v=0.9.18.57';
+import {sumFields} from './stat-lines.js?v=0.9.18.57';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});
@@ -12,11 +13,25 @@ const total=lines=>lines.reduce((sum,line)=>{
 const gameFields=w=>({year:w.year??2003,season:w.season,post:w.post});
 // The historical year denotes the start of the season. Keep this display-only
 // baseline separate from simulated rankings, awards, GOAT scoring and saves.
-const openingLine=values=>numbers(values&&Object.fromEntries(sumFields.map((key,i)=>[key,values[i]]))||{});
+// Distinguish an untracked column from a recorded zero. Preserve direct
+// rebounds for years before offensive and defensive splits were reported.
+const openingLine=values=>{
+  if(!values)return {gp:0};
+  const line=Object.fromEntries(sumFields.map((key,i)=>[key,values[i]]));
+  line.reb=values.length>sumFields.length?values.at(-1):
+    Number.isFinite(line.orb)&&Number.isFinite(line.drb)?line.orb+line.drb:null;
+  return line;
+};
+const comparisonTotal=lines=>{
+  const played=lines.filter(row=>row?.gp>0);
+  if(!played.length)return {gp:0};
+  return Object.fromEntries(keys.map(k=>[k,played.every(row=>Number.isFinite(row[k]))?
+    played.reduce((n,row)=>n+row[k],0):null]));
+};
 export function comparisonLedger(w,id){
   const years=new Map();
   const accolades=[];
-  const opening=Object.hasOwn(opening56,id)?opening56[id]:[];
+  const opening=Object.hasOwn(opening56,id)?opening56[id]:historicalPlayer(id)?.rows??[];
   for(const [year,teams,season,post,honors,postTeam] of opening){
     if(year>=2003)continue;
     years.set(year,{year,historical:true,teams,postTeam,season:openingLine(season),post:openingLine(post)});
@@ -26,11 +41,23 @@ export function comparisonLedger(w,id){
       accolades.push({year,award:tier?.[1]??name,tier:tier?+tier[2]:undefined,team:title?postTeam:teams.join(' / ')});
     }
   }
-  const simulated=careerLedger(w,id,true);
-  for(const row of simulated.rows)if(row.year>=2003&&!years.has(row.year))years.set(row.year,row);
+  const observed=line=>{
+    if(!line?.gp)return {gp:0};
+    const reb=line.reb??(Number.isFinite(line.orb)&&Number.isFinite(line.drb)?line.orb+line.drb:null);
+    return {...line,reb};
+  };
+  const current=gameFields(w);
+  const archive=w.history??[];
+  const simulated=w.phase==='leagueVote'||archive.some(h=>h.year===current.year)?archive:[...archive,current];
+  for(const source of simulated){
+    const year=source.year;
+    if(year<2003||years.has(year))continue;
+    const season=observed(source.season?.[id]),post=observed(source.post?.[id]);
+    if(season.gp||post.gp)years.set(year,{year,season,post,current:source===current&&w.phase!=='complete'});
+  }
   const rows=[...years.values()];
-  return {rows,totals:{season:total(rows.map(r=>r.season)),post:total(rows.map(r=>r.post))},
-    accolades:[...accolades,...simulated.accolades.filter(a=>a.year==null||a.year>=2003)]};
+  return {rows,totals:{season:comparisonTotal(rows.map(r=>r.season)),post:comparisonTotal(rows.map(r=>r.post))},
+    accolades:[...accolades,...(w.career?.accolades?.[id]??[]).filter(a=>a.year==null||a.year>=2003)]};
 }
 export function careerLedger(w,id,summaryOnly=false){
   const history=w.history??[];
