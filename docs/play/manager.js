@@ -1,6 +1,6 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.50';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.50';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.54';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.54';
 
 // One device-local challenge per timeline. Only the schedule and official box scores count.
 const regular=(w,g)=>(g.home===w.club||g.away===w.club)&&!g.playIn&&!g.series;
@@ -227,7 +227,7 @@ export function challengeSheet(w,book,mode,en){
     '<small>'+t('个人挑战仅计该球员为本队取得的数据，缺阵仍占场次。记录保存在本机当前时间线，不改变比赛或能力值。','Only stats for your team count. Missed games still use a slot. Challenges stay on this device and timeline and have no effect on ratings or results.')+'</small>');
 }
 export function simpleLink(id,page){
-  return page===id||['dashboard','roster','coaching','draft','game','standings','market','inbox','goat45','universes'].includes(id);
+  return page===id||['dashboard','roster','coaching','draft','game','standings','forecast','ratings','market','inbox','goat45','universes'].includes(id);
 }
 function badgeSettings(w,en){
   const t=(zh,eng)=>en?eng:zh;
@@ -334,4 +334,74 @@ export function openingReceipt(before,after){
   const ids=arrivals.filter(p=>signings.has(p.id)).map(p=>p.id);
   if(!ids.length)return null;
   return {year:before.year,club:before.club,from:old.length,to:now.length,ids};
+}
+
+// Keep hash routes stable. The main menu uses task groups, not a second router.
+const sections51=[
+  ['我的球队','My Team','M3 11l9-8 9 8v10h-6v-7H9v7H3z',[
+    ['dashboard','球队总览','Team Dashboard','首页 总览 home'],
+    ['roster','球队阵容','Roster','名单 队员 lineup'],
+    ['coaching','战术与轮换','Game Plan & Rotation','比赛策略 教练 防守 对位 分钟 tactics coaching minutes'],
+    ['training','训练场','Practice Facility','训练营 培养 training camp'],
+    ['injuries','伤病中心','Injury Report','缺席 injuries']
+  ]],
+  ['阵容运作','Front Office','M3 7h18l-4-4M21 17H3l4 4',[
+    ['trade','交易中心','Trade Center','报价 选秀权 签位 picks deals'],
+    ['market','自由市场','Free Agency','自由球员 签约 agents'],
+    ['draft','选秀与球探','Draft & Scouting','新秀 prospects'],
+    ['finance','合同及财政','Contracts & Salary Cap','工资帽 奢侈税 续约 finance payroll'],
+    ['dialogue','管理层对话','Conversations','简报 谈话 教练 经纪人 briefing staff dialogue']
+  ]],
+  ['比赛与排名','Games & Standings','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3m3 0h2',[
+    ['game','比赛中心','Game Center','赛程 日历 模拟 实况 全明星 calendar schedule sim'],
+    ['playoffs','季后赛','Playoffs','对阵图 bracket'],
+    ['standings','联盟排名','Standings','战绩 分区 rankings'],
+    ['forecast','战力预测榜','Power Rankings','争冠 战力 预测 战绩 教练自由市场 教练考核 预期 goals power rankings coach market']
+  ]],
+  ['球员与数据','Players & Stats','M4 20V10h3v10zm7 0V4h3v16zm7 0V7h3v13z',[
+    ['players','球员专栏','Player Directory','球员数据 热图 热区图 查找 搜索 profiles shot chart'],
+    ['compare','球员对比','Player Comparison','交锋 比较 compare matchup'],
+    ['ratings','能力值排名','Player Ratings','总评 能力值排行榜 ratings ranking overall ovr'],
+    ['stats','深度数据','League Leaders','统计 排行 stats'],
+    ['analytics','进阶数据','Advanced Stats','高阶 analytics'],
+    ['milestone-leaders','全联盟表现里程碑','Milestone Leaders','成就']
+  ]],
+  ['联盟动态','League & News','M4 4h16v16H4zM8 8h8M8 12h3m3 0h2M8 16h8',[
+    ['inbox','联盟消息','League Inbox','通知 事件 提醒 邮件 alerts events'],
+    ['ecosystem','联盟生态','League Trends','新闻 投票 全明星 news voting'],
+    ['history','赛季档案','Season Archive','赛季归档 过往赛季'],
+    ['archive','联盟历史','League History','记录 records']
+  ]],
+  ['生涯与存档','Careers & Saves','M5 4h14v5H5zM6 9v11h12V9m-8 4h4',[
+    ['goat45','GOAT 追逐','GOAT Chase','历史排名 王朝 dynasty'],
+    ['legacy','LeBron 生涯','LeBron’s Career','勒布朗 詹姆斯 James'],
+    ['universes','平行宇宙','Universes','新开局 新建宇宙 选择球队 存档 时间线 分支 回收站 读档 saves new game branches timelines']
+  ]]
+];
+
+export const sectionTitles=Object.fromEntries(sections51.flatMap(([, , ,routes])=>routes.map(([id,label])=>[id,label])));
+
+export function navigation51(page,simple,historyArchives,en){
+  let current='',sections='';
+  const choose=(zh,eng)=>en?eng:zh;
+  for(const [zh,eng,icon,routes] of sections51){
+    const items=routes.filter(([id])=>page===id||(id!=='milestone-leaders'&&(id!=='archive'||historyArchives)&&(!simple||simpleLink(id,page))));
+    if(!items.length)continue;
+    const active=items.some(([id])=>id===page);
+    const links=items.map(([id,label,name,aliases])=>{
+      const selected=id===page;
+      if(selected)current=choose(label,name);
+      return '<button type="button" class="nav'+(selected?' active':'')+'" data-action="nav" data-value="'+id+'"'+(selected?' aria-current="page"':'')+
+        ' data-find="'+esc([zh,eng,label,name,aliases].join(' ').toLowerCase())+'">'+esc(choose(label,name))+'</button>';
+    }).join('');
+    sections+='<details name="section51"'+(active?' open':'')+'><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg>'+
+      esc(choose(zh,eng))+'</summary><div>'+links+'</div></details>';
+  }
+  const find=choose('查找功能','Find a page');
+  const empty=simple?choose('没有匹配项。深度管理可查看更多功能。','No matches. Switch to Advanced for more pages.'):choose('未找到相关功能','No matching pages');
+  return '<button type="button" data-nav-toggle aria-controls="menu51" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>'+
+    choose('菜单','Menu')+'<span>'+esc(current)+'</span></button>'+
+    '<div id="menu51"><label class="find51"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>'+
+    '<input type="search" autocomplete="off" aria-label="'+find+'" placeholder="'+find+'"></label>'+
+    '<div class="sections51">'+sections+'<p role="status" hidden>'+empty+'</p></div></div>';
 }

@@ -1,5 +1,5 @@
-import {btn,card,esc} from './views.js?v=0.9.18.50';
-import {terms} from './frontoffice.js?v=0.9.18.50';
+import {btn,card,esc} from './views.js?v=0.9.18.54';
+import {terms} from './frontoffice.js?v=0.9.18.54';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
@@ -52,18 +52,19 @@ export function briefing(w,items=[]){
     return '<div class="listrow"><div><strong>'+esc(item.text)+'</strong>'+detail+'</div>'+action+'</div>';
   }).join(''));
 }
-export function dialogue(w,state,briefs=[]){
+export function dialogue(w,state,briefs=[],en=false){
   const pick=['player','agent'].includes(state.role);
   const people=pick?availablePlayers(w,state.role):[];
-  const transcript=state.turns.map(t=>'<div class="listrow"><div><strong>'+esc(t.speaker)+'</strong><p data-raw>'+esc(t.text)+'</p>'+
-    (t.mode?'<small>'+(t.mode==='provider'?'模型对话':'离线会谈')+(t.reason?' · '+esc(reasons[t.reason]??''):'')+
-      (t.date?' · '+esc(t.date):'')+'</small>':'')+'</div></div>').join('');
-  const form='<form id="dialogueForm"><div class="controls"><label>对话对象<select id="speakerRole" name="role">'+
+  const tr=(zh,english)=>en?english:zh;
+  const transcript=state.turns.map(t=>'<div class="line54'+(t.speaker==='老板'?' owner54':'')+'"><div><strong>'+esc(t.speaker)+'</strong>'+
+    (t.mode?'<small>'+(t.mode==='provider'?'模型对话':'离线会谈')+(reasons[t.reason]?' · '+esc(reasons[t.reason]):'')+
+      (t.date?' · '+esc(t.date):'')+'</small>':'')+'</div><p data-raw>'+esc(t.text)+'</p></div>').join('');
+  const speaker='<div class="who54"><label>对话对象<select form="dialogueForm" id="speakerRole" name="role">'+
     Object.entries(labels).map(([id,label])=>option(id,label,id===state.role)).join('')+'</select></label>'+
-    '<label>对话方式<select name="mode" id="dialogueMode">'+option('offline','本地规则（无需模型）',state.mode!=='configured')+
-    option('configured','使用已配置的模型',state.mode==='configured')+'</select></label>'+
-    (pick?'<label>球员<select id="speakerPerson" name="person">'+people.map(p=>option(p.id,p.name,p.id===state.person)).join('')+'</select></label>':'')+
-    '</div><label class="field">消息<textarea placeholder="输入消息，回车发送，Shift + 回车换行" name="message" maxlength="650" rows="2" required></textarea></label>'+
+    (pick?'<label>球员<select form="dialogueForm" id="speakerPerson" name="person">'+people.map(p=>option(p.id,p.name,p.id===state.person)).join('')+'</select></label>':'')+
+    '<label>对话方式<select form="dialogueForm" name="mode" id="dialogueMode">'+option('offline','本地规则（无需模型）',state.mode!=='configured')+
+    option('configured','使用已配置的模型',state.mode==='configured')+'</select></label></div>';
+  const form='<form id="dialogueForm"><textarea aria-label="'+tr('消息','Message')+'" placeholder="'+tr('也可以直接输入消息，回车发送','Or type a message and press Enter')+'" name="message" maxlength="650" rows="2" required></textarea>'+
     '<button class="btn" '+(pick&&!people.length?'disabled':'')+'>发送</button></form>';
   const v=state.proposal;
   const proposal=v?card('待确认决定','<strong>'+esc(v.title)+'</strong><p>'+esc(v.detail)+'</p><div class="controls">'+
@@ -85,10 +86,26 @@ export function dialogue(w,state,briefs=[]){
     examples[state.role]='本地会谈无需模型或外部接口。支持点名、追问近况、体力和训练。执行决定仍需确认。';
   }
   const news=briefing(w,briefs)||card('管理简报','<p class="sub">暂无待处理事项。</p>');
+  const englishPrompts={
+    coach:[['Training','How do training and workload differ?'],['Roles','How should we stagger two playmakers?'],['Schedule','Who do we play next?']],
+    gm:[['Roster','How many players are on our roster?'],['Cap space','How much cap room is left?'],['Needs','Where could we improve?']],
+    player:[['Minutes','Are you happy with your minutes?'],['Stats','How are you playing this year?']],
+    agent:[['Contract','What contract terms are you looking for?']],league:[['Vote','What is on the ballot?']]
+  };
+  const quick=(en?englishPrompts:prompts)[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('');
+  const menu=state.mode!=='configured'&&!state.proposal&&state.menu54;
+  const follow=menu&&!state.restart54&&menu.next.length>0;
+  const choices=menu?'<div class="choices54" data-raw><div class="label54"><b>'+
+    (follow?tr('继续追问','Follow up'):tr('情景会谈','Conversation starters'))+'</b>'+
+    (menu.next.length?btn(follow?tr('换个话题','Change topic'):tr('回到追问','Back to follow-ups'),'restart54','','link'):'')+
+    '</div><div class="options54">'+(follow?menu.next:menu.roots).map(opt=>btn(en?opt.en:opt.zh,'scene54',opt.id)).join('')+'</div></div>':'';
+  const extras=menu?'<details class="quick54"><summary>'+tr('更多提问','More prompts')+'</summary><div class="controls">'+quick+'</div></details>':
+    '<div class="controls">'+quick+'</div>';
   return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub" data-hint>本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
     '<div class="front-office39"><div class="chat39">'+
-    card('会谈',(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
-      '<div class="dialogue-transcript">'+transcript+'</div>'+form+'<div class="controls">'+prompts[state.role].map(([label,text])=>btn(label,'dialoguePrompt',text)).join('')+'</div><p class="sub" data-hint>'+esc(examples[state.role])+'</p>')+proposal+commitments+
+    card('会谈',speaker+(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
+      '<div class="dialogue-transcript" role="log" aria-live="polite">'+transcript+'</div>'+choices+form+extras+
+      (!menu&&!en?'<p class="sub" data-hint>'+esc(examples[state.role])+'</p>':''))+proposal+commitments+
       '</div><div class="briefing39">'+news+'</div></div>';
 }
 export function providerForm(s){

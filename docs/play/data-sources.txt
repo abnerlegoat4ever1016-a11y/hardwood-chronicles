@@ -143,4 +143,4 @@ The opening calibration keeps the 2003-06-25 evidence cutoff. LeBron James uses 
 
 ## 0.9.18.47 的历史估计
 
-NBA/BAA 数据截点为 2003 年总决赛。赛季和球队数据来自 [NBA、ABA、BAA 统计](https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats)，总决赛逐场数据来自 [Historical NBA Data and Player Box Scores](https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores)。缺奖年份只估计模型份额，不记作官方获奖。历史估计只用于游戏内的跨时代比较。
+NBA/BAA 数据截点为 2003 年总决赛。赛季和球队数据来自 [NBA、ABA、BAA 统计](https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats)，总决赛逐场数据来自 [Historical NBA Data and Player Box Scores](https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores)。缺奖年份只估计模型份额，不记作官方获奖。[计算和限制见说明](../../audit/lab47/GOAT公式.md)。

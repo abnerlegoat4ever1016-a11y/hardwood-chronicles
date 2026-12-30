@@ -144,7 +144,7 @@ export function createPager(main,english) {
     return {top:Math.round(r.top-y),bottom:Math.round(r.bottom-y)};
   };
   function measure(){
-    if(section==='goat45'||!area?.isConnected||!area.clientHeight)return;
+    if(section==='goat45'||section==='forecast'||!area?.isConnected||!area.clientHeight)return;
     for(const {el} of panelBounds)el.style.removeProperty('clip-path');
     panelBounds.length=0;
     const adaptive=!['legacy','playoffs'].includes(section);
@@ -160,7 +160,7 @@ export function createPager(main,english) {
     const hidden=el=>el.closest('details:not([open])>:not(summary),[hidden],'+localScroll);
     let H=sizePaper();
     rowPage=null;
-    if(adaptive&&section!=='stats'&&paper.getBoundingClientRect().height<=H+.5&&
+    if(adaptive&&section!=='stats'&&!record.leaders?.total&&paper.getBoundingClientRect().height<=H+.5&&
       ![...paper.querySelectorAll('.tablewrap,.table-wrap')].some(e=>!hidden(e)&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)){
       // Fixed desks already fit. Do not measure every cell or re-create an unused pager.
       pages=[{from:0,to:H}];record.at=0;lastTop=0;
@@ -179,7 +179,7 @@ export function createPager(main,english) {
     }
     const grid=paper.querySelector('.league-ranking');
     rowPage=null;
-    if(section==='stats'&&record.tab==='league'&&grid&&record.leaders?.total){
+    if((section==='ratings'||section==='stats'&&record.tab==='league')&&grid&&record.leaders?.total){
       const tbody=grid.querySelector('tbody');
       const h=tbody.rows[0]?.getBoundingClientRect().height;
       // Player names can make the horizontal scrollbar appear on one page
@@ -313,7 +313,7 @@ export function createPager(main,english) {
     main.dataset.route=name;
     if(toolbar.childElementCount)(heading??main).append(toolbar);
     main.append(area,strip);
-    if(name==='goat45'){strip.hidden=true;pages=[];record=null;rowPage=null;return;}
+    if(name==='goat45'||name==='forecast'){strip.hidden=true;pages=[];record=null;rowPage=null;return;}
     if(available.length){
       const active=available.find(([id])=>record.tab===id);
       if(!active)reset();

@@ -1,0 +1,34 @@
+/* Share of team output and raw continuity use separate columns. */
+body:has([data-hint-anchor=formula54] > .rule-hint[aria-expanded=true]) > .rule-bubble{
+  width:min(490px,calc(100vw - 20px));font-size:14px;line-height:1.65;scrollbar-width:thin
+}
+body:has([data-hint-anchor=formula54] > .rule-hint[aria-expanded=true]) > .rule-bubble p:first-child{color:#ffe5a6;font-weight:650}
+.g45dyn{grid-template-columns:repeat(auto-fit,minmax(min(342px,100%),1fr))}
+.g45dyn article{min-width:0;background:color-mix(in srgb,var(--wash) 32%,var(--panel));padding:clamp(10px,1.5cqw,17px)}
+.g45dyn .g45bar span,.g45dyn .g45bar b,.g45dyn .shares54 span{overflow-wrap:anywhere}
+.g45dyn .g45bar b{min-width:4.2ch;text-align:right}
+.g45dyn .g45bar.shares54{font-size:13px;color:var(--navy);margin:0;padding-block:4px}
+.g45dyn .g45bar.shares54 span:nth-child(2){color:var(--muted)}
+.g45dyn .title54[open] > summary{font-weight:700;color:var(--wine-deep)}
+.g45dyn .shares54{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(5em,auto) minmax(5em,auto);
+  align-items:center;gap:4px;text-align:right;padding:6px 0;line-height:1.35;font-size:13px
+}
+.g45dyn div.shares54{margin-top:10px;color:var(--muted);font-size:12px}
+.g45dyn header + div.shares54{margin-top:3px}
+.g45dyn .shares54 span:first-child{text-align:left}
+.g45dyn .link54{padding:0;margin:0;border-top:1px solid var(--line)}
+.g45dyn .link54:first-of-type{margin-top:0}
+.g45dyn .link54 summary{list-style:none}
+.g45dyn .link54 summary::-webkit-details-marker{display:none}
+.g45dyn .link54 summary span::before{content:'▸';display:inline-block;margin-right:5px;color:var(--muted)}
+.g45dyn .link54[open] summary span::before{transform:rotate(90deg)}
+.g45dyn .link54 summary:is(:hover,:focus-visible),.g45dyn .link54[open] summary{color:var(--wine-deep)}
+.g45dyn .link54 summary b:last-child{font-weight:550}
+.g45dyn .link54 p,.g45bio .credit54 p{font-size:13px;line-height:1.6;margin:3px 0 7px;overflow-wrap:anywhere}
+.g45bio .credit54 summary{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .g45 .g45scroll{padding:8px}
+ .g45dyn .link54 summary{min-height:36px}
+ .g45dyn .shares54{font-size:12px}
+}

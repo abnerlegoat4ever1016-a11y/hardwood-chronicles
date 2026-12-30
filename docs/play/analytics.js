@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.50';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.50';
-import {isEnglish} from './locale.js?v=0.9.18.50';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.50';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.54';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.54';
+import {isEnglish} from './locale.js?v=0.9.18.54';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.54';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -31,7 +31,7 @@ export function dashboard(w,state){
     select('sort','排序依据',visible,sort)+select('dir','顺序',[['desc','降序'],['asc','升序']],state.dir)+
     '<button class="btn">应用筛选</button></form>';
   if(!advanced||advanced.error)return wrap(controls+'<p>'+esc(advanced?.error??'正在读取进阶数据…')+'</p>');
-  const note='<p class="sub">管理层统计 · '+advanced.coverage.tracked+' 场有回合记录 / '+advanced.coverage.games+
+  const note='<p class="sub" data-hint-anchor="analyticsScope">管理层统计 · '+advanced.coverage.tracked+' 场有回合记录 / '+advanced.coverage.games+
     ' 场 · '+advanced.coverage.skipped+' 场缺少有效球队归属。</p>';
   let content;
   if(mode==='teams'){
@@ -47,7 +47,7 @@ export function dashboard(w,state){
     else {
       const headers=['分钟','进攻回合','防守回合','ORTG','DRTG','Net'];
       const values=r=>[n(r.seconds/60,1),r.off,r.def,n(r.ortg,1),n(r.drtg,1),n(r.net,1)];
-      content='<p class="sub">'+l.covered+' 场有回合记录。在场与离场对照使用可确认名单的比赛。少量回合的效率波动较大。</p>'+
+      content='<p class="sub">'+l.covered+' 场有回合记录。</p><p class="sub" data-hint="analyticsScope">在场与离场对照使用可确认名单的比赛。少量回合的效率波动较大。</p>'+
         btn('导出阵容时间段记录','exportStints')+
         table(['阵容',...headers],Object.entries(l.units).sort(([,a],[,b])=>b.seconds-a.seconds).map(([ids,r])=>
           row([ids.split(',').map(id=>name(w,id)).join(' / '),...values(r)])))+
@@ -57,7 +57,7 @@ export function dashboard(w,state){
   }else{
     const people=Object.entries(advanced.players).filter(([,r])=>!state.team||r.teams.includes(state.team));
     const value=(r,key)=>r[key];
-    content='<p class="sub" data-hint>场均正负值需要完整的在场记录，记录不全时显示 —。累计不足 10 分钟或估算进攻回合少于 20 时，暂不显示 BPM、OBPM、DBPM、VORP、WS 和 WS/48。PER 等指标为模拟估算。按球队筛选会包含曾为该队出场的球员，统计仍涵盖所选赛季和阶段的所有球队。</p>'+
+    content='<p class="sub" data-hint="analyticsScope">场均正负值需要完整的在场记录，记录不全时显示 —。累计不足 10 分钟或估算进攻回合少于 20 时，暂不显示 BPM、OBPM、DBPM、VORP、WS 和 WS/48。PER 等指标为模拟估算。按球队筛选会包含曾为该队出场的球员，统计仍涵盖所选赛季和阶段的所有球队。</p>'+
       table(['球员','球队','场次','分钟',...leagueFields.map(([,l])=>l)],sorted(people,sort,state.dir,value).map(([id,r])=>
         row([labelPlayer(w,id),r.teams.map(t=>esc(team(t))).join(' / '),r.gp,n(r.minutes,1),...leagueFields.map(([k])=>n(r[k]))])));
   }

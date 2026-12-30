@@ -1,6 +1,6 @@
-import {isEnglish} from './locale.js?v=0.9.18.50';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.50';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.50';
+import {isEnglish} from './locale.js?v=0.9.18.54';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.54';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.54';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';

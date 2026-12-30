@@ -1,4 +1,4 @@
-import {esc,btn,money,player} from './views.js?v=0.9.18.50';
+import {esc,btn,money,player} from './views.js?v=0.9.18.54';
 
 const labels=t=>({
   assistant:t('助理教练','Assistant coach'),advisor:t('球队建议师','Team advisor'),
@@ -30,7 +30,7 @@ function briefing(w,k,t){
     attack:t('场均得分落后更明显，优先检查球权分配。','Scoring is the bigger gap. Review shot distribution first.'),
     defense:t('场均失分偏多，先检查主力对位和替补护框。','Points allowed are the bigger concern. Review matchups and bench rim protection.')
   };
-  let html='<div class="meta44"><b>'+esc(a.name)+' · '+t('球队建议师','Team advisor')+'</b><span>'+esc(w.date)+'</span>'+
+  let html='<div class="meta44"><b data-hint-anchor="advice52">'+esc(a.name)+' · '+t('球队建议师','Team advisor')+'</b><span>'+esc(w.date)+'</span>'+
     link(k,'advisor',t('更换建议师','Change advisor'))+'</div>';
   html+=he('analysis',t('常规赛 · ','Regular season · ')+s.games+t(' 场',' games'))+
     '<div>'+t('场均得分','PPG')+' '+line(s.offense)+'　'+t('场均失分','Opp. PPG')+' '+line(s.allowed)+'　'+
@@ -59,7 +59,7 @@ function briefing(w,k,t){
       t(' 人，含可能带选项的合同',' players, options may apply')+'</div>'+
       f.review.map(x=>'<div>'+member(x.id)+'　'+cash(x.salary)+'</div>').join('')+'</section>';
   }
-  return html+'<p class="note44">'+t('各项能力独立决定报告深度。70 分起增加个人数据和合同追踪，82 分起扩大名单。建议仅供决策参考。','Each skill controls report depth. Ratings of 70 unlock deeper player and contract coverage, and 82 expand the watchlist. Advice never executes transactions.')+'</p>';
+  return html+'<p class="note44" data-hint="advice52">'+t('各项能力独立决定报告深度。70 分起增加个人数据和合同追踪，82 分起扩大名单。建议仅供决策参考。','Each skill controls report depth. Ratings of 70 unlock deeper player and contract coverage, and 82 expand the watchlist. Advice never executes transactions.')+'</p>';
 }
 
 export function staffPanel45(w,k,tab,choice,t){

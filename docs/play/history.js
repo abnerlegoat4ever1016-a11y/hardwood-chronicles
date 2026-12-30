@@ -1,5 +1,5 @@
-import {btn,esc,player} from './views.js?v=0.9.18.50';
-import {ageText} from './age41.js?v=0.9.18.50';
+import {btn,esc,player} from './views.js?v=0.9.18.54';
+import {ageText} from './age41.js?v=0.9.18.54';
 
 const phases={regular:['Regular season','常规赛'],playoffs:['Playoffs','季后赛'],playIn:['Play-in','附加赛']};
 const honors={mvp:['MVP','最有价值球员'],fmvp:['Finals MVP','总决赛 MVP'],dpoy:['DPOY','最佳防守球员'],roy:['ROY','最佳新秀'],mip:['Most Improved','进步最快球员'],sixth:['Sixth Man','最佳第六人'],coach:['Coach of the Year','年度最佳教练'],allNBA:['All-NBA','最佳阵容'],allDefense:['All-Defensive','最佳防守阵容'],allRookie:['All-Rookie','最佳新秀阵容'],allStar:['All-Star','全明星'],allStarMvp:['All-Star MVP','全明星 MVP'],champion:['Championships','总冠军']};
@@ -29,6 +29,15 @@ export function resolvePerson(players,label){
   return names(players).find(p=>p.value.toLowerCase()===label.toLowerCase())?.id;
 }
 const statValue=(key,value)=>percent.has(key)?Number.isFinite(value)?fmt(value*100,1)+'%':'—':key==='sec'?fmt(value==null?null:value/60,1):fmt(value);
+// Compare numbers, never locale-formatted strings. A tie at the precision
+// visible on the page should not look like a win for either player.
+const perGame=value=>fmt(value,1);
+const shootingPct=value=>statValue('fg',value);
+function rivalryValue(value,other,format,lowerWins=false,display=format(value)){
+  if(!Number.isFinite(value)||!Number.isFinite(other)||format(value)===format(other))return display;
+  const leads=lowerWins?value<other:value>other;
+  return leads?'<span class="rivalry-lead52">'+display+'</span>':display;
+}
 const edition=y=>y==null?'—':y+'–'+String(y+1).slice(-2);
 const table=(headers,rows)=>'<div class="table-wrap"><table><thead><tr>'+headers.map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 
@@ -86,14 +95,23 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
       return [esc(label(honors[a.key])),content,esc(a.date??(a.status==='pending'?a.scheduled:null)??'—')];
     }));
   };
-  const defended=(g,i)=>g.matchups?.[i]==null?'—':g.matchups[i]===0?tr('No attempts','无出手'):
-    (g.matchupMakes?.[i]??'—')+' / '+g.matchups[i];
-  const pairLabel=(a,b)=>(w.players[a]?.name??a)+tr(' guarding ',' 防守 ')+(w.players[b]?.name??b);
+  // The archive indexes shots by shooter, even when the two players swap sides.
+  const defended=(g,i)=>{
+    const attempts=g.matchups?.[i];
+    if(attempts==null)return '—';
+    if(!attempts)return tr('No attempts','无出手');
+    const ratio=j=>g.matchups[j]>0&&Number.isFinite(g.matchupMakes?.[j])?g.matchupMakes[j]/g.matchups[j]:null;
+    return rivalryValue(ratio(i),ratio(1-i),shootingPct,false,(g.matchupMakes?.[i]??'—')+' / '+attempts);
+  };
+  const pairLabel=i=>{
+    const a=i?q.rival:q.player,b=i?q.player:q.rival;
+    return (w.players[a]?.name??a)+tr(' guarded by ',' 出手 · ')+(w.players[b]?.name??b)+tr('',' 防守');
+  };
   const games=(r,head=false)=>{
     const rows=r.rows.map(g=>[edition(g.year),esc(g.date),esc(label(phases[g.phase]))+(g.round?' · '+fmt(g.round):''),team(g.away,g.year),team(g.home,g.year),
       btn(g.ascore+'–'+g.hscore,'box',g.game,'name'),...(head?[g.overlap==null?'—':fmt(g.overlap/60,1),defended(g,0),defended(g,1)]:[])]);
     return (rows.length?table([tr('Season','赛季'),tr('Date','日期'),tr('Phase','赛事'),tr('Away','客场'),tr('Home','主场'),tr('Score and box score','比分与技术统计'),
-      ...(head?[tr('Shared court MIN','同场分钟'),pairLabel(q.rival,q.player),pairLabel(q.player,q.rival)]:[])],rows):'<p>'+esc(none)+'</p>')+pager(r);
+      ...(head?[tr('Shared court MIN','同场分钟'),w.players[q.player]?.name??q.player,w.players[q.rival]?.name??q.rival]:[])],rows):'<p>'+esc(none)+'</p>')+pager(r);
   };
   const rivalry=r=>{
     const played=Object.keys(r.byPhase).filter(k=>r.byPhase[k]?.gp);
@@ -102,26 +120,24 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
     const direct=r.direct;
     const guarded=direct?.games?'<div class="direct39" data-raw>'+[0,1].map(i=>{
       const total=direct.attempts[i];
-      const pair=pairLabel(i?q.player:q.rival,i?q.rival:q.player);
-      return '<div><span>'+esc(pair)+'</span><strong>'+statValue('fg',direct.fg[i])+'</strong><small>'+
+      const pct=j=>direct.attempts[j]>0?direct.fg[j]:null;
+      return '<div><span>'+esc(pairLabel(i))+'</span><strong>'+rivalryValue(pct(i),pct(1-i),shootingPct)+'</strong><small>'+
         (total?direct.makes[i]+' / '+total:tr('No attempts','无出手'))+'</small></div>';
     }).join('')+'</div>':'<p class="empty">'+tr('No defensive matchup data on record.','暂无直接对位记录。')+'</p>';
     const lines=splits.flatMap(([key,group])=>['a','b'].map((side,i)=>{
-      const line=group?.[side];
-      const other=group[i?'a':'b'];
-      const rate=k=>{
-        const show=x=>Number.isFinite(x)?fmt(x/(k==='sec'?60:1),1):'—';
-        const a=show(line?.average[k]),b=show(other?.average[k]);
-        return Number(a)<Number(b)?'<span class="lower-average">'+a+'</span>':a;
-      };
-      return [esc(key?label(phases[key]):all),person(i?q.rival:q.player),fmt(group?.gp??0),fmt((i?group?.losses:group?.wins)??0),fmt((i?group?.wins:group?.losses)??0),
-        group?.gp?fmt(100*(i?1-group.winPct:group.winPct),1)+'%':'—',...['pts','reb','ast','stl','blk','tov','sec'].map(k=>line?
-          rate(k):'—'),...['fg','threePct','ft','ts'].map(k=>statValue(k,line?.[k]))];
+      const line=group[side],other=group[i?'a':'b'];
+      const wins=i?group.losses:group.wins,losses=i?group.wins:group.losses;
+      const rate=n=>group.gp>0&&Number.isFinite(n)?n/group.gp:null;
+      return [esc(key?label(phases[key]):all),person(i?q.rival:q.player),fmt(group.gp),
+        rivalryValue(wins,losses,fmt),rivalryValue(losses,wins,fmt,true),rivalryValue(rate(wins),rate(losses),shootingPct),
+        ...['pts','reb','ast','stl','blk','tov'].map(k=>rivalryValue(line?.average?.[k],other?.average?.[k],perGame,k==='tov')),
+        statValue('sec',line?.average?.sec),
+        ...['fg','threePct','ft','ts'].map(k=>rivalryValue(line?.[k],other?.[k],shootingPct))];
     }));
-    return '<p class="sub">'+tr('Per game. Red indicates the lower average, including turnovers. Direct matchups show makes / attempts by the guarded player. A dash means unavailable.','计数项按场均显示，红色表示数值较低（含失误）。下方按防守人列出对方投中 / 出手，仅统计有明确对位的投篮。— 表示缺少记录。')+'</p>'+
+    return '<p class="sub" data-hint="rivalry52">'+tr('Red marks the better result in each split. Fewer losses and turnovers are better. Minutes, ties and missing stats stay neutral. Matchups show the shooter’s makes / attempts, with the higher FG% in red.','各组内红色表示占优。负场和场均失误越少越好。分钟、持平及缺少数据的项目不标红。直接对位按出手人列出命中数 / 出手数，命中率更高的一方标红。')+'</p>'+
       table([tr('Phase','赛事'),tr('Player','球员'),'GP','W','L','W%',...['pts','reb','ast','stl','blk','tov','sec','fg','threePct','ft','ts'].map(k=>label(stats[k]))],lines)+
-      '<h3>'+tr('FG% vs. primary defender','直接对位下的总命中率')+' <small>'+tr('Games tracked','有记录场次')+' '+(direct?.games??0)+' / '+r.total+'</small></h3>'+guarded+
-      (r.series.length?'<h3>'+tr('Playoff series','季后赛系列赛')+'</h3>'+series(r.series):'')+'<h3>'+tr('Qualifying games','交锋比赛')+'</h3>'+games(r,true);
+      '<h3>'+tr('Head-to-head FG%','直接对位下的总命中率')+' <small>'+tr('Games tracked','有记录场次')+' '+(direct?.games??0)+' / '+r.total+'</small></h3>'+guarded+
+      (r.series.length?'<h3>'+tr('Playoff series','季后赛系列赛')+'</h3>'+series(r.series):'')+'<h3>'+tr('Qualifying games · Head-to-head FGM / FGA','交锋比赛 · 直接对位命中数 / 出手数')+'</h3>'+games(r,true);
   };
   const records=r=>{
     const metric=q.metric,award=Object.hasOwn(honors,metric);
@@ -190,9 +206,13 @@ export function historyPage(w,id,tab,q,result,english,careerEnabled=false){
       return [esc(label(stats[k])),published?person(published.id)+' '+fmt(published.value,1):'—',rows.map(r=>person(r.id)+' '+fmt(r.total)).join(' / ')];
     }))+'</div>',games,rivalry,records,career};
   const csv=tab==='games'&&result?.total?'<a class="alt" href="#archive" data-web-csv="history/games.csv?'+esc(new URLSearchParams({id,...q}))+'">'+tr('Export matching games as CSV','导出结果 CSV')+'</a>':'';
+  const highlightLegend=tab==='rivalry'&&result?.total?'<span class="sub" data-hint-anchor="rivalry52">'+tr('Stat highlights','标红规则')+'</span>':'';
   const ready=tab!=='rivalry'||q.player&&q.rival;
+  const reading=tab==='rivalry'?
+    tr('Checking head-to-head records… The first lookup may take longer. You can switch tabs while it runs.','正在核对交锋记录… 初次整理比赛档案可能较慢，等待期间可切换栏目。'):
+    tr('Loading archive…','正在读取档案…');
   return '<h1>'+tr('League history','联盟历史')+'</h1><div class="controls">'+Object.entries(title).map(([key,s])=>btn(s,'historyTab',key,key===tab?'btn':'alt')).join('')+
     '</div><section class="card"><h2>'+title[tab]+'</h2><form id="historyForm" class="controls">'+filters[tab]+playerList+
-    '<button type="submit" class="btn">'+tr('Apply','应用')+'</button>'+csv+'</form><div id="historyResults" aria-live="polite">'+
-    (!ready?'<p>'+tr('Choose two players to compare.','选择两位球员。')+'</p>':result?.error?'<p role="alert">'+esc(result.error)+'</p>':result?pages[tab](result):'<p>'+tr('Loading archive…','正在读取档案…')+'</p>')+'</div></section>';
+    '<button type="submit" class="btn">'+tr('Apply','应用')+'</button>'+csv+highlightLegend+'</form><div id="historyResults" aria-live="polite">'+
+    (!ready?'<p>'+tr('Choose two players to compare.','选择两位球员。')+'</p>':result?.error?'<p role="alert">'+esc(result.error)+'</p>':result?pages[tab](result):'<p class="sub" role="status" data-raw>'+reading+'</p>')+'</div></section>';
 }

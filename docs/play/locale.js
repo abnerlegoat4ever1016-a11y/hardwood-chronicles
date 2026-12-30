@@ -1511,6 +1511,7 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 功能类型|Archetype
 经纪人报价|Asking price
 估算市值|Estimated market value
+签约吸引力|Signing appeal
 估算能力|Estimated OVR
 潜力区间中点|Potential midpoint
 上季得分|Last season PPG

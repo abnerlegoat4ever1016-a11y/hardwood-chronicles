@@ -1,5 +1,5 @@
-import {esc} from './views.js?v=0.9.18.50';
-import {portraits} from './portrait-credits.js?v=0.9.18.50';
+import {esc} from './views.js?v=0.9.18.54';
+import {portraits} from './portrait-credits.js?v=0.9.18.54';
 
 const columns=en=>en?['Honors','Peak','Impact','Longevity','Titles','Continuity']:['荣誉','巅峰高度','高阶表现','持续性','冠军贡献','王朝延续'];
 const labels=en=>en?['MVP','Finals MVP','Defensive Player of the Year','Rookie of the Year','Sixth Man','Most Improved','All-NBA 1st','All-NBA 2nd','All-NBA 3rd','All-Defense 1st','All-Defense 2nd','All-Rookie 1st','All-Rookie 2nd','All-Star','Scoring champion']:['MVP','总决赛 MVP','最佳防守球员','最佳新秀','最佳第六人','最快进步','最佳一阵','最佳二阵','最佳三阵','防守一阵','防守二阵','新秀一阵','新秀二阵','全明星','得分王'];
@@ -24,14 +24,39 @@ function board(d,tab,en,players){
  '<td><strong>'+f(p.score)+'</strong></td>'+p.parts.map((v,i)=>'<td title="'+names[i]+'">'+f(v)+'</td>').join('')+
  '<td>'+(p.opening?p.opening.rank===p.rank?'—':p.opening.rank>p.rank?'↑ '+(p.opening.rank-p.rank):'↓ '+(p.rank-p.opening.rank):en?'New':'新入榜')+'</td></tr>').join('')+'</tbody></table><p class="g45empty" hidden>'+(en?'No matches':'没有匹配球员')+'</p></div>';
 }
+// A raw continuity link connects two title runs. Never round a small
+// positive link into the same label as a missing or ineligible one.
+const raw=n=>n>0&&n<.005?'<0.01':f(n);
+const fine=n=>n>0&&n<.00005?'<0.00005':n.toFixed(4);
+const regRelative=(y,x)=>x?.reg>0&&y.regLead>0?x.reg/y.regLead:0;
+function titleLink(y,x,prev,en){
+ const t=(zh,eng)=>en?eng:zh;
+ if(!prev)return [t('首冠','First'),t('王朝首冠计入冠军贡献。从下一冠起才计算延续。','The first title counts toward championship credit. Continuity starts with the next title.')];
+ const other=prev.parts.find(p=>p.id===x.id);
+ if(!y.postWeight||!prev.postWeight)return [t('缺档','N/A'),t('两季中缺少一季的季后赛记录，无法计入延续。','Continuity needs postseason data for both titles.')];
+ if(!other)return [t('无衔接','No link'),t('上一冠没有该球员的季后赛产出记录。','No playoff production recorded for this player on the previous title run.')];
+ const a=regRelative(prev,other),b=regRelative(y,x);
+ if(!a||!b)return [t('无衔接','No link'),t('缺少连续两次夺冠的常规赛贡献。','Regular-season contributions are needed for both title seasons.')];
+ const factor=Math.sqrt((prev.field??1)*(y.field??1));
+ const desc=t('常规赛产出与各季队内第一相比','Regular-season production relative to each team leader')+
+   ' · '+yr(prev.year)+' '+pct(a)+' / '+yr(y.year)+' '+pct(b)+t('。取较低值的三次方，再乘竞争系数。','. Cube the lower share and apply the league-size factor.')+
+   ' '+Math.min(a,b).toFixed(4)+'³ × '+factor.toFixed(3)+' ≈ '+fine(x.link);
+ return [x.link>=.005?'+'+raw(x.link):raw(x.link),desc];
+}
 function eras(d,en){
- const t=(a,b)=>en?b:a;
- return '<div class="g45scroll" data-local39><p>'+t('同一支球队在连续六季内至少三冠，重叠且共享冠军的窗口合并。按王朝延续原分 D 排序。展开单季可看夺冠产出份额和本次延续原分。','Three titles within six seasons. Windows sharing a title merge. Ranked by continuity (D). Expand a year to see production shares and continuity.')+'</p><div class="g45dyn">'+d.eras.slice().reverse().map(e=>{
- const totals={};for(const y of e.titles)for(const x of y.parts){const r=totals[x.id]??={name:x.name,value:0};r.value+=x.link}
+ const t=(zh,eng)=>en?eng:zh;
+ return '<div class="g45scroll" data-local39><div class="g45dyn">'+d.eras.slice().reverse().map(e=>{
+ const totals={};for(const y of e.titles)for(const x of y.parts){const r=totals[x.id]??={name:x.name,value:0,runs:0};r.value+=x.link;r.runs++}
  return '<article><header><b>'+esc(e.titles[0].team)+'</b> '+e.start+' – '+e.end+'<strong>'+e.titles.length+t(' 冠',' titles')+'</strong></header>'+
- '<small>'+t('王朝延续 · 前三','Continuity · Top three')+'</small>'+
- Object.values(totals).sort((a,b)=>b.value-a.value).slice(0,3).map(x=>'<div class="g45bar"><span>'+esc(x.name)+'</span><meter min="0" max="'+(e.titles.length-1)+'" value="'+x.value+'"></meter><b>'+'D '+f(x.value)+'</b></div>').join('')+
- e.titles.map(y=>'<details><summary>'+yr(y.year)+' · '+esc(y.team)+'</summary><p>'+(y.postWeight?t('季后赛产出占比','Playoff production shares'):t('常规赛替代 · 无延续加分','Regular-season proxy · No continuity credit'))+'</p>'+y.parts.map(x=>'<div class="g45split"><span>'+esc(x.name)+'</span><b>'+pct(x.part)+'　D +'+f(x.link)+'</b></div>').join('')+'</details>').join('')+'</article>';
+ '<div class="shares54"><span>'+t('延续贡献前三','Continuity leaders')+'</span><span>'+t('参与夺冠','Title runs')+'</span><span>'+t('延续原分','Raw credit')+'</span></div>'+
+ Object.values(totals).sort((a,b)=>b.value-a.value).slice(0,3).map(x=>'<div class="g45bar shares54"><span>'+esc(x.name)+'</span><span>'+x.runs+' / '+e.titles.length+'</span><b>'+esc(raw(x.value))+'</b></div>').join('')+
+ e.titles.map((y,i)=>'<details class="title54"><summary>'+yr(y.year)+' · '+esc(y.team)+'</summary>'+
+ '<div class="shares54"><span>'+t('球员 · 点开看计算','Player · Breakdown')+'</span><span>'+(y.postWeight?t('季后赛占比','Playoffs'):t('常规赛替代','RS proxy'))+'</span><span>'+t('延续原分','Continuity')+'</span></div>'+
+ y.parts.map(x=>{
+   const [link,why]=titleLink(y,x,e.titles[i-1],en),rel=x.part/y.parts[0].part;
+   return '<details class="link54"><summary class="shares54"><span>'+esc(x.name)+'</span><b>'+pct(x.part)+'</b><b>'+esc(link)+'</b></summary>'+
+     '<p>'+(x.id===y.parts[0].id?t('本季产出全队第一','Team production leader'):t('产出相当于队内第一 ','Production relative to ')+esc(y.parts[0].name)+t(' 的 ',' · ')+pct(rel))+'</p><p>'+esc(why)+'</p></details>';
+ }).join('')+'</details>').join('')+'</article>';
  }).join('')+'</div></div>';
 }
 export function rules45(d,en){
@@ -44,18 +69,42 @@ export function rules45(d,en){
  ['16 × F(C / 3.8)',t('每一冠以季后赛产出份额除以队内最高份额，取 2.5 次方后乘当季竞争系数 L = ln(球队数) / ln(30)，仅有常规赛替代时再减半。得分 45%，篮板和助攻各 20%，抢断和盖帽各 7.5%，缺项重分。FMVP 不再加到 C。','For each title, divide playoff production share by the team leader’s share and raise to 2.5. Multiply by L = ln(teams) / ln(30), halved for regular-season proxies. Sum for C. Points carry 45%, rebounds and assists 20% each, steals and blocks 7.5% each. Reweight missing categories. C excludes Finals MVP votes.')],
  ['4 × F(D / 3)',t('同队六季三冠构成王朝。只连接王朝内前后两次夺冠都参与季后赛的球员。两季常规赛产出各与队内第一相比，取较低值的三次方，乘两季 L 的几何均值，累加为 D。首冠不计延续。','Three titles within six seasons establish a dynasty. For each pair of successive titles, players who contributed to both playoff runs receive the cube of the lesser of their two regular-season shares relative to the team leader. Weight each link by the geometric mean of the two L factors. The first title gives no continuity credit.')]
  ];
- return '<article class="g45rules"><h2>'+t('六项相加 · 100 分制','Six components · 100 points')+'</h2><p>'+t('F(x) = 1 − exp(−x)，累积收益递减。开档截至 2003 年总决赛，此后只读取本宇宙已公布奖项和赛季记录。','F(x) = 1 − exp(−x) gives diminishing returns. Records through the 2003 Finals are followed by published awards and results from this universe.')+'</p>'+
- formulas.map(([formula,desc],i)=>'<section><h3>'+columns(en)[i]+'</h3><b>'+formula+'</b><p>'+desc+'</p></section>').join('')+
- '<p>'+t('R12 使用得分、相对效率、助攻、失误、篮板、盖帽、抢断、犯规、胜率和出勤。领先组取球队数的 40% 向上取整，最少 3 人、最多 10 人。','R12 uses scoring, relative efficiency, assists, turnovers, rebounds, blocks, steals, fouls, wins and availability. Compare to 40% of team count rounded up, between 3 and 10 players.')+'</p>'+
- '<h3>'+t('跨年代估计','Era adjustments')+'</h3><p>'+t('H 为正式荣誉原分与估计原分之和。MVP 从 1956 年起设立，此前按同季产出分配折扣份额。FMVP 从 1969 年起设立，1950–68 年按总决赛两队效率、产出和胜负分配，早于 1950 年不推算。防守一阵与最佳防守球员分别始于 1969、1983 年，缺项时参考球队防守、上场时间、篮板和已记录的防守表现。估计只用于评分，无法还原真实投票。','H includes observed honors and estimated credit. Before 1956, the model estimates MVP shares from relative production. Before 1969, it uses Finals box scores and series outcomes from both teams, starting in 1950. For missing All-Defensive First Team (before 1969) and DPOY (before 1983), it uses team defense, minutes, rebounds and recorded defensive evidence. These estimates affect scores only. They cannot reconstruct actual votes.')+'</p>'+
- '<p>'+t('史料中 PER 和 WS/48 从 1952 年起，BPM 从 1974 年起，正负值从 1997 年起。无 BPM 时参考同季轮换球员的相对产出。仅有相对真实命中率时下调估计可信度，若连篮板和分钟都缺失，年度表现与同期中位数各占一半。有 BPM 时按已记录指标重分。DPM、EPM 未收录。1947–49 年以常规赛代替季后赛。模拟高阶值由本宇宙比赛生成。','Historical PER and WS/48 begin in 1952, BPM in 1974 and plus-minus in 1997. Before BPM, use peer-adjusted production with less confidence when only relative TS% is available. If both rebounds and minutes are missing, blend production equally with the peer median. Once BPM is tracked, available metrics are reweighted. DPM and EPM are unavailable. Regular-season shares stand in for 1947–49. Simulated impact comes from archived games.')+'</p></article>';
+ const note=text=>'<p data-hint="formula54">'+esc(text)+'</p>';
+ const recap=t('评分公式 · 六项合计 100 分。荣誉 26，巅峰高度 28，高阶表现 18，持续性 8，冠军贡献 16，王朝延续 4。','Scoring · 100 points. Honors 26, peak 28, impact 18, longevity 8, championship credit 16 and dynasty continuity 4.');
+ const shares=t('球队王朝 · 同队六季内至少三冠，共享冠军的窗口合并。产出占比按个人占全队的得分、篮板、助攻、抢断、盖帽份额加权，权重为 45%、20%、20%、7.5%、7.5%。缺项时重分权重。','Dynasties · At least three titles within six seasons. Windows with a shared title merge. Production weights each player’s share of team points, rebounds, assists, steals and blocks at 45%, 20%, 20%, 7.5% and 7.5%, reweighting missing categories.');
+ const credit=t('季后赛占比用于冠军贡献。延续原分 D 取相邻两冠中较低的常规赛相对贡献，立方后乘竞争系数。首冠没有前一冠可以衔接。展开赛季后点球员可看计算。','Playoff shares determine title credit. Raw continuity D cubes the lower relative regular-season share of two successive title seasons and applies the league-size adjustment. The first title has no preceding link. Expand a season and select a player for the math.');
+ return [note(recap),note(shares),note(credit),note(t('F(x) = 1 − exp(−x)，累积收益递减。开档截至 2003 年总决赛，此后只读取本宇宙已公布奖项和赛季记录。','F(x) = 1 − exp(−x) gives diminishing returns. Records through the 2003 Finals are followed by published awards and results from this universe.')),
+   ...formulas.map(([formula,desc],i)=>note(columns(en)[i]+' · '+formula+'　'+desc)),
+   note(t('R12 使用得分、相对效率、助攻、失误、篮板、盖帽、抢断、犯规、胜率和出勤。领先组取球队数的 40% 向上取整，最少 3 人、最多 10 人。','R12 uses scoring, relative efficiency, assists, turnovers, rebounds, blocks, steals, fouls, wins and availability. Compare to 40% of team count rounded up, between 3 and 10 players.')),
+   note(t('跨年代估计','Era adjustments')+' · '+t('H 为正式荣誉原分与估计原分之和。MVP 从 1956 年起设立，此前按同季产出分配折扣份额。FMVP 从 1969 年起设立，1950–68 年按总决赛两队效率、产出和胜负分配，早于 1950 年不推算。防守一阵与最佳防守球员分别始于 1969、1983 年，缺项时参考球队防守、上场时间、篮板和已记录的防守表现。估计只用于评分，无法还原真实投票。','H includes observed honors and estimated credit. Before 1956, the model estimates MVP shares from relative production. Before 1969, it uses Finals box scores and series outcomes from both teams, starting in 1950. For missing All-Defensive First Team (before 1969) and DPOY (before 1983), it uses team defense, minutes, rebounds and recorded defensive evidence. These estimates affect scores only. They cannot reconstruct actual votes.')),
+   note(t('史料中 PER 和 WS/48 从 1952 年起，BPM 从 1974 年起，正负值从 1997 年起。无 BPM 时参考同季轮换球员的相对产出。仅有相对真实命中率时下调估计可信度，若连篮板和分钟都缺失，年度表现与同期中位数各占一半。有 BPM 时按已记录指标重分。DPM、EPM 未收录。1947–49 年以常规赛代替季后赛。模拟高阶值由本宇宙比赛生成。','Historical PER and WS/48 begin in 1952, BPM in 1974 and plus-minus in 1997. Before BPM, use peer-adjusted production with less confidence when only relative TS% is available. If both rebounds and minutes are missing, blend production equally with the peer median. Once BPM is tracked, available metrics are reweighted. DPM and EPM are unavailable. Regular-season shares stand in for 1947–49. Simulated impact comes from archived games.'))].join('');
 }
 export function goatPage45(d,tab,en,players){
  const t=(a,b)=>en?b:a;
- const head='<div class="page-head" data-raw><h1 class="page-title">'+t('GOAT 追逐','GOAT Chase')+'</h1>';
+ const head='<div class="page-head" data-raw><h1 class="page-title" data-hint-anchor="formula54">'+t('GOAT 追逐','GOAT Chase')+'</h1>';
  if(!d?.top)return head+'</div><p>'+esc(d?.error||t('正在核对历史档案…','Reading career records…'))+'</p>';
- return head+'<div class="g45tabs">'+[['all',t('历史前 100','Top 100')],['active',t('现役追逐','Active')],['eras',t('球队王朝','Dynasties')],['rules',t('评分公式','Formula')]].map(([k,label])=>'<button type="button" data-action="goatTab45" data-value="'+k+'" aria-pressed="'+(tab===k)+'">'+label+'</button>').join('')+'</div>'+(['active','all'].includes(tab)?'<input id="goatSearch45" type="search" placeholder="'+t('搜索球员','Find a player')+'" aria-label="'+t('搜索球员','Find a player')+'">':'')+'</div>'+
- '<div class="g45" data-raw>'+(tab==='eras'?eras(d,en):tab==='rules'?'<div class="g45scroll" data-local39>'+rules45(d,en)+'</div>':board(d,tab,en,players))+'</div>';
+ if(tab==='rules')tab='all';
+ return head+rules45(d,en)+'<div class="g45tabs">'+[['all',t('历史前 100','Top 100')],['active',t('现役追逐','Active')],['eras',t('球队王朝','Dynasties')]].map(([k,label])=>'<button type="button" data-action="goatTab45" data-value="'+k+'" aria-pressed="'+(tab===k)+'">'+label+'</button>').join('')+'</div>'+(['active','all'].includes(tab)?'<input id="goatSearch45" type="search" placeholder="'+t('搜索球员','Find a player')+'" aria-label="'+t('搜索球员','Find a player')+'">':'')+'</div>'+
+ '<div class="g45" data-raw>'+(tab==='eras'?eras(d,en):board(d,tab,en,players))+'</div>';
+}
+function championship54(d,p,en){
+ const t=(zh,eng)=>en?eng:zh;
+ if(!p.credits.length)return '';
+ const creditTitle=t('冠军贡献','Title credit')+' '+f(p.parts[4])+' / 16';
+ const dynastyTitle=t('王朝延续','Continuity')+' '+f(p.parts[5])+' / 4';
+ return '<h3>'+creditTitle+'　'+dynastyTitle+'</h3><p>'+t('冠军原分 C','Raw title credit C')+' '+esc(fine(p.c))+
+   '　'+t('延续原分 D','Raw continuity D')+' '+esc(fine(p.d))+
+   ' · '+t('累计原分再折算为总评中的两项得分。','Career totals are converted to the two scores above.')+'</p>'+
+   p.credits.map(x=>{
+     const run=d.eras.find(e=>e.titles.some(y=>y.year===x.year));
+     const y=run?.titles.find(y=>y.year===x.year),entry=y?.parts.find(z=>z.id===p.id);
+     const [link,why]=entry?titleLink(y,entry,run.titles[run.titles.indexOf(y)-1],en):[t('未成王朝','No dynasty'),''];
+     return '<details class="credit54"><summary>'+yr(x.year)+' · '+esc(x.team)+(x.fmvp?' · FMVP':'')+
+       '　'+(x.fallback?t('常规赛替代','RS proxy'):t('季后赛占比','Playoff share'))+' '+pct(entry?.part??x.part)+
+       '　'+t('队内','Team ')+'#'+x.place+'</summary><p>'+t('冠军原分','Title credit')+' '+esc(fine(x.core))+
+       '　'+t('延续原分','Continuity')+' '+esc(x.link>0?fine(x.link):link)+(x.field?'　'+t('竞争系数','League factor')+' '+x.field.toFixed(3):'')+
+       '</p>'+(why?'<p>'+esc(why)+'</p>':'')+'</details>';
+   }).join('');
 }
 export function goatDetail45(d,id,en,players){
  const t=(a,b)=>en?b:a,p=d.top.concat(d.active).find(x=>x.id===id);if(!p)return '';
@@ -69,14 +118,13 @@ export function goatDetail45(d,id,en,players){
  '<h3>'+t('巅峰三季','Three best seasons')+' · '+t('等效巅峰季 ','Elite seasons ')+f(p.elite)+'</h3>'+
  p.peak.map(x=>'<div class="g45split"><span>'+yr(x.year)+'　'+x.badges.map(k=>labels(en)[Object.keys(d.weights).indexOf(k)]).join(' · ')+'</span><b>q '+f(x.q)+'　+'+f(28*x.level/3)+'</b></div>').join('')+
  '<p>'+t('同季五项全取','Five honors in one season')+'　'+(p.sweeps.map(yr).join(' / ')||'—')+'</p>'+
- '<h3>'+t('高阶表现 · 最强五季','Impact · Top five seasons')+'</h3>'+metricTable45(p.impact,en)+
+ '<h3 data-hint-anchor="impact52">'+t('高阶表现 · 最强五季','Impact · Top five seasons')+'</h3>'+metricTable45(p.impact,en)+
  (p.impact.some(x=>x.earlyEstimate)?'<p>'+t('＊早期赛季以相对真实命中率与同期产出估算，跨年代比较的把握较低。','＊Early estimates use relative TS% and peer-adjusted production.')+'</p>':'')+
  (p.missingImpact?.length?'<p>'+t('未计入高阶评分的赛季（比赛明细不足）　','Incomplete records excluded from impact scoring　')+p.missingImpact.map(yr).join(' / ')+'</p>':'')+
  (Object.keys(p.firsts).length?'<details><summary>'+t('同季轮换球员中排名第一（含并列）','League leads among rotation players, including ties')+'</summary>'+Object.entries(p.firsts).map(([key,list])=>'<div class="g45split"><b>'+({bpm:'BPM',ws48:'WS/48',per:'PER',rTS:'rTS',pm100:'±/100',onOff:'On/Off'}[key])+' × '+list.length+'</b><span>'+list.map(yr).join(' / ')+'</span></div>').join('')+'</details>':'')+
  (p.splits.length?'<details><summary>'+t('查看全部有正负值的赛季','All seasons with plus-minus')+'</summary>'+metricTable45(p.splits,en)+'</details>':'')+
- '<p>'+t('rTS 以百分点计。± 为在场百回合净胜分，On/Off 为在场与离场的净胜分差。横线表示未收录，VORP 只展示。','rTS is in percentage points. ± is net rating on the court. On/Off compares on-court and bench net ratings. Dashes mean unavailable. VORP is for context.')+'</p>'+
- '<h3>'+t('冠军贡献与王朝延续','Championships and continuity')+'　C '+f(p.c)+'　D '+f(p.d)+'</h3>'+
- p.credits.map(x=>'<div class="g45split"><span>'+yr(x.year)+' · '+esc(x.team)+(x.fmvp?' · FMVP':'')+(x.fallback?t(' 常规赛替代',' Regular-season proxy'):'')+'　'+t('队内','Team ')+'#'+x.place+' · '+pct(x.part)+(x.field?' · L '+f(x.field):'')+'</span><b>C +'+f(x.core)+'　D +'+f(x.link)+'</b></div>').join('')+'<p class="g45credit">'+links+'</p></article>';
+ '<p data-hint="impact52">'+t('rTS 以百分点计。± 为在场百回合净胜分，On/Off 为在场与离场的净胜分差。横线表示未收录，VORP 只展示。','rTS is in percentage points. ± is net rating on the court. On/Off compares on-court and bench net ratings. Dashes mean unavailable. VORP is for context.')+'</p>'+
+ championship54(d,p,en)+'<p class="g45credit">'+links+'</p></article>';
 }
 function metricTable45(rows,en){
  const keys=['bpm','ws48','per','rTS','pm100','onOff','vorp'];

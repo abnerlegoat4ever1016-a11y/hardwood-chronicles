@@ -1,0 +1,49 @@
+/* Keep the speaker, choices and text box in place as a conversation grows. */
+#main .front-office39 .chat39>.card:first-child{
+  display:flex;flex-direction:column;gap:10px;min-height:100%;height:auto
+}
+#main .chat39 .panelhead {margin:0;padding-bottom:7px}
+#main .chat39 .panelhead h2 {margin:0}
+.who54 {display:flex;flex-wrap:wrap;gap:7px 12px}
+.who54 label {display:grid;gap:3px;flex:1 0 auto;max-width:100%;font-size:12px;color:var(--muted)}
+.who54 select {width:100%;min-width:0}
+#main .front-office39 .dialogue-transcript {
+ display:flex;flex-direction:column;align-items:flex-start;flex:1 0 145px;gap:12px;
+ padding:8px 4px;scrollbar-width:thin;max-block-size:none;min-height:145px
+}
+#main .front-office39 .dialogue-transcript:empty {justify-content:center;align-items:center}
+#main .front-office39 .dialogue-transcript:empty::before {
+ display:block;margin:0;content:"选个话题，听听对方的想法。";font-size:14px;color:var(--muted)
+}
+#main .front-office39 .dialogue-transcript:lang(en):empty::before {
+ content:"Pick a topic or start with your own question."
+}
+.line54 {max-width:min(94%,42rem)}
+.line54>div {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;font-size:13px}
+.line54 small {color:var(--muted);font-weight:400}
+.line54 p {background:var(--wash);color:var(--ink);border-radius:10px;margin:4px 0 0;padding:9px 12px;font-size:14px;line-height:1.55}
+.line54.owner54 {align-self:flex-end}
+.line54.owner54>div {justify-content:flex-end;color:var(--wine)}
+.line54.owner54 p {background:color-mix(in srgb,var(--wine) 8%,var(--panel))}
+.choices54 {border-top:1px solid var(--line);padding-top:6px}
+.choices54 .label54 {display:flex;align-items:center;justify-content:space-between;font-size:13px;min-height:28px}
+.choices54 .options54 {display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+#main .choices54 button.link {padding:0;min-height:28px;font-size:12px}
+#main .choices54 .options54 button {border:1px solid color-mix(in srgb,var(--wine) 35%,var(--line));border-radius:9px;font-weight:500;white-space:normal;line-height:1.4;text-align:left;min-height:36px}
+#main .choices54 .options54 button:hover {color:var(--wine);background:color-mix(in srgb,var(--wine) 8%,var(--panel))}
+#main .front-office39 .chat39 #dialogueForm {display:flex;align-items:stretch;gap:8px;margin:0}
+#main .front-office39 .chat39 #dialogueForm textarea {margin:0;min-height:45px;min-width:0;height:48px;font-size:14px;line-height:1.4;resize:vertical}
+#main .front-office39 .chat39 #dialogueForm button {flex:none;padding-inline:18px}
+#main .front-office39 .quick54 {margin:0;padding:0;border:0;background:none}
+#main .front-office39 .quick54 summary {font-size:12px;color:var(--muted);font-weight:500}
+@media(max-width:840px){
+ #main .front-office39 {grid-template-rows:minmax(0,1fr) minmax(64px,18%)}
+ #main .front-office39 .chat39>.card:first-child {gap:6px}
+ #main .front-office39 .dialogue-transcript {flex-basis:124px;min-height:124px;padding-top:0;gap:6px}
+ .who54 {gap:5px}
+ .who54 label {min-width:0;flex:1 0 40%}
+ .who54 label:last-child:nth-child(3){display:flex;align-items:center;gap:8px}
+ .who54 label:last-child:nth-child(3) select {width:auto;flex:1}
+ .line54 p {font-size:13px;padding:7px 9px}
+ #main .choices54 .options54 button {font-size:12px;min-height:34px;padding:6px}
+}

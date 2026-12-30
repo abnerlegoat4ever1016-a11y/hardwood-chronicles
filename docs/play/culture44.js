@@ -1,5 +1,5 @@
-import {staffPanel45} from './staff45.js?v=0.9.18.50';
-import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.50';
+import {staffPanel45} from './staff45.js?v=0.9.18.54';
+import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.54';
 
 const translator=en=>(a,b)=>en?b:a;
 const role=(k,t)=>({HC:t('主教练','Head coach'),AC:t('助教','Assistant'),player:t('球员','Player'),GM:t('总经理','GM'),video:t('录像分析','Video analyst'),analyst:t('分析师','Analyst'),scout:t('球探','Scout')})[k]??esc(k);
@@ -21,13 +21,44 @@ export function benchButton44(w,page,en,code){
  const n=k===w.club?contacts(w,club).length:0;
  return '<span data-raw class="launch44">'+button(live?t('场上情绪','Momentum'):
   (page==='market'?t('经纪人接洽','Agent calls'):t('教练与更衣室','Coaching staff')+' · '+Math.round(club.room44.chemistry))+(n?'  ('+n+')':''),
-  live?(w.live.culture44.teams.find(x=>x.code===w.club)?.code??w.live.home)+'|live':k+'|'+(page==='market'?'room':'home'))+'</span>';
+  live?(w.live.culture44.teams.find(x=>x.code===w.club)?.code??w.live.home)+'|live':k+'|'+(page==='market'?'room':'home'))+
+  (page==='market'?button(t('教练自由市场','Coach market'),w.club+'|hire'):'')+'</span>';
+}
+function whyMood53(t,team,p,live){
+ const m=p.mind44,track=m.usage53,notes=m.evidence53,record=team.room44.record53;
+ if(!notes||!record)return '';
+ const parts=[];
+ if(record.wins+record.losses)parts.push((record.prior||(!team.w&&!team.l)?t('上季 ','Last season '):t('本季 ','This season '))+record.wins+'–'+record.losses);
+ if(record.titles){
+  parts.push(t('近五季球队 '+record.titles+' 冠','Team titles in the last five seasons · '+record.titles));
+  parts.push(notes.rings?t('其中 '+notes.rings+' 季为本队出场','Played here in '+notes.rings+(notes.rings===1?' title season':' title seasons')):
+   t('未参与这些夺冠赛季','Did not play here in those seasons'));
+ }
+ if(notes.signed)parts.push(t('新签合同','New deal'));
+ if(notes.secured)parts.push(t('还有 '+notes.secured+' 季薪资受保障','Seasons with guarantees · '+notes.secured));
+ if(track?.n>=4){
+  parts.push(t('近期健康时约 '+Math.round(track.minutes)+' 分钟，期望 '+notes.expected+' 分钟',
+   'Recent minutes when available · '+Math.round(track.minutes)+' vs. '+notes.expected+' expected'));
+  if(notes.conflict)parts.push(t('同位置队友持续获得更多时间','Another player at this position consistently gets more minutes'));
+  else if(notes.role< -4)parts.push(t('出场时间不足','Limited playing time'));
+  else if(notes.role>1)parts.push(t('轮换角色稳定','Established role'));
+ }else parts.push(t('角色仍在磨合','Settling into the rotation'));
+ if(Math.abs(m.intensityGap)>18)parts.push(m.intensityGap>0?t('执教偏严','Coach too demanding'):t('执教偏松','Coach too lenient'));
+ if(m.fit>=75)parts.push(t('适合当前体系','Good scheme fit'));
+ if(m.fit<32)parts.push(t('体系不合','Poor scheme fit'));
+ if(p.request44==='trade')parts.push(t('希望被交易','Requested a trade'));
+ if(live)parts.push(t('场上情绪另受本场攻势影响','Live mood also reflects scoring runs'));
+ return parts.join(' · ');
+}
+function reason53(label,text){
+ return text?'<span class="reason53" data-hint-anchor="morale53">'+label+'</span><span data-hint="morale53">'+esc(text)+'</span>':label;
 }
 export function mindLine44(w,p,en){
  if(!w.bench44||!p.mind44||!p.team||p.status!=='active')return '';
- const m=p.mind44,t=translator(en);
+ const m=p.mind44,t=translator(en),live=w.live?.culture44?.players[p.id];
  return '<div class="mind44" data-raw>'+button(personality(m,t)+' · '+t('更衣室','Locker room'),p.team+'|room')+
-  meter(t('情绪','Mood'),w.live?.culture44?.players[p.id]?.mood??m.mood)+meter(t('情绪敏感度','Reactivity'),m.temper)+meter(t('教练认可度','Coach approval'),m.approval)+'</div>';
+  meter(reason53(live?t('场上情绪','Live mood'):t('情绪','Mood'),whyMood53(t,w.teams[p.team],p,live)),live?.mood??m.mood)+
+  meter(reason53(t('情绪敏感度','Reactivity'),t('敏感度是性格特点。数值越高，连续得失分时的情绪起伏越强，与当前满意度无关。','Reactivity describes personality. Higher values mean bigger swings during scoring runs, independent of satisfaction.')),m.temper)+meter(t('教练认可度','Coach approval'),m.approval)+'</div>';
 }
 function photo(c,t,id){
  return c.photo?'<img class="photo44" src="./'+esc(c.photo)+'" alt="'+esc(c.name)+'">':
@@ -69,9 +100,55 @@ function room44(w,k,t,live){
   const form=g?.discipline44?.ejected?.[p.id]?t('被驱逐','Ejected'):g?.medical?.unavailableAtTip?.[p.id]||g?.medical?.out[p.id]||!now?t('缺席','Out'):
    now.mood>=60?t('手感提升','In rhythm'):now.mood<=40?t('容易急躁','Frustrated'):t('平稳','Steady');
   const request=p.request44==='trade'?'<strong>'+t('交易','Trade')+'</strong>':p.request44==='role'?t('调整角色','Role'):'—';
-  return '<tr>'+[player(p),personality(m,t),m.temper,Math.round(now?.mood??m.mood),Math.round(m.approval),m.fit,live?form:demand,request]
+  return '<tr>'+[player(p),personality(m,t),m.temper,reason53(Math.round(now?.mood??m.mood),whyMood53(t,team,p,now)),Math.round(m.approval),m.fit,live?form:demand,request]
    .map((value,i)=>'<td data-label="'+columns[i]+'">'+value+'</td>').join('')+'</tr>';
- }).join('')+'</tbody></table></div><p class="note44">'+t('性格是模拟设定。连败、上场机会不足或执教方式不合会降低认可度。情绪高涨时投篮和控球更稳，急躁时更容易犯规。','Personality is simulated. Losing streaks, limited minutes and a poor coaching fit lower approval. High spirits help shooting and ball security. Frustration raises foul risk.')+'</p>';
+ }).join('')+'</tbody></table></div><p class="note44" data-hint="coach52">'+t('性格是模拟设定。连败、上场机会不足或执教方式不合会降低认可度。情绪高涨时投篮和控球更稳，急躁时更容易犯规。','Personality is simulated. Losing streaks, limited minutes and a poor coaching fit lower approval. High spirits help shooting and ball security. Frustration raises foul risk.')+'</p>';
+}
+export function coachVerdict53(review,en){
+ const t=translator(en);
+ return ({exceeded:t('超出预期','Exceeded'),met:t('达标','On target'),below:t('未达标','Below target'),
+   atRisk:t('帅位告急','At risk'),partial:t('观察期','Not rated')})[review?.status]??t('待考核','Pending');
+}
+export function coachReason53(review,en){
+ const t=translator(en);
+ return ({champion:t('夺得总冠军','NBA champions'),playoffs:t('季后赛表现','Playoff run'),development:t('年轻球员培养','Player development'),
+   stalled:t('补强后战绩未见起色','No improvement after additions'),expectations:t('战绩低于预期','Record below forecast'),
+   injuries:t('已考虑核心伤缺','Adjusted for core injuries'),partial:t('执教或观测场次不足','Limited sample'),record:t('常规赛成绩','Regular-season record')})[review?.reason]??'—';
+}
+function coachRecord53(w,k,en){
+ const t=translator(en),reviews=(w.coachReviews53??[]).filter(x=>x.team===k).reverse();
+ const x=w.forecast53?.rows.find(r=>r.id===k)?.target;
+ const goal=g=>g==='win'?t('争冠','Contend'):g==='rebuild'?t('培养新秀','Develop talent'):t('稳步提升','Improve');
+ const top=x&&reviews[0]?.year!==w.year?'<span>'+goal(x.goal)+' · '+t('预计 ','Projected ')+Number(x.wins).toFixed(1)+t(' 胜',' wins')+'</span>':'';
+ if(!top&&!reviews.length)return '';
+ const year=y=>y+'–'+String(y+1).slice(-2);
+ const post=[t('无缘季后赛','Missed playoffs'),t('首轮','First round'),t('分区半决赛','Conference semifinals'),
+   t('分区决赛','Conference finals'),t('总决赛','Finals'),t('总冠军','Champions')];
+ const decisions={manual:t('由你决定去留','Your decision'),noFit:t('留任 · 暂无合适替代','Retained · no suitable replacement'),
+   retained:t('留任','Retained'),dismissed:t('解雇','Dismissed'),unrated:t('暂不考核','No review')};
+ const explain=t('总决赛后对照赛季初预测，胜场折算为 82 场。重建球队重视年轻球员的出场和成长。伤病、补强和季后赛表现也会影响评价。只有同时授权总经理和教练，系统才会替本队换帅。',
+   'Season reviews compare results with the opening forecast over 82 games. Rebuilding teams prioritize minutes and growth for young players. Injuries, additions and the playoffs also count. Your team will only change coaches automatically if both GM and coaching duties are delegated.');
+ return '<section class="reviews53"><h3>'+t('主教练考核','Head coach reviews')+top+'</h3><p data-hint="coach52">'+explain+'</p>'+
+   reviews.map(r=>'<details><summary>'+year(r.year)+' · '+esc(r.name)+'　'+coachVerdict53(r,en)+' · '+decisions[r.decision]+'</summary>'+
+     '<p>'+goal(r.goal)+' · '+coachReason53(r,en)+' · '+post[r.round]+(r.replacement?' · '+t('接任 ','Succeeded by ')+esc(w.bench44.catalog[r.replacement].name):'')+'</p>'+
+     '<p>'+t('预期 / 实际胜场 ','Expected / actual wins ')+r.expectedWins+' / '+r.actualWins+
+     (r.previousWins!=null?' · '+t('上季 ','Last season ')+r.previousWins:'')+' · '+t('阵容变化 ','Roster change ')+(r.upgrade>0?'+':'')+r.upgrade+
+     ' · '+t('核心人均伤缺 ','Core absences per player ')+r.missed+'</p>'+
+     (r.youthCount?'<p>'+t('受评年轻球员 ','Young players tracked ')+r.youthCount+' · '+t('每个可出场日平均分钟 ','Minutes per available game ')+r.youthMinutes+
+      ' · '+t('平均总评变化 ','Mean OVR change ')+(r.youthGrowth>0?'+':'')+(r.youthGrowth??'—')+'</p>':'')+'</details>').join('')+'</section>';
+}
+function marketHistory53(w,k,en){
+ const t=translator(en),moves=w.agency.staffHistory.filter(x=>x.key44).reverse();
+ if(!moves.length)return '';
+ const pool=new Set(w.bench44.pool.map(x=>x.id));
+ const item=x=>{
+  const status=x.reviewReason?coachReason53({reason:x.reviewReason},en):
+    x.reason==='resigned'?t('辞职','Resigned'):x.reason==='results'?t('战绩','Results'):t('球队决定','Team decision');
+  const next=x.successor?w.bench44.catalog[x.successor]?.name:'';
+  return '<div><span>'+esc(x.date)+' · '+esc(x.team)+'</span><span><b>'+esc(x.name)+'</b> · '+status+(next?' → '+esc(next):'')+'</span>'+
+   (pool.has(x.key44)?button(t('查看报价','View terms'),k+'|hire|'+x.key44):'<small>'+t('已执教','Hired')+'</small>')+'</div>';
+ };
+ return '<details class="moves53"><summary>'+t('联盟换帅记录','League coaching changes')+' · '+moves.length+'</summary>'+moves.map(item).join('')+'</details>';
 }
 export function benchPanel44(w,route,en){
  const t=translator(en),[team,tab='home',choice]=route.split('|');
@@ -83,12 +160,12 @@ export function benchPanel44(w,route,en){
   tabs.push(['staff',t('助教与建议师','Support staff')]);
   if(own)tabs.push(['advice',t('球队建议','Team report')]);
  }
- if(own)tabs.push(['hire',t('聘任市场','Coach market')]);
+ if(own)tabs.push(['hire',t('教练自由市场','Coach market')]);
  if(playing(w,k))tabs.push(['live',t('场上情绪','Live mood')]);
  const select='<select id="teamSwitch44" aria-label="'+t('球队','Team')+'">'+Object.keys(w.teams).sort().map(code=>'<option value="'+esc(code)+'" '+(code===k?'selected':'')+'>'+esc(code+' · '+(en?w.teams[code].name:clubDisplay(w,code).nickname))+'</option>').join('')+'</select>';
  const head='<article data-raw class="bench44"><div class="tabs44">'+select+tabs.map(([key,label])=>button(label,k+'|'+key,tab===key)).join('')+'</div>';
  if(w.staff45&&(tab==='staff'||own&&tab==='advice'))return head+staffPanel45(w,k,tab,choice,t)+'</article>';
- const status='<section class="coach44">'+photo(card,t,id)+'<div><small>'+esc(k)+'　/　'+t(q?'候选教练':'主教练',q?'CANDIDATE':'HEAD COACH')+'　·　'+t(card.born+' 年生','Born '+card.born)+'</small><h2>'+esc(card.name)+'</h2><b>'+t(pro.zh,pro.en)+'</b><p>'+t('当前侧重','Current focus')+' · '+style(q?q.style:c.style,t)+'</p></div><div class="score44">'+
+ const status='<section class="coach44">'+photo(card,t,id)+'<div><small>'+esc(k)+'　/　'+t(q?'候选教练':'主教练',q?'CANDIDATE':'HEAD COACH')+'　·　'+t(card.born+' 年生','Born '+card.born)+'</small><h2 data-hint-anchor="coach52">'+esc(card.name)+'</h2><b>'+t(pro.zh,pro.en)+'</b><p>'+t('当前侧重','Current focus')+' · '+style(q?q.style:c.style,t)+'</p></div><div class="score44">'+
   (q?t('综合评分','Overall'):t('球队化学反应','Team chemistry'))+'<b>'+Math.round(q?pro.grade:room.chemistry)+'</b><span>'+t('模拟年薪','Salary')+'　'+money(q?q.wage:c.wage44)+'</span></div></section>';
  const disabled=w.live||['complete','leagueVote'].includes(w.phase);
  let body;
@@ -99,14 +176,24 @@ export function benchPanel44(w,route,en){
    '<div class="calls44">'+button(t('返回市场','Back to market'),k+'|hire')+
    (reason|| (tab==='confirm'?t('将解雇 ','Release ')+esc(c.name)+t('，球队声誉和磨合度将下降。','. Reputation and continuity will drop.')+btn(t('确认签约','Confirm hire'),'sign44',id,'btn'):button(t('审阅聘任','Review hire'),k+'|confirm|'+id,true)))+'</div>'+bio44(w,id,t);
  }else if(tab==='hire'&&own){
-  body='<p class="note44">'+t('薪资为模拟估价。胜率、声誉和球队氛围可能带来折扣。解约金和首年工资共用教练预算，独立于球员工资帽。','Salary estimates reflect record, reputation and morale. Buyout and first-year pay share a coaching budget, separate from the player cap.')+'</p><div class="pool44">'+w.bench44.pool.map(x=>{
+  const hires=w.bench44.pool;
+  const available=hires.filter(x=>!x.blocked).length;
+  body='<div class="meta44"><b>'+t('自由教练','Available coaches')+' '+hires.length+'</b><span>'+t('预算和回聘条件符合 ','Eligible hires ')+available+'</span>'+
+    (hires.length?'<span>'+t('剩余预算 ','Remaining budget ')+money(hires[0].budget)+'</span>':'')+
+    (disabled?'<span>'+t('当前阶段无法更换','Hiring closed in this phase')+'</span>':'')+'</div>'+
+    '<p class="note44" data-hint="coach52">'+t('薪资为模拟估价。胜率、声誉和球队氛围可能带来折扣。解约金和首年工资共用教练预算，独立于球员工资帽。','Salary estimates reflect record, reputation and morale. Buyout and first-year pay share a coaching budget, separate from the player cap.')+'</p><div class="pool44">'+w.bench44.pool.map(x=>{
    const next=w.bench44.catalog[x.id],p=w.bench44.profiles[x.id];
-   return '<button data-action="bench44" data-value="'+k+'|hire|'+x.id+'">'+photo(next,t,x.id)+'<span><b>'+esc(next.name)+'</b><small>'+t(p.zh,p.en)+' · '+style(x.style,t)+'</small>'+money(x.wage)+'　'+(x.blocked?t('受限','Restricted'):'OVR '+p.grade)+'</span></button>';
-  }).join('')+'</div>';
+   const last=w.agency.staffHistory.findLast(h=>h.key44===x.id);
+   const status=x.blocked==='budget'?t('超出预算','Over budget'):x.blocked?t('回聘限制','Rehire restriction'):'';
+   return '<button data-action="bench44" data-value="'+k+'|hire|'+x.id+'">'+photo(next,t,x.id)+'<span><b>'+esc(next.name)+'</b> · OVR '+p.grade+
+     '<small>'+t(p.zh,p.en)+' · '+style(x.style,t)+'</small>'+money(x.wage)+(status?' · '+status:'')+
+     (last?'<small>'+esc(last.team)+' · '+esc(last.date)+t(' 离任',' departed')+(last.reviewReason?' · '+coachReason53({reason:last.reviewReason},en):'')+'</small>':'')+
+     '</span></button>';
+  }).join('')+'</div>'+marketHistory53(w,k,en);
  }else if(tab==='bio')body=bio44(w,id,t);
  else body='<div class="meta44">'+[t('综合评分','Overall')+'　'+pro.grade,t('体系磨合','Familiarity')+'　'+Math.round(c.familiarity44),t('上任','Hired')+'　'+c.since44,t('执教战绩','Record')+'　'+c.record44.join('–')].map(v=>'<span>'+v+'</span>').join('')+'</div>'+
-  ratings44(pro,t)+(c.study44?'<p>'+t('正在试验','Testing')+' · '+style(c.study44.style,t)+'</p>':'')+
-  '<p class="note44">'+t('评分、体系和年薪为模拟设定。教练会根据阵容与联盟趋势调整侧重。执教强度代表要求高低，球员偏好各异。','Ratings, schemes and salaries are simulated. Coaches adapt to their roster and league trends. Players respond differently to demanding coaches.')+'</p>'+
+  ratings44(pro,t)+coachRecord53(w,k,en)+(c.study44?'<p>'+t('正在试验','Testing')+' · '+style(c.study44.style,t)+'</p>':'')+
+  '<p class="note44" data-hint="coach52">'+t('评分、体系和年薪为模拟设定。教练会根据阵容与联盟趋势调整侧重。执教强度代表要求高低，球员偏好各异。','Ratings, schemes and salaries are simulated. Coaches adapt to their roster and league trends. Players respond differently to demanding coaches.')+'</p>'+
   '<div class="calls44">'+button(t('查看球员反馈','Player feedback'),k+'|room')+button(t('履历、荣誉与照片来源','History, honors and credits'),k+'|bio')+'</div>';
  return head+status+body+'</article>';
 }
