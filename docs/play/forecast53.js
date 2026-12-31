@@ -1,6 +1,6 @@
-import {btn,esc,clubDisplay,clubMark,player} from './views.js?v=0.9.18.60';
-import {coachVerdict53,coachReason53} from './culture44.js?v=0.9.18.60';
-import {prepareHints} from './help37.js?v=0.9.18.60';
+import {btn,esc,clubDisplay,clubMark,player} from './views.js?v=0.9.18.61';
+import {coachVerdict53,coachReason53} from './culture44.js?v=0.9.18.61';
+import {prepareHints} from './help37.js?v=0.9.18.61';
 
 const tiers=en=>en?['Title contenders','Playoff threats','Playoff teams','On the bubble','Long shots','Rebuilding']:
   ['争冠球队','季后赛劲旅','季后赛球队','季后赛竞争者','弱队','摆烂球队'];

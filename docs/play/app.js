@@ -1,7 +1,7 @@
-import {browserRequest} from './client.js?v=0.9.18.60';
-import {resumeTarget,restoreGoal,injuryStop,injuryTicket,matchesInjury,resolvedInjury,resumePrompt,trackCalendar} from './advance64.js?v=0.9.18.60';
-import {selectBook63} from './gate63.js?v=0.9.18.60';
-import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.60';
+import {browserRequest} from './client.js?v=0.9.18.61';
+import {resumeTarget,restoreGoal,injuryStop,injuryTicket,matchesInjury,resolvedInjury,resumeAction,resumePrompt,trackCalendar} from './advance64.js?v=0.9.18.61';
+import {selectBook63} from './gate63.js?v=0.9.18.61';
+import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.61';
 const chase45={tab:'all'};
 document.addEventListener('input',e=>{
   if(e.target.id==='goatSearch45')filterGoat45(document,e.target.value);
@@ -9,24 +9,24 @@ document.addEventListener('input',e=>{
 document.addEventListener('error',e=>{
   if(e.target.matches?.('.g45face img'))e.target.remove();
 },true);
-import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.60';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.60';
-import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.60';
-import {eventPanel} from './event-log.js?v=0.9.18.60';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.60';
-import * as M from './manager.js?v=0.9.18.60';
-import * as A from './analytics.js?v=0.9.18.60';
-import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.60';
-import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.60';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.60';
-import * as F from './frontoffice.js?v=0.9.18.60';
-import * as V from './views.js?v=0.9.18.60';
-import * as I from './interaction.js?v=0.9.18.60';
-import * as P from './playoffs.js?v=0.9.18.60';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.60';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.60';
-import {createPager} from './pagination.js?v=0.9.18.60';
-import * as D from './draft-room.js?v=0.9.18.60';
+import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.61';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.61';
+import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.61';
+import {eventPanel} from './event-log.js?v=0.9.18.61';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.61';
+import * as M from './manager.js?v=0.9.18.61';
+import * as A from './analytics.js?v=0.9.18.61';
+import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.61';
+import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.61';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.61';
+import * as F from './frontoffice.js?v=0.9.18.61';
+import * as V from './views.js?v=0.9.18.61';
+import * as I from './interaction.js?v=0.9.18.61';
+import * as P from './playoffs.js?v=0.9.18.61';
+import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.61';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.61';
+import {createPager} from './pagination.js?v=0.9.18.61';
+import * as D from './draft-room.js?v=0.9.18.61';
 let traineeId,injurySort='grade';
 const duel={left:'',right:'',yearA:'all',yearB:'all',phase:'season',mode:'avg'};
 installComparisonSearch(()=>w.players,(side,id,year)=>{
@@ -203,7 +203,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.60').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.61').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -224,8 +224,8 @@ const playerDirectory={query:'',player:'',year:'all',phase:'regular',custom:fals
 const directoryMilestones={query:{...defaultMilestones},data:null,key:null};
 const minutesReview={playerId:'',data:null,key:null};
 const teamColumns={columns:[],data:null,key:null};
-import {openCabinet62} from './cabinet62.js?v=0.9.18.60';
-import {defensePanel62,allNBAPanel65} from './defense62.js?v=0.9.18.60';
+import {openCabinet62} from './cabinet62.js?v=0.9.18.61';
+import {defensePanel62,allNBAPanel65} from './defense62.js?v=0.9.18.61';
 const legacyState62={tab:'stats',phase:'season'};
 let inboxLogFilters={};
 function refreshLog(key){
@@ -1000,6 +1000,22 @@ function readStop64(){
   }
   return injuryTicket(u,{type:'advance',mode:'game'});
 }
+function promptResume64(ticket){
+  resume64=ticket;
+  rememberStop64(ticket);
+  show(resumePrompt(w,ticket,isEnglish(),V.esc,V.btn),'resume64');
+}
+function reopenResume64(){
+  if(!w.live||dialog.open||w.league?.paused?.length)return;
+  let previous;
+  try{previous=JSON.parse(sessionStorage.getItem('hardwood.injury64.'+u.id))}catch{return}
+  if(resumeAction(previous,u))promptResume64({...previous,goal:restoreGoal(previous.goal)});
+}
+dialog.addEventListener('close',()=>{
+  if(dialog.open||!resume64||dialog.dataset.kind!=='resume64')return;
+  if(resume64.universe===u.id)rememberStop64(null);
+  resume64=null;
+});
 async function submitSimulation64(request,background,goal){
   const calendar=goal&&w.phase==='regular'&&!w.live?.exhibition&&
     !['possession','quarter','jumpWarmup','finishBeforeSigning'].includes(goal.mode);
@@ -1067,12 +1083,11 @@ async function action(data,message) {
     return;
   }
   if(stop64){
-    rememberStop64(null);
     if(resolvedInjury(stop64,u)){
-      resume64={...stop64,revision:u.revision};
-      show(resumePrompt(w,resume64,isEnglish(),V.esc,V.btn),'resume64');
+      promptResume64({...stop64,revision:u.revision});
       return;
     }
+    rememberStop64(null);
   }
   if(data.type==='advance'&&(warmGame||data.mode==='jumpWarmup')){
     if(page!=='game')navigate('game');
@@ -1558,10 +1573,20 @@ async function handle(button){
     case 'hold64':
     case 'resume64':{
       const ticket=resume64;
+      const next=resumeAction(ticket,u);
       resume64=null;dialog.close();
-      if(!ticket||ticket.revision!==u.revision||!resolvedInjury(ticket,u))break;
+      if(!next)break;
       if(!['dashboard','game','playoffs'].includes(page))navigate('game');
-      if(a==='resume64')await action(ticket.goal,isEnglish()?'Progress saved':'进度已保存');
+      if(a==='hold64'){rememberStop64(null);break;}
+      // Leave the ticket available until the action succeeds. A failed
+      // request must never silently replay or discard the original goal.
+      try{
+        await action(next,isEnglish()?'Progress saved':'进度已保存');
+        if(incoming64===ticket)rememberStop64(null);
+      }catch(error){
+        if(resumeAction(ticket,u)&&!dialog.open)promptResume64(ticket);
+        throw error;
+      }
       break;
     }
     case 'injuryChoice':{
@@ -2206,6 +2231,7 @@ async function reloadDesk(){
         history.replaceState(null,'',launchUrl);
       }
       opened=true;
+      reopenResume64();
       return;
     }
     // Check the saved revision first. No-op refreshes leave unsent messages,
@@ -2214,6 +2240,7 @@ async function reloadDesk(){
     const current=rows.find(r=>r.id===u.id);
     if(current?.revision!==u.revision||w.live){
       await load(u.id);
+      reopenResume64();
       notice(isEnglish()?'Latest save loaded.':'已读取最新进度');
       return;
     }

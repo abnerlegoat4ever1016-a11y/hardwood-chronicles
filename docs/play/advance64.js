@@ -6,7 +6,7 @@ export function resumeTarget(w,a){
     const date=new Date(Date.parse(w.date)+periods[a.mode]*86400000).toISOString().slice(0,10);
     return {type:a.type,mode:'date',date};
   }
-  return {...a};
+  return a.mode==='jumpAllStar'?{type:'advance',mode:'jumpAllStar'}:{...a};
 }
 // Accept only a simulation command from tab storage. Never replay a saved request body.
 export function restoreGoal(goal){
@@ -44,6 +44,15 @@ export function matchesInjury(ticket,u){
 export function resolvedInjury(ticket,u){
   return !!ticket&&ticket.universe===u.id&&ticket.year===u.w.year&&ticket.game===u.w.live?.id&&
     !u.w.league?.paused?.length&&!!u.w.live&&!u.w.live.done;
+}
+// Construct a fresh, validated action for this specific pause. A second
+// injury gets a new ticket, not the preceding player's clearance.
+export function resumeAction(ticket,u){
+  if(!ticket||ticket.revision!==u.revision||!resolvedInjury(ticket,u))return null;
+  const goal=restoreGoal(ticket.goal);
+  if(goal?.mode!=='jumpAllStar')return goal;
+  if(typeof ticket.player!=='string'||!ticket.player)return null;
+  return {...goal,resumeInjury:{game:ticket.game,player:ticket.player}};
 }
 export function resumePrompt(w,ticket,en,esc,btn){
   const t=(zh,us)=>en?us:zh;

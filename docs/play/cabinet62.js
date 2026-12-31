@@ -1,8 +1,8 @@
-import {directoryPlayer} from './player-search.js?v=0.9.18.60';
-import {honorLabel62,honorOrder62,playerHonors62,inJournal64} from './honors62.js?v=0.9.18.60';
-import {yearLabel62} from './career62.js?v=0.9.18.60';
-import {comparisonLedger} from './legacy-metrics.js?v=0.9.18.60';
-import {compose65,hall66,object65,placement65,inspect65,rotatable65} from './museum65.js?v=0.9.18.60';
+import {directoryPlayer} from './player-search.js?v=0.9.18.61';
+import {honorLabel62,honorOrder62,playerHonors62,inJournal64} from './honors62.js?v=0.9.18.61';
+import {yearLabel62} from './career62.js?v=0.9.18.61';
+import {comparisonLedger} from './legacy-metrics.js?v=0.9.18.61';
+import {compose65,hall66,object65,placement65,inspect65,rotatable65} from './museum65.js?v=0.9.18.61';
 
 const category=h=>inJournal64(h)?'journal':['champion','mvp','fmvp'].includes(h.key)?'major':'other';
 const stamp=h=>h.calendarYear?String(h.calendarYear):yearLabel62(h.year);

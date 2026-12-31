@@ -1,4 +1,4 @@
-import {coachNotice59} from './coach-honor59.js?v=0.9.18.60';
+import {coachNotice59} from './coach-honor59.js?v=0.9.18.61';
 
 // Old saves contain dated text only. Use a recorded category when available and
 // classify the original, untranslated text otherwise. Keep every event once.

@@ -3,7 +3,7 @@ let requestId = 0;
 let engine, failed;
 
 function connect() {
-  const next = new Worker(new URL('./game-worker.js?v=0.9.18.60', import.meta.url), { type: 'module' });
+  const next = new Worker(new URL('./game-worker.js?v=0.9.18.61', import.meta.url), { type: 'module' });
   engine = next;
   failed = undefined;
   function disconnect() {

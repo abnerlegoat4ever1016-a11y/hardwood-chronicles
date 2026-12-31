@@ -1,7 +1,7 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.60';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.60';
-import {hiddenCount57,hiddenShelf57} from './badges57.js?v=0.9.18.60';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.61';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.61';
+import {hiddenCount57,hiddenShelf57} from './badges57.js?v=0.9.18.61';
 
 // One device-local challenge per timeline. Only the schedule and official box scores count.
 const regular=(w,g)=>(g.home===w.club||g.away===w.club)&&!g.playIn&&!g.series;

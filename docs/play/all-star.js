@@ -1,5 +1,5 @@
-import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.60';
-import {isEnglish} from './locale.js?v=0.9.18.60';
+import {btn,table,esc,player,boxView} from './views.js?v=0.9.18.61';
+import {isEnglish} from './locale.js?v=0.9.18.61';
 
 const t=(zh,en)=>isEnglish()?en:zh;
 const title=()=>t('全明星赛','All-Star Game');
@@ -29,8 +29,8 @@ export function starEntry(w){
 // Simulating to a calendar date can otherwise play the exhibition before the user sees it.
 export function starPrompt(w,alternative=''){
   return '<h2>★ '+title()+' · '+esc(w.starGame)+'</h2><p>'+
-    t('跳入会模拟并保存此前的赛程，停在全明星开球前。遇到待办会先暂停，处理后可再次跳入。',
-      'Jump In simulates and saves earlier games, then stops at tipoff. If an alert interrupts play, resolve it and choose Jump In again.')+
+    t('跳入会模拟并保存此前的赛程，停在全明星开球前。途中有人受伤会先暂停，处理后选「继续模拟」，可从原回合继续。',
+      'Jump In simulates and saves earlier games, then stops at tipoff. If an injury stops play, resolve it and select Resume simulation to pick up where you left off.')+
     '</p><p class="sub">'+t('直接推进越过比赛日会自动打完全明星赛。完赛后只能查看已归档的赛况。',
       'Advancing past game day plays the exhibition automatically. After the final buzzer only the archived game is available.')+
     '</p><div class="controls">'+btn(t('确认跳入','Confirm Jump In'),'fast','jumpAllStar','btn')+alternative+'</div>';
