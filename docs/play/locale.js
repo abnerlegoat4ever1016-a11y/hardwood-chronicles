@@ -2262,6 +2262,8 @@ words.set('确认理事会表决','Confirm board vote');
 words.set('确认表决','Confirm vote');
 words.set('有年龄与体测依据的退役球员不足，请换一种方式','Not enough eligible retired players with documented age and measurements. Choose a different class.');
 words.set('本届已确定或暂不可选','This class is already locked or unavailable right now.');
+const franchiseTitles88=new Map("亚特兰大老鹰|Atlanta Hawks\n波士顿凯尔特人|Boston Celtics\n芝加哥公牛|Chicago Bulls\n克利夫兰骑士|Cleveland Cavaliers\n达拉斯小牛|Dallas Mavericks\n达拉斯独行侠|Dallas Mavericks\n丹佛掘金|Denver Nuggets\n底特律活塞|Detroit Pistons\n金州勇士|Golden State Warriors\n休斯敦火箭|Houston Rockets\n印第安纳步行者|Indiana Pacers\n洛杉矶快船|Los Angeles Clippers\n洛杉矶湖人|Los Angeles Lakers\n孟菲斯灰熊|Memphis Grizzlies\n迈阿密热火|Miami Heat\n密尔沃基雄鹿|Milwaukee Bucks\n明尼苏达森林狼|Minnesota Timberwolves\n新泽西篮网|New Jersey Nets\n布鲁克林篮网|Brooklyn Nets\n新奥尔良黄蜂|New Orleans Hornets\n新奥尔良鹈鹕|New Orleans Pelicans\n纽约尼克斯|New York Knicks\n奥兰多魔术|Orlando Magic\n费城76人|Philadelphia 76ers\n菲尼克斯太阳|Phoenix Suns\n波特兰开拓者|Portland Trail Blazers\n萨克拉门托国王|Sacramento Kings\n圣安东尼奥马刺|San Antonio Spurs\n西雅图超音速|Seattle SuperSonics\n俄克拉荷马城雷霆|Oklahoma City Thunder\n夏洛特山猫|Charlotte Bobcats\n夏洛特黄蜂|Charlotte Hornets\n多伦多猛龙|Toronto Raptors\n犹他爵士|Utah Jazz\n华盛顿奇才|Washington Wizards".split('\n').map(row=>row.split('|')));
+for(const [cn,en] of franchiseTitles88)words.set(cn,en);
 const keys=[...words.keys()].sort((a,b)=>b.length-a.length);
 const pattern=new RegExp(keys.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 const han=/\p{Script=Han}/u;
@@ -2344,6 +2346,11 @@ function phrases(value){
 export function translate(value){
   if(!han.test(value))return value;
   if(/^通过需要 \d+ 张赞成票。$/.test(value))return value.match(/\d+/)[0]+' yes votes required.';
+  const pick=value.match(/^(\d{4}) 年选秀已按历史顺位及选秀夜交易归属落位。按模拟合同签约 (\d+) 人，保留签约权 (\d+) 人。$/);
+  if(pick)return pick[1]+' draft · Real picks and draft-night trades applied. Signed to simulated contracts: '+pick[2]+'. Rights retained: '+pick[3]+'.';
+  const intro=value.match(/^(\d{4}) 年选秀前夜。此前赛果已归档，(从选秀签约后由你接手|本届选秀由你改写)。开档合同和未来签权为模拟基线。$/);
+  if(intro)return intro[1]+' draft · Prior results archived. '+(intro[2].startsWith('从')?'Take over after rookie signings.':'Make your own picks.')+' Opening contracts and future picks are estimates.';
+  if(value.startsWith('经营权切换：'))return value.replace('经营权切换：','Team change: ').replace(/。$/,'.');
   const exact=words.get(value.trim());
   if(exact)return value.replace(value.trim(),()=>exact);
   value=phrases(value);
@@ -2357,8 +2364,13 @@ export function translate(value){
 function translateNode(node,raw){
   if(!han.test(raw))return raw;
   const parent=node.parentElement;
-  const title=name=>/^(?:新宇宙|原始时间线|\d{4}-\d{2}-\d{2} · 分支)$/.test(name)?translate(name):name;
-  if(parent?.id==='timelineName')return title(raw);
+  // Translate the exact standard template in the UI only. Never rewrite save metadata.
+  const title=name=>{
+    const match=name.match(/^(.+) · (20(?:0[3-9]|1\d|2[0-6]))( · 选秀后)?$/);
+    if(match&&franchiseTitles88.has(match[1]))return franchiseTitles88.get(match[1])+' · '+match[2]+(match[3]?' · Post-draft':'');
+    return /^(?:新宇宙|原始时间线|\d{4}-\d{2}-\d{2} · 分支)$/.test(name)?translate(name):name;
+  };
+  if(parent?.id==='timelineName'||parent?.closest?.('.timeline-list')&&franchiseTitles88.has(raw.split(' · ')[0]))return title(raw);
   if(parent?.id==='branch'){
     const split=raw.lastIndexOf(' · 引擎 ');
     if(split>=0)return title(raw.slice(0,split))+translate(raw.slice(split));

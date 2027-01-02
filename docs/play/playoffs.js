@@ -1,7 +1,7 @@
-import {isEnglish} from './locale.js?v=0.9.18.87';
-import {coachLabel59} from './coach-honor59.js?v=0.9.18.87';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.87';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.87';
+import {isEnglish} from './locale.js?v=0.9.18.88';
+import {coachLabel59} from './coach-honor59.js?v=0.9.18.88';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.88';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.88';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';

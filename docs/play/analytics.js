@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.87';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.87';
-import {isEnglish} from './locale.js?v=0.9.18.87';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.87';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.88';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.88';
+import {isEnglish} from './locale.js?v=0.9.18.88';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.88';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);

@@ -1,5 +1,5 @@
-import {esc} from './views.js?v=0.9.18.87';
-import {playerNameMatches,playerSearchKey} from './player-search.js?v=0.9.18.87';
+import {esc} from './views.js?v=0.9.18.88';
+import {playerNameMatches,playerSearchKey} from './player-search.js?v=0.9.18.88';
 
 const parts={
   peak:['巅峰','Peak',30],

@@ -1,4 +1,4 @@
-import {esc} from './views.js?v=0.9.18.87';
+import {esc} from './views.js?v=0.9.18.88';
 const labels={honors:['个人荣誉','Honors'],seasonStats:['赛季数据','Season production'],
  careerRecords:['历史累计纪录','Career records'],advanced:['高阶数据','Advanced stats'],titles:['冠军贡献','Title credit']};
 const awards={mvp:'MVP',fmvp:'FMVP',allNBA1:'最佳一阵',allNBA2:'最佳二阵',allNBA3:'最佳三阵',dpoy:'最佳防守球员',

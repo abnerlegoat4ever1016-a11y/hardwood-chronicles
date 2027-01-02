@@ -161,6 +161,12 @@ export function trackCalendar(main,w,goal,en,views){
   }
   function progress(status){
     if(disposed)return;
+    if(status.stage==='warmup'){
+      const label=status.kind==='summer'?t('夏季联赛','Summer League'):t('季前赛','Preseason');
+      draw(status.date);
+      banner.textContent=label+' · '+t('全联盟热身赛已完成 ','Exhibition games completed: ')+status.warmups;
+      return;
+    }
     if(status.finals?.length>cursor){
       frames.push(...status.finals.slice(cursor));
       cursor=status.finals.length;

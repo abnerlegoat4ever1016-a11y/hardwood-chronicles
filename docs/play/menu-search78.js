@@ -1,4 +1,4 @@
-import {loadHistory58, menuPlayerMatches, playerSearchKey, statArchive63} from './player-search.js?v=0.9.18.87';
+import {loadHistory58, menuPlayerMatches, playerSearchKey, statArchive63} from './player-search.js?v=0.9.18.88';
 
 // Navigation and the player directory share one search field. The live world
 // always wins over old archive rows and is read afresh after a save update.

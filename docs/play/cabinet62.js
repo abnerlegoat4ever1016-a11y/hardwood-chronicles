@@ -1,7 +1,7 @@
-import {directoryPlayer} from './player-search.js?v=0.9.18.87';
-import {honorLabel62,honorOrder62,inJournal64} from './honors62.js?v=0.9.18.87';
-import {yearLabel62,careerHonors81} from './career62.js?v=0.9.18.87';
-import {compose65,hall66,object65,placement65,inspect65,rotatable65} from './museum65.js?v=0.9.18.87';
+import {directoryPlayer} from './player-search.js?v=0.9.18.88';
+import {honorLabel62,honorOrder62,inJournal64} from './honors62.js?v=0.9.18.88';
+import {yearLabel62,careerHonors81} from './career62.js?v=0.9.18.88';
+import {compose65,hall66,object65,placement65,inspect65,rotatable65} from './museum65.js?v=0.9.18.88';
 
 const category=h=>inJournal64(h)?'journal':['champion','mvp','fmvp'].includes(h.key)?'major':'other';
 const stamp=h=>h.calendarYear?String(h.calendarYear):yearLabel62(h.year);

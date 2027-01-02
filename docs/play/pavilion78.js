@@ -1,4 +1,4 @@
-import {clubDisplay,clubMark,team} from './team-brand.js?v=0.9.18.87';
+import {clubDisplay,clubMark,team} from './team-brand.js?v=0.9.18.88';
 
 const cities={
   ATL:'亚特兰大', BOS:'波士顿', CHI:'芝加哥', CLE:'克利夫兰', DAL:'达拉斯', DEN:'丹佛', DET:'底特律',
