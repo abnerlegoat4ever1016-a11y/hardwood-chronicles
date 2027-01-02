@@ -38,7 +38,14 @@
 .target53{flex-wrap:wrap;justify-content:space-between;border-radius:8px;background:color-mix(in srgb,var(--club-primary) 6%,var(--panel));margin:1.1em 0;padding:.9em 1.1em}
 .target53 strong{font-size:2em;color:var(--wine);line-height:1}
 #main .target53 p{font-size:.95em;margin:0;flex-basis:100%}
-.factors53>div{display:grid;grid-template-columns:minmax(8.2em,auto) 3.9em 1fr 2.4em;align-items:center;gap:.6em;padding:.58em 0;border-bottom:1px solid var(--line)}
+.factors53>div{display:grid;grid-template-columns:9em 3.9em minmax(0,1fr) 2.4em;align-items:center;gap:.6em;padding:.58em 0;border-bottom:1px solid var(--line)}
+.factors53 [data-hint=depth68]{display:none}
+.factors53 [data-hint-anchor=depth68]{display:grid;grid-template-columns:max-content auto;align-items:center;white-space:nowrap}
+.factors53 [data-hint-anchor=depth68]>.rule-hint{grid-area:1 / 2 / 3 / 3;margin:0 0 0 4px}
+body:has([data-hint-anchor=depth68] > .rule-hint[aria-expanded=true]) > .rule-bubble{
+  width:min(390px,calc(100vw - 20px));white-space:pre-line;font-variant-numeric:tabular-nums
+}
+body:has([data-hint-anchor=depth68] > .rule-hint[aria-expanded=true]) > .rule-bubble p:first-child{color:#ffe5a6;font-weight:650}
 .factors53 b,.factors53>div>small{text-align:right}
 .dossier53 small{color:var(--muted);font-size:.91em}
 .factors53 meter{width:100%;height:11px;border:0;min-width:0;accent-color:#477b74}

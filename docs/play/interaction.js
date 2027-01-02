@@ -1,11 +1,11 @@
-import {btn,card,esc} from './views.js?v=0.9.18.61';
-import {terms} from './frontoffice.js?v=0.9.18.61';
+import {btn,card,esc} from './views.js?v=0.9.18.87';
+import {terms} from './frontoffice.js?v=0.9.18.87';
 
 const labels={gm:'总经理',coach:'主教练',player:'球员',agent:'经纪人',league:'联盟官员'};
 export const ballots={yes:'赞成',no:'反对',abstain:'弃权'};
-const routes={coachRequest:['联系主教练','talk','coach'],gmRequest:['联系总经理','talk','gm'],agentRequest:['联系经纪人','talkAgent'],
+const routes={coachRequest:['战术与轮换','nav','coaching'],gmRequest:['球队阵容','nav','roster'],agentRequest:['合同及财政','nav','finance'],
   pause:['处理','nav','inbox'],draft:['查看顺位','nav','draft'],option:['查看球队选项','nav','draft'],
-  roster:['进入自由市场','nav','market'],rookie:['审阅合同','offer'],request:['联系球员','talkPlayer'],injury:['查看球员','player'],
+  roster:['进入自由市场','nav','market'],rookie:['审阅合同','offer'],request:['查看球员','player'],injury:['查看球员','player'],
   playoffs:['查看季后赛','nav','playoffs']};
 const option=(id,label,selected)=>'<option value="'+esc(id)+'" '+(selected?'selected':'')+'>'+esc(label)+'</option>';
 const reasons={offlineSelected:'已选择离线模式',settingsUnreadable:'无法读取模型设置',missingCredential:'缺少所选服务的密钥',
@@ -34,7 +34,7 @@ export function voteBanner(w){
   const b=w.ballot;
   return card('联盟理事会待表决','<p>'+esc(b.kind==='expansion'?'扩军 · '+b.city:b.kind==='rebrand'?'更名 · '+b.name:'迁址 · '+b.team+' → '+b.city)+'</p>'+
     '<p class="sub">通过需要 '+b.needed+' 张赞成票。</p><div class="controls">'+
-    Object.entries(ballots).map(([id,label])=>btn(label,'reviewVote',id)).join('')+btn('询问联盟官员','talk','league')+'</div>');
+    Object.entries(ballots).map(([id,label])=>btn(label,'reviewVote',id)).join('')+'</div>');
 }
 export function briefing(w,items=[]){
   if(!items.length)return '';
@@ -85,6 +85,8 @@ export function dialogue(w,state,briefs=[],en=false){
       ['专项训练',personal?'你觉得自己该练什么？':'那他该练什么？'],personal?['鼓励','我相信你，加油！']:['补强','我们现在缺什么？']);
     examples[state.role]='本地会谈无需模型或外部接口。支持点名、追问近况、体力和训练。执行决定仍需确认。';
   }
+  const reel=state.role==='player'&&w.players[state.person]&&state.turns.some(line=>/退役|告别赛季|挂靴|retir|farewell/i.test(line.text))?
+    '<div data-raw>'+btn(tr('生涯回望 · 一起看看走过的赛季','Career reel · Look back together'),'reel69',state.person,'link')+'</div>':'';
   const news=briefing(w,briefs)||card('管理简报','<p class="sub">暂无待处理事项。</p>');
   const englishPrompts={
     coach:[['Training','How do training and workload differ?'],['Roles','How should we stagger two playmakers?'],['Schedule','Who do we play next?']],
@@ -104,7 +106,7 @@ export function dialogue(w,state,briefs=[],en=false){
   return '<div class="page-head"><h1 class="page-title">管理层对话</h1><div class="sub" data-hint>本地规则可读取队内记录、合同和战术范围。决定须经核对与确认。</div></div>'+
     '<div class="front-office39"><div class="chat39">'+
     card('会谈',speaker+(state.mode==='configured'?providerStatus(state.provider):'')+(state.transient?'<p role="status" data-raw>'+esc(state.transient)+'</p>':'')+
-      '<div class="dialogue-transcript" role="log" aria-live="polite">'+transcript+'</div>'+choices+form+extras+
+      '<div class="dialogue-transcript" role="log" aria-live="polite">'+transcript+'</div>'+reel+choices+form+extras+
       (!menu&&!en?'<p class="sub" data-hint>'+esc(examples[state.role])+'</p>':''))+proposal+commitments+
       '</div><div class="briefing39">'+news+'</div></div>';
 }

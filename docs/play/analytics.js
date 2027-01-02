@@ -1,7 +1,7 @@
-import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.61';
-import {statCells,statColumns} from './stat-lines.js?v=0.9.18.61';
-import {isEnglish} from './locale.js?v=0.9.18.61';
-import {starEntry,starArchive} from './all-star.js?v=0.9.18.61';
+import {card,table,btn,esc,team,player,seasonLabel,milestoneCount} from './views.js?v=0.9.18.87';
+import {statCells,statColumns} from './stat-lines.js?v=0.9.18.87';
+import {isEnglish} from './locale.js?v=0.9.18.87';
+import {starEntry,starArchive} from './all-star.js?v=0.9.18.87';
 
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const n=(value,d=2)=>value==null?'—':Number(value).toFixed(d);
@@ -196,7 +196,7 @@ export function starBallot(w,data){
   const body=rows.slice(d.page*size,(d.page+1)*size).map(p=>{
     const selected=d.picks.includes(p.id),blocked=!selected&&full(p);
     return '<tr class="'+(selected?'on':'')+'" data-candidate="'+esc(p.id)+'"><td>'+esc(w.players[p.id].name)+'</td><td>'+esc(p.pos)+'</td><td>'+esc(p.team)+'</td><td>'+
-      n(p.ppg,1)+'</td><td><strong>'+p.votes.toLocaleString('en-US')+'</strong>'+(p.localPct!=null?' <small data-raw>'+t('本地 ','Local ')+(p.localPct>0?'+':'')+p.localPct.toFixed(1)+'%</small>':'')+'</td><td>'+
+      n(p.ppg,1)+'</td><td><strong>'+p.votes.toLocaleString('en-US')+'</strong>'+(p.loyalVotes!=null?' <small data-raw>'+t('累计人气 ','Following ')+p.loyalVotes.toLocaleString('en-US')+'</small>':'')+(p.localPct!=null?' <small data-raw>'+t('本地 ','Local ')+(p.localPct>0?'+':'')+p.localPct.toFixed(1)+'%</small>':'')+'</td><td>'+
       button('pick',p.id,selected?t('撤选','Remove'):blocked?t('已满','Full'):t('选入','Pick'),selected,blocked)+'</td></tr>';
   }).join('');
   return '<form id="starBallot"><div class="controls">'+tabs+filter('team',t('全部球队','All teams'),teams.map(c=>[c,en?c:c+' · '+team(c)]))+
@@ -217,12 +217,19 @@ export function ecosystem(w,data,edition=null){
   const titles={mvp:'最有价值球员竞逐',defense:'最佳防守球员竞逐',rookies:'最佳新秀竞逐',sixth:'最佳第六人竞逐',mip:'最快进步球员竞逐',fmvp:'总决赛最有价值球员竞逐',allNBA:'最佳阵容观察',allDefense:'最佳防守阵容观察'};
   const races=Object.entries(data.races).map(([key,rows])=>{
     const sixth=key==='sixth'&&rows.some(x=>Number.isInteger(x.reserves));
-    const headers=sixth?[cols[0],cols[1],isEnglish()?'GP · GS / Bench':'场次 · 首发 / 替补',
+    const progress=key==='mip'&&rows.some(x=>x.change69);
+    const delta=x=>x==null?'—':(x>0?'+':'')+n(x,1);
+    const help=progress?'<span data-hint>'+(isEnglish()?
+      '64% change in per-game production and 36% change per 36 minutes. Both include efficiency, playmaking, rebounding and defense. Limited samples carry less weight. Overall rating changes do not count.':
+      '场均综合贡献变化占 64%，每 36 分钟贡献变化占 36%。计入得分和效率、组织、篮板及防守，样本少时降低权重。总评涨幅不计分。')+'</span>':'';
+    const headers=progress?[...cols.slice(0,3),isEnglish()?'Δ MPG / PPG':'场均变化 · 分钟 / 得分',cols[3]]:sixth?[cols[0],cols[1],isEnglish()?'GP · GS / Bench':'场次 · 首发 / 替补',
       isEnglish()?'Bench MPG / PPG':'替补分钟 / 得分',cols[3]]:cols;
     const displayHeaders=key==='mvp'||key==='allNBA'?[...headers.slice(0,-1),key==='mvp'?(isEnglish()?'MVP score':'MVP 评选分'):(isEnglish()?'All-NBA score':'阵容分')]:headers;
-    return card(titles[key],rows.length?table(displayHeaders,rows.map(p=>row([labelPlayer(w,p.id),esc(team(p.team)),
-      ...(sixth?[p.gp+' · '+p.starts+' / '+p.reserves,n(p.benchMPG,1)+' / '+n(p.benchPPG,1)+
-        (p.benchSample<p.reserves?' ('+p.benchSample+' GP)':'')]:[p.gp]),n(p.score,key==='mvp'||key==='allNBA'?2:1)]))):'<p class="sub">比赛样本不足</p>');
+    const published=w.awardCalendar?.published?.[key]?.length;
+    const detail=published&&['mvp','fmvp'].includes(key)&&(key==='fmvp'||w.awardCalendar.model>=12)?btn(isEnglish()?'Ballot details':'评选明细',key==='fmvp'?'finalsBallot64':'mvpBreakdown57',w.year,'name'):'';
+    return card(detail?(key==='mvp'?'MVP':'FMVP')+(isEnglish()?' · Final':' · 最终排名'):titles[key],detail+help+(rows.length?table(displayHeaders,rows.map(p=>row([labelPlayer(w,p.id),esc(team(p.team)),
+      ...(progress?[p.gp,delta(p.change69?.minutes)+' / '+delta(p.change69?.points)]:sixth?[p.gp+' · '+p.starts+' / '+p.reserves,n(p.benchMPG,1)+' / '+n(p.benchPPG,1)+
+        (p.benchSample<p.reserves?' ('+p.benchSample+' GP)':'')]:[p.gp]),n(p.score,key==='mvp'||key==='fmvp'||key==='allNBA'?2:1)]))):'<p class="sub">比赛样本不足</p>'));
   }).join('');
   const weekly=card('周最佳',table(['周次','分区','球员','场次','PTS','AST','REB'],data.weekly.flatMap(week=>week.winners.map(p=>
     row([week.from,p.conf,labelPlayer(w,p.id),p.gp,p.pts,p.ast,p.reb])))));
@@ -244,7 +251,10 @@ export function ecosystem(w,data,edition=null){
     ordered.length?btn('模型编排简报','mediaEdition','','link'):'');
   const c=data.calendar;
   const events=data.allStars.slice().reverse().map(a=>'<details><summary>'+a.date+(a.score?' · 东部 '+a.score[0]+' / 西部 '+a.score[1]:'')+
-    '</summary>'+(a.teams?['E','W'].map(conf=>'<p><strong>'+conf+'</strong> · '+a.teams[conf].starters.map(id=>name(w,id)).join(', ')+' · 替补 '+a.teams[conf].reserves.map(id=>name(w,id)).join(', ')+'</p>').join(''):'')+
+    '</summary>'+(a.teams?['E','W'].map(conf=>'<p><strong>'+conf+'</strong> · '+a.teams[conf].starters.map(id=>name(w,id)).join(', ')+' · 替补 '+a.teams[conf].reserves.map(id=>name(w,id)).join(', ')+'</p>'+
+        (a.teams[conf].replacements??[]).map(x=>'<p class="sub" data-raw>'+name(w,x.out)+(isEnglish()?' · selected, unavailable':' · 入选未出赛')+
+          (x.starter?'　'+name(w,x.starter)+(isEnglish()?' · promoted to starter':' · 递补首发'):'')+
+          (x.in?'　'+name(w,x.in)+(isEnglish()?' · replacement':' · 递补入选'):'')+'</p>').join('')).join(''):'')+
     (a.unavailable?'<p>'+esc(a.unavailable)+'</p>':'')+(a.mvp?'<p>MVP · '+name(w,a.mvp)+'</p>':'')+
     (a.score?starArchive(a.year,a.replay):'')+'</details>').join('');
   const ballot=starBallot(w,data);

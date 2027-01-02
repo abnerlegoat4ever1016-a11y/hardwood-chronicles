@@ -1,7 +1,7 @@
 // The manager's desk is a local view. No RNG, world writes, roster edits or secret bonuses.
-import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.61';
-import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.61';
-import {hiddenCount57,hiddenShelf57} from './badges57.js?v=0.9.18.61';
+import {btn,esc,clubDisplay,clubMark,dashboard} from './views.js?v=0.9.18.87';
+import {badgeMarkup,hasBadge,fitBadge,paintBadge,updateBadge} from './team-brand.js?v=0.9.18.87';
+import {hiddenCount57,hiddenShelf57} from './badges57.js?v=0.9.18.87';
 
 // One device-local challenge per timeline. Only the schedule and official box scores count.
 const regular=(w,g)=>(g.home===w.club||g.away===w.club)&&!g.playIn&&!g.series;
@@ -231,8 +231,10 @@ export function challengeSheet(w,book,mode,en){
     '<select id="challengePlayer43">'+players.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></h3><div id="playerChoices44" aria-live="polite">'+playerChoices44(w,players[0],en,book.records)+'</div></section></div>'+
     '<small>'+t('个人挑战仅计该球员为本队取得的数据，缺阵仍占场次。记录保存在本机当前时间线，不改变比赛或能力值。','Only stats for your team count. Missed games still use a slot. Challenges stay on this device and timeline and have no effect on ratings or results.')+'</small>');
 }
-export function simpleLink(id,page){
-  return page===id||['dashboard','roster','coaching','draft','game','standings','forecast','ratings','market','inbox','goat45','universes'].includes(id);
+// Both values of the former view preference resolve to the same navigation.
+// Keep the old helpers' call signatures for older integrations.
+export function simpleLink(id,page,historyArchives=false){
+  return page===id||Object.hasOwn(sectionTitles,id)&&id!=='milestone-leaders'&&(id!=='archive'||historyArchives);
 }
 function badgeSettings(w,en){
   const t=(zh,eng)=>en?eng:zh;
@@ -298,12 +300,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('change',editMark);
 }
 
-export function modeBar(w,simple,en){
+export function modeBar(w,_oldMode,en){
   const t=(zh,eng)=>en?eng:zh;
   const rules=w.simulationRules>=9?'R'+w.simulationRules:w.pendingSimulation?t('旧版 · 终场切换','Legacy · switch at final buzzer'):w.simulationRules>=2?'R'+w.simulationRules+' → R9':t('旧版','Legacy');
-  return '<section data-raw class="desk-mode"><div role="group" aria-label="'+t('管理视图','Management view')+'">'+
-    [true,false].map(s=>'<button data-action="deskMode" data-value="'+(s?'simple':'full')+'" aria-pressed="'+(simple===s)+'">'+'<span>'+(s?t('轻松','Casual'):t('深度','Advanced'))+'</span><span class="mode-noun">'+t('管理',' Management')+'</span></button>').join('')+
-    '</div><details class="desk-settings"><summary aria-label="'+t('个人队标与模拟规则','Custom logos and simulation rules')+'" title="'+t('个人队标与模拟规则','Custom logos and simulation rules')+'">'+
+  return '<section data-raw class="desk-mode"><details class="desk-settings"><summary aria-label="'+t('个人队标与模拟规则','Custom logos and simulation rules')+'" title="'+t('个人队标与模拟规则','Custom logos and simulation rules')+'">'+
     '<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg></summary>'+
     '<div class="desk-menu">'+badgeSettings(w,en)+btn(t('模拟规则 · ','Rules · ')+rules,'rules','','link')+'</div></details></section>';
 }
@@ -323,8 +323,8 @@ export function confirmDraft(w,en,summer=''){
   const t=(zh,eng)=>en?eng:zh;
   return '<section data-raw><h2>'+t('委托总经理完成选秀？','Delegate the draft?')+'</h2><p>'+esc(clubDisplay(w).name)+' · '+t('按现有经营目标完成余下选秀并处理新秀合同。已完成的顺位保留。总经理将继续负责签约和交易，直到你在管理层授权中收回。教练权限保持原样。','The GM will finish this draft and handle rookie contracts under your current plan. Existing picks stand. The GM keeps authority over deals and signings until you revoke it. Coaching authority stays unchanged.')+'</p><p>'+t('每一步都会保存。想试另一条路线，先保存节点。','Each step autosaves. Save a checkpoint first to try both paths.')+'</p>'+summer+'<div class="controls">'+btn(t('确认委托','Delegate to GM'),'delegateNow','','btn')+btn(t('我自己选','Make my picks'),'nav','draft')+'</div></section>';
 }
-export function desk(w,run,en,simple=true,receipt=null,records=[]){
-  return dashboard(w,{en,simple,receipt,sprint:challenge(w,run,en,records)});
+export function desk(w,run,en,_oldMode,receipt=null,records=[]){
+  return dashboard(w,{en,receipt,sprint:challenge(w,run,en,records)});
 }
 // Compare actual registrations on either side of a delegated advance. No
 // assumptions about which free agents the GM will sign or how many.
@@ -355,7 +355,7 @@ const sections51=[
     ['market','自由市场','Free Agency','自由球员 签约 agents'],
     ['draft','选秀与球探','Draft & Scouting','新秀 prospects'],
     ['finance','合同及财政','Contracts & Salary Cap','工资帽 奢侈税 续约 finance payroll'],
-    ['dialogue','管理层对话','Conversations','简报 谈话 教练 经纪人 briefing staff dialogue']
+    ['briefing','管理简报','Briefing','简报 待办 事件 briefing updates']
   ]],
   ['比赛与排名','Games & Standings','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3m3 0h2',[
     ['game','比赛中心','Game Center','赛程 日历 模拟 实况 全明星 calendar schedule sim'],
@@ -364,7 +364,7 @@ const sections51=[
     ['forecast','战力预测榜','Power Rankings','争冠 战力 预测 战绩 教练自由市场 教练考核 预期 goals power rankings coach market']
   ]],
   ['球员与数据','Players & Stats','M4 20V10h3v10zm7 0V4h3v16zm7 0V7h3v13z',[
-    ['players','球员专栏','Player Directory','球员数据 热图 热区图 查找 搜索 profiles shot chart'],
+    ['players','球员专栏','Player Directory','球员数据 热图 热区图 查找 搜索 生涯数据 荣誉 奖项柜 profiles shot chart career stats honors trophy case'],
     ['compare','球员对比','Player Comparison','交锋 比较 compare matchup'],
     ['ratings','能力值排名','Player Ratings','总评 能力值排行榜 ratings ranking overall ovr'],
     ['stats','深度数据','League Leaders','统计 排行 stats'],
@@ -379,22 +379,27 @@ const sections51=[
   ]],
   ['生涯与存档','Careers & Saves','M5 4h14v5H5zM6 9v11h12V9m-8 4h4',[
     ['goat45','GOAT 追逐','GOAT Chase','历史排名 王朝 dynasty'],
-    ['legacy','LeBron 生涯','LeBron’s Career','勒布朗 詹姆斯 James'],
     ['universes','平行宇宙','Universes','新开局 新建宇宙 选择球队 存档 时间线 分支 回收站 读档 saves new game branches timelines']
   ]]
 ];
 
 export const sectionTitles=Object.fromEntries(sections51.flatMap(([, , ,routes])=>routes.map(([id,label])=>[id,label])));
 
-export function navigation51(page,simple,historyArchives,en){
+export function navigation51(page,_oldMode,historyArchives,en){
   let current='',sections='';
   const choose=(zh,eng)=>en?eng:zh;
   for(const [zh,eng,icon,routes] of sections51){
-    const items=routes.filter(([id])=>page===id||(id!=='milestone-leaders'&&(id!=='archive'||historyArchives)&&(!simple||simpleLink(id,page))));
+    const items=routes.filter(([id])=>simpleLink(id,page,historyArchives)&&!(id==='history'&&historyArchives));
     if(!items.length)continue;
-    const active=items.some(([id])=>id===page);
+    const selectedPage=historyArchives&&page==='history'?'archive':page;
+    const active=items.some(([id])=>id===selectedPage);
     const links=items.map(([id,label,name,aliases])=>{
-      const selected=id===page;
+      if(historyArchives&&id==='archive'){
+        label='历史与档案';
+        name='History & Archives';
+        aliases+=' 赛季档案 联盟历史 赛季奖项 逐场历史 season archive league history awards';
+      }
+      const selected=id===selectedPage;
       if(selected)current=choose(label,name);
       return '<button type="button" class="nav'+(selected?' active':'')+'" data-action="nav" data-value="'+id+'"'+(selected?' aria-current="page"':'')+
         ' data-find="'+esc([zh,eng,label,name,aliases].join(' ').toLowerCase())+'">'+esc(choose(label,name))+'</button>';
@@ -402,11 +407,11 @@ export function navigation51(page,simple,historyArchives,en){
     sections+='<details name="section51"'+(active?' open':'')+'><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg>'+
       esc(choose(zh,eng))+'</summary><div>'+links+'</div></details>';
   }
-  const find=choose('查找功能','Find a page');
-  const empty=simple?choose('没有匹配项。深度管理可查看更多功能。','No matches. Switch to Advanced for more pages.'):choose('未找到相关功能','No matching pages');
+  const find=choose('查找功能或球员','Find page or player');
+  const empty=choose('未找到相关功能或球员','No matching pages or players');
   return '<button type="button" data-nav-toggle aria-controls="menu51" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>'+
     choose('菜单','Menu')+'<span>'+esc(current)+'</span></button>'+
     '<div id="menu51"><label class="find51"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>'+
-    '<input type="search" autocomplete="off" aria-label="'+find+'" placeholder="'+find+'"></label>'+
-    '<div class="sections51">'+sections+'<p role="status" hidden>'+empty+'</p></div></div>';
+    '<input type="search" autocomplete="off" spellcheck="false" maxlength="100" enterkeyhint="search" aria-controls="matches78" aria-label="'+find+'" placeholder="'+find+'"></label>'+
+    '<div class="sections51" id="matches78">'+sections+'<p role="status" hidden>'+empty+'</p></div></div>';
 }

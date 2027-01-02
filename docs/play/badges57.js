@@ -1,4 +1,4 @@
-import {btn,esc} from './views.js?v=0.9.18.61';
+import {btn,esc} from './views.js?v=0.9.18.87';
 
 // Rarity is a design tier, not a made-up global completion percentage.
 const rarity=[['珍藏','Collectible'],['稀有','Rare'],['史诗','Epic'],['传奇','Legendary']];

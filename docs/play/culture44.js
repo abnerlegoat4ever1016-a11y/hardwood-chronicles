@@ -1,5 +1,5 @@
-import {staffPanel45} from './staff45.js?v=0.9.18.61';
-import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.61';
+import {staffPanel45,staffChanges75} from './staff45.js?v=0.9.18.87';
+import {esc,btn,clubMark,clubDisplay,money,player} from './views.js?v=0.9.18.87';
 
 const translator=en=>(a,b)=>en?b:a;
 const role=(k,t)=>({HC:t('主教练','Head coach'),AC:t('助教','Assistant'),player:t('球员','Player'),GM:t('总经理','GM'),video:t('录像分析','Video analyst'),analyst:t('分析师','Analyst'),scout:t('球探','Scout')})[k]??esc(k);
@@ -8,7 +8,7 @@ const personality=(m,t)=>m.temper>=65?t('激情型','Fiery'):m.temper>=51?t('投
 const contacts=(w,t)=>t.room44.contacts.filter(x=>w.office?.free[x.id]&&Date.parse(w.date)-Date.parse(x.date)<28*86400000);
 const button=(text,id,on=false)=>btn(text,'bench44',id,on?'btn':'alt');
 const link=(url,text)=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+'</a>':esc(text);
-const meter=(name,n)=>'<div class="rate44"><span>'+name+'</span><b>'+Math.round(n)+'</b><i style="--rating:'+Math.round(n)+'%"></i></div>';
+const meter=(name,n)=>'<div class="rate44"><span>'+name+'</span><b>'+Math.round(n*10)/10+'</b><i style="--rating:'+Math.round(n)+'%"></i></div>';
 globalThis.document?.addEventListener('error',event=>{
  const img=event.target;
  if(!img.matches?.('img[data-coachremote]'))return;
@@ -61,6 +61,7 @@ export function mindLine44(w,p,en){
   meter(reason53(t('情绪敏感度','Reactivity'),t('敏感度是性格特点。数值越高，连续得失分时的情绪起伏越强，与当前满意度无关。','Reactivity describes personality. Higher values mean bigger swings during scoring runs, independent of satisfaction.')),m.temper)+meter(t('教练认可度','Coach approval'),m.approval)+'</div>';
 }
 function photo(c,t,id){
+ if(c.simulated80)return '<span class="photo44 remote44">'+esc(c.name.split(' ').map(s=>s[0]).join(''))+'</span>';
  return c.photo?'<img class="photo44" src="./'+esc(c.photo)+'" alt="'+esc(c.name)+'">':
   '<span class="photo44 remote44">'+link(c.photoSource,t('官网照片 ↗','Official portrait ↗'))+(c.remotePhoto?'<img data-coachremote alt="'+esc(c.name)+'" referrerpolicy="no-referrer" style="object-position:'+Number(c.photoX??50)+'% 0%" src="'+esc(c.remotePhoto)+'" data-fallback="'+esc(c.originalPhoto)+'">':'')+'</span>';
 }
@@ -73,8 +74,9 @@ function bio44(w,id,t){
  return list(t('执教履历节选 · 开局前','Selected roles before opening night'),entries)+
   list(t('过往荣誉 · 开局前','Selected honors before opening night'),honors)+
   (resume.length?list(t('本宇宙 · 历任球队与荣誉','This universe · Former teams and awards'),resume):'')+
+  (c.simulated80?'<p class="note44">'+t('本宇宙成长起来的模拟教练。','A simulated coach from this universe.')+'</p>':
   '<p class="note44">'+link(c.source,t('履历来源 ↗','Biography ↗'))+'　'+t('照片','Photo')+' · '+link(c.photoSource,c.credit||c.name)+'　'+link(c.terms,c.license||'')+
-  ' · '+t('照片年代可能与模拟年份不同。','Photos may be from a different season.')+'</p>';
+  ' · '+t('照片年代可能与模拟年份不同。','Photos may be from a different season.')+'</p>');
 }
 function ratings44(pro,t){
  const r=pro.ratings;
@@ -125,10 +127,10 @@ function coachRecord53(w,k,en){
  const post=[t('无缘季后赛','Missed playoffs'),t('首轮','First round'),t('分区半决赛','Conference semifinals'),
    t('分区决赛','Conference finals'),t('总决赛','Finals'),t('总冠军','Champions')];
  const decisions={manual:t('由你决定去留','Your decision'),noFit:t('留任 · 暂无合适替代','Retained · no suitable replacement'),
-   retained:t('留任','Retained'),dismissed:t('解雇','Dismissed'),unrated:t('暂不考核','No review')};
- const explain=t('总决赛后对照赛季初预测，胜场折算为 82 场。重建球队重视年轻球员的出场和成长。伤病、补强和季后赛表现也会影响评价。只有同时授权总经理和教练，系统才会替本队换帅。',
-   'Season reviews compare results with the opening forecast over 82 games. Rebuilding teams prioritize minutes and growth for young players. Injuries, additions and the playoffs also count. Your team will only change coaches automatically if both GM and coaching duties are delegated.');
- return '<section class="reviews53"><h3>'+t('主教练考核','Head coach reviews')+top+'</h3><p data-hint="coach52">'+explain+'</p>'+
+   retained:t('留任','Retained'),dismissed:t('解雇','Dismissed'),unrated:t('暂不考核','No review'),retired:t('退休','Retired')};
+ const explain=t('总决赛后对照赛季初预测，胜场折算为 82 场。重建球队重视年轻球员的出场和成长。伤病、补强和季后赛表现也会影响评价。只有同时授权总经理和教练，系统才会因战绩替本队换帅。',
+   'Season reviews compare results with the opening forecast over 82 games. Rebuilding teams prioritize minutes and growth for young players. Injuries, additions and the playoffs also count. Automatic dismissals for performance require both GM and coaching duties to be delegated. ');
+ return '<section class="reviews53"><h3>'+t('主教练考核','Head coach reviews')+top+'</h3><p data-hint="coach52">'+explain+(w.careerDrive80?t('教练主动退休时自动补缺，可在休赛期重新聘任。','If a coach retires, the club fills the vacancy. You can change the appointment in the offseason.'):'')+'</p>'+
    reviews.map(r=>'<details><summary>'+year(r.year)+' · '+esc(r.name)+'　'+coachVerdict53(r,en)+' · '+decisions[r.decision]+'</summary>'+
      '<p>'+goal(r.goal)+' · '+coachReason53(r,en)+' · '+post[r.round]+(r.replacement?' · '+t('接任 ','Succeeded by ')+esc(w.bench44.catalog[r.replacement].name):'')+'</p>'+
      '<p>'+t('预期 / 实际胜场 ','Expected / actual wins ')+r.expectedWins+' / '+r.actualWins+
@@ -142,11 +144,11 @@ function marketHistory53(w,k,en){
  if(!moves.length)return '';
  const pool=new Set(w.bench44.pool.map(x=>x.id));
  const item=x=>{
-  const status=x.reviewReason?coachReason53({reason:x.reviewReason},en):
+  const status=x.reason==='retired'?(x.cause==='chemistry'?t('长期磨合不佳后退休','Retired after prolonged chemistry issues'):t('因年龄退休','Retired due to age')):x.reviewReason?coachReason53({reason:x.reviewReason},en):
     x.reason==='resigned'?t('辞职','Resigned'):x.reason==='results'?t('战绩','Results'):t('球队决定','Team decision');
   const next=x.successor?w.bench44.catalog[x.successor]?.name:'';
   return '<div><span>'+esc(x.date)+' · '+esc(x.team)+'</span><span><b>'+esc(x.name)+'</b> · '+status+(next?' → '+esc(next):'')+'</span>'+
-   (pool.has(x.key44)?button(t('查看报价','View terms'),k+'|hire|'+x.key44):'<small>'+t('已执教','Hired')+'</small>')+'</div>';
+   (pool.has(x.key44)?button(t('查看报价','View terms'),k+'|hire|'+x.key44):'<small>'+(w.staffExits80?.retired[x.key44]?t('已退休','Retired'):t('已执教','Hired'))+'</small>')+'</div>';
  };
  return '<details class="moves53"><summary>'+t('联盟换帅记录','League coaching changes')+' · '+moves.length+'</summary>'+moves.map(item).join('')+'</details>';
 }
@@ -165,14 +167,15 @@ export function benchPanel44(w,route,en){
  const select='<select id="teamSwitch44" aria-label="'+t('球队','Team')+'">'+Object.keys(w.teams).sort().map(code=>'<option value="'+esc(code)+'" '+(code===k?'selected':'')+'>'+esc(code+' · '+(en?w.teams[code].name:clubDisplay(w,code).nickname))+'</option>').join('')+'</select>';
  const head='<article data-raw class="bench44"><div class="tabs44">'+select+tabs.map(([key,label])=>button(label,k+'|'+key,tab===key)).join('')+'</div>';
  if(w.staff45&&(tab==='staff'||own&&tab==='advice'))return head+staffPanel45(w,k,tab,choice,t)+'</article>';
- const status='<section class="coach44">'+photo(card,t,id)+'<div><small>'+esc(k)+'　/　'+t(q?'候选教练':'主教练',q?'CANDIDATE':'HEAD COACH')+'　·　'+t(card.born+' 年生','Born '+card.born)+'</small><h2 data-hint-anchor="coach52">'+esc(card.name)+'</h2><b>'+t(pro.zh,pro.en)+'</b><p>'+t('当前侧重','Current focus')+' · '+style(q?q.style:c.style,t)+'</p></div><div class="score44">'+
+ const job=q?t('候选教练','CANDIDATE'):c.acting80?t('临时主教练','INTERIM COACH'):t('主教练','HEAD COACH');
+ const status='<section class="coach44">'+photo(card,t,id)+'<div><small>'+esc(k)+'　/　'+job+'　·　'+t(card.born+' 年生','Born '+card.born)+(card.simulated80?t(' · 模拟教练',' · Simulated coach'):'')+'</small><h2 data-hint-anchor="coach52">'+esc(card.name)+'</h2><b>'+t(pro.zh,pro.en)+'</b><p>'+t('当前侧重','Current focus')+' · '+style(q?q.style:c.style,t)+'</p></div><div class="score44">'+
   (q?t('综合评分','Overall'):t('球队化学反应','Team chemistry'))+'<b>'+Math.round(q?pro.grade:room.chemistry)+'</b><span>'+t('模拟年薪','Salary')+'　'+money(q?q.wage:c.wage44)+'</span></div></section>';
  const disabled=w.live||['complete','leagueVote'].includes(w.phase);
  let body;
  if(tab==='room'||tab==='live')body=room44(w,k,t,tab==='live'&&!!playing(w,k));
  else if(q){
   const reason=disabled?t('当前阶段无法更换','Unavailable in this phase'):q.incomeLimited63?t('主场收入限制了教练预算','Gate receipts limit the coaching budget'):q.blocked==='budget'?t('超出教练预算','Over budget'):q.blocked?t('离任未满 60 天','Left within 60 days'):'';
-  body=ratings44(pro,t)+'<div class="quote44">'+t('基准年薪','Market rate')+' '+money(q.base)+'　'+t('加盟让利','Discount')+' '+money(q.base-q.wage)+'　'+t('解约金','Buyout')+' '+money(q.buyout)+'　'+t('剩余教练预算','Remaining budget')+' '+money(q.budget)+'</div>'+
+  body=ratings44(pro,t)+staffChanges75(w,id,t)+'<div class="quote44">'+t('基准年薪','Market rate')+' '+money(q.base)+'　'+t('加盟让利','Discount')+' '+money(q.base-q.wage)+'　'+t('解约金','Buyout')+' '+money(q.buyout)+'　'+t('剩余教练预算','Remaining budget')+' '+money(q.budget)+'</div>'+
    '<div class="calls44">'+button(t('返回市场','Back to market'),k+'|hire')+
    (reason|| (tab==='confirm'?t('将解雇 ','Release ')+esc(c.name)+t('，球队声誉和磨合度将下降。','. Reputation and continuity will drop.')+btn(t('确认签约','Confirm hire'),'sign44',id,'btn'):button(t('审阅聘任','Review hire'),k+'|confirm|'+id,true)))+'</div>'+bio44(w,id,t);
  }else if(tab==='hire'&&own){
@@ -192,7 +195,7 @@ export function benchPanel44(w,route,en){
   }).join('')+'</div>'+marketHistory53(w,k,en);
  }else if(tab==='bio')body=bio44(w,id,t);
  else body='<div class="meta44">'+[t('综合评分','Overall')+'　'+pro.grade,t('体系磨合','Familiarity')+'　'+Math.round(c.familiarity44),t('上任','Hired')+'　'+c.since44,t('执教战绩','Record')+'　'+c.record44.join('–')].map(v=>'<span>'+v+'</span>').join('')+'</div>'+
-  ratings44(pro,t)+coachRecord53(w,k,en)+(c.study44?'<p>'+t('正在试验','Testing')+' · '+style(c.study44.style,t)+'</p>':'')+
+  ratings44(pro,t)+staffChanges75(w,id,t)+coachRecord53(w,k,en)+(c.study44?'<p>'+t('正在试验','Testing')+' · '+style(c.study44.style,t)+'</p>':'')+
   '<p class="note44" data-hint="coach52">'+t('评分、体系和年薪为模拟设定。教练会根据阵容与联盟趋势调整侧重。执教强度代表要求高低，球员偏好各异。','Ratings, schemes and salaries are simulated. Coaches adapt to their roster and league trends. Players respond differently to demanding coaches.')+'</p>'+
   '<div class="calls44">'+button(t('查看球员反馈','Player feedback'),k+'|room')+button(t('履历、荣誉与照片来源','History, honors and credits'),k+'|bio')+'</div>';
  return head+status+body+'</article>';

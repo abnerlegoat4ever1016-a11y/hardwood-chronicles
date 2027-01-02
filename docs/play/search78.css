@@ -1,0 +1,17 @@
+/* Existing rail colours and menu scroll container. No avatar/network requests. */
+#nav .people78 {margin:0 0 7px; padding:0 0 5px;border-bottom:1px solid #ffffff24}
+#nav .people78-title {padding:6px 10px; font-size:12px; font-weight:700; color:var(--rail-accent);letter-spacing:.04em}
+#nav button.person78 {
+  display:grid; gap:3px; width:100%; text-align:left; border:0; border-radius:7px;
+  color:#f8fafb; background:transparent; padding:8px 10px; line-height:1.35;
+  white-space:normal; box-shadow:none;
+}
+#nav .person78 strong {color:inherit; font:600 14px/1.32 var(--studio-type, sans-serif); overflow-wrap:anywhere}
+#nav .person78 span {font-size:12px; font-weight:450; color:#bfd1de}
+#nav .person78:hover,#nav .person78:focus-visible {background:#ffffff16}
+#nav .person78:first-of-type {background:#ffffff10;box-shadow:inset 2px 0 var(--rail-accent)}
+#nav .person78:first-of-type:hover {background:#ffffff21}
+@media(max-width:780px){
+  #nav button.person78 {display:flex; justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+  #nav .person78 span {text-align:right;flex-shrink:0}
+}

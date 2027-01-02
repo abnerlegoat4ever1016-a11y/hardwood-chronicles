@@ -93,6 +93,9 @@ Hardwood Chronicles · 游戏介绍|Hardwood Chronicles · About the game
 小腿拉伤|Calf strain
 手腕扭伤|Wrist sprain
 膝关节扭伤|Knee sprain
+膝前交叉韧带撕裂|ACL tear
+跟腱断裂|Achilles rupture
+小腿胫骨骨折|Tibial fracture
 高位踝扭伤|High ankle sprain
 大腿后侧拉伤|Hamstring strain
 主组织控制谁发起回合。进攻核心兼任第一得分点时，球队会为他增加终结战术。遇到包夹仍可分球。|The playmaker starts possessions. A first scoring option who is also the offensive focus gets more designed shots and can pass out of double teams.
@@ -516,6 +519,7 @@ LeBron 生涯|LeBron’s Career
 合同年限|Contract term
 薪级|Salary scale
 首轮新秀特例|First-round rookie exception
+次轮新秀特例|Second-round rookie exception
 新秀底薪|Rookie minimum
 确认提交报价|Confirm offer
 选秀顺位|Draft pick
@@ -1577,8 +1581,8 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 周最佳球员|Player of the Week
 全明星入选|All-Star
 每项决策自动存入 SQLite。保存节点会建立独立副本，原时间线可继续推进。|Decisions are saved automatically. A checkpoint creates a separate copy and leaves your timeline playable.
-从 2003 年选队开局，或在当前宇宙实际存在的球队中选择新的总经理职位。扩军、迁址和更名结果随时间线而变。|Start in 2003 or take over an existing franchise. Expansion, relocation and team names can vary by timeline.
-2003 年选队开局|Start in 2003
+选择 2003 至 2026 年的选秀前夜开新档，或在当前宇宙接管另一支球队。|Start on draft eve from 2003 to 2026 or take over another franchise in this world.
+选年份与球队开局|Choose year and team
 输入消息，回车发送，Shift + 回车换行|Type a message. Enter to send, Shift + Enter for a new line.
 往季表现与荣誉|Season stats & honors
 项荣誉|honors
@@ -1789,6 +1793,14 @@ BPM、OBPM、DBPM、VORP 和 WS 为有公式说明的模拟估计。球队筛选
 主要为位置先验，估计不确定性较高|Based mainly on position, with high uncertainty
 届 · 提前观察存档|Draft Class · Scouting Archive
 下次可观察日期|Next scouting visit
+体型依据|Measurements
+身高待核实|Height unavailable
+缺项待核实|Unverified fields omitted
+公开名单身高|Listed height
+联合试训裸足身高|Combine height without shoes
+本届选秀前已无复查窗口|No further visits before the draft
+夏季复查|Summer follow-up
+综合预测|Forecast
 球探|Scout
 球探已签约|Scout hired
 当季未触发奢侈税|Luxury tax not triggered this season
@@ -2244,10 +2256,17 @@ Bender 2003–04 年薪档案|Bender’s 2003–04 salary record
 球员会考虑角色及年限。|The player considers his role and the length of the contract.
 `.trim();
 const words=new Map(dictionary.split('\n').map(row=>row.split('|')));
+words.set('重生','Reborn');
+words.set('本队的表决已提交','Team vote submitted');
+words.set('确认理事会表决','Confirm board vote');
+words.set('确认表决','Confirm vote');
+words.set('有年龄与体测依据的退役球员不足，请换一种方式','Not enough eligible retired players with documented age and measurements. Choose a different class.');
+words.set('本届已确定或暂不可选','This class is already locked or unavailable right now.');
 const keys=[...words.keys()].sort((a,b)=>b.length-a.length);
 const pattern=new RegExp(keys.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 const han=/\p{Script=Han}/u;
-let english=globalThis.localStorage?.getItem('hardwood.language')==='en';
+let english=/^en\b/i.test(globalThis.navigator?.language??'');
+try{english=(globalThis.localStorage?.getItem('hardwood.language')??(english?'en':'zh'))==='en';}catch{}
 export const isEnglish=()=>english;
 const originals=new WeakMap();
 // Translate sentences with variable data before looking up individual terms.
@@ -2324,6 +2343,7 @@ function phrases(value){
 }
 export function translate(value){
   if(!han.test(value))return value;
+  if(/^通过需要 \d+ 张赞成票。$/.test(value))return value.match(/\d+/)[0]+' yes votes required.';
   const exact=words.get(value.trim());
   if(exact)return value.replace(value.trim(),()=>exact);
   value=phrases(value);
@@ -2374,7 +2394,8 @@ export function setupLanguage(){
     scan(document.documentElement);
   };
   button.addEventListener('click',()=>{
-    english=!english;localStorage.setItem('hardwood.language',english?'en':'zh');refresh();
+    english=!english;try{localStorage.setItem('hardwood.language',english?'en':'zh');}catch{}refresh();
+    document.dispatchEvent?.(new Event('hardwood-language'));
   });
   refresh();
   new MutationObserver(changes=>{

@@ -1,0 +1,38 @@
+/* The last frame is warm white. Carry that light into the office. */
+#prologue.signoff:not([hidden]) {
+ background:#fff9e9;
+ color:#172533;
+ transition:opacity .4s ease-in;
+}
+#prologue.signoff.revealing { opacity:0; }
+#prologue.signoff :is(video,.film-title,.film-track,#filmSound) {display:none}
+#prologue.signoff .film-controls {background:none;opacity:1}
+#prologue.signoff :is(#filmSkip,#filmLanguage) {color:#53422f;border:1px solid #baa98495;background:transparent;text-shadow:none;backdrop-filter:none}
+#prologue.signoff #filmSkip:hover { background:#fffef6; }
+#prologue .invitation:not([hidden]) {
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ width:100%;height:100%;isolation:isolate;background:radial-gradient(ellipse at 51% 44%,#fffef5 20%,#f9efd7 75%,#eddebe);
+ animation:paperIn .34s ease-out both;
+}
+.invitation::before,.invitation::after{
+ position:absolute;content:"";width:min(95vw,125vh);aspect-ratio:1;border:1px solid #b9995f28;border-radius:50%;z-index:-1;
+}
+.invitation::after {width:min(89vw,117vh);border-color:#b9995f20}
+.invitation .film-brand {font:600 clamp(10px,1.05vw,19px) Georgia,serif;color:#865b24;letter-spacing:.23em;display:flex;gap:1.2em;align-items:center;margin-bottom:clamp(18px,4.6vh,60px)}
+.invitation i {display:block;width:clamp(18px,5vw,90px);height:1px;background:#a6855680;}
+.invitation .film-motto {font:normal 500 clamp(17px,1.8vw,35px)/1.25 Georgia,"Songti SC",SimSun,serif;color:#725533;letter-spacing:.05em;order:2;margin-top:clamp(12px,2vh,27px)}
+.invitation:not(.english) [lang=zh-CN],.invitation.english [lang=en] {
+ order:1;margin:0;color:#172533;font-weight:700;font-size:clamp(30px,5vw,108px);letter-spacing:.12em;
+ animation:inkIn .55s cubic-bezier(.2,.75,.25,1) both;
+}
+.invitation.english [lang=en]{font-size:clamp(23px,4.5vw,88px);letter-spacing:-.032em}
+#prologue .invitation svg {order:3;color:#a0793f;width:clamp(60px,6vw,100px);height:auto;margin-top:clamp(18px,4vh,60px)}
+@keyframes paperIn {from{opacity:0}to{opacity:1}}
+@keyframes inkIn {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#deskGuide[data-arrival] #deskGuideProgress {font-variant-numeric:tabular-nums;letter-spacing:.09em;color:var(--studio-club);font-weight:700}
+#deskGuide[data-arrival] #deskGuideTitle {text-wrap:balance;line-height:1.25}
+#deskGuide[data-arrival] #deskGuideCopy {line-height:1.6;text-wrap:pretty}
+#deskGuide[data-arrival] [data-guide=skip] {color:var(--muted);background:transparent;box-shadow:none;border-color:transparent}
+#deskGuide[data-arrival] [data-guide=skip]:hover {color:var(--ink);border-color:var(--line)}
+#deskGuide h2:focus:not(:focus-visible){outline:none}
+@media(prefers-reduced-motion:reduce){#prologue.signoff *,#prologue.signoff:not([hidden]){animation:none!important;transition:none!important}}

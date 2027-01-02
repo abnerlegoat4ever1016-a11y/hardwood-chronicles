@@ -1,21 +1,36 @@
-import {esc,btn,money,player} from './views.js?v=0.9.18.61';
+import {esc,btn,money,player} from './views.js?v=0.9.18.87';
 
 const labels=t=>({
   assistant:t('助理教练','Assistant coach'),advisor:t('球队建议师','Team advisor'),
   attack:t('进攻','Offense'),defense:t('防守','Defense'),teaching:t('培养','Development'),
   analysis:t('数据分析','Analytics'),chemistry:t('化学反应','Chemistry'),contracts:t('合同财政','Cap management'),
+  people:t('沟通','Communication'),adjust:t('临场调整','Adjustments'),
   budget:t('超出预算','Over budget'),paused:t('暂停聘用','Hiring paused'),return:t('解约未满 60 天','60-day waiting period')
 });
 const link=(k,choice,text,on=false)=>btn(text,'bench44',k+'|staff|'+choice,on?'btn':'alt');
 const signed=x=>(x>0?'+':'')+Number(x.toFixed(2));
 
-function staffCard(p,t,note,action){
+export function staffChanges75(w,id,t){
+  const record=w.staffSkills75?.[id];
+  if(!record)return '';
+  const l=labels(t),{year,teams,change}=record;
+  const summary=Object.entries(change).filter(([,delta])=>delta)
+    .map(([skill,delta])=>l[skill]+' '+signed(delta)).join(' · ');
+  const teamGames=Object.entries(teams).map(([club,n])=>esc(club)+' '+n+t(' 场',' games')).join(' · ');
+  return '<details class="note44"><summary>'+year+'–'+String(year+1).slice(-2)+' · '+
+    t('能力变化','Rating changes')+' · '+teamGames+'</summary><p>'+(summary||t('各项持平','All skills steady'))+'</p><p>'+
+    t('按实际在任场次评估，每季总决赛后更新。参考攻防效率、临场表现、培养、团队氛围和薪资使用，各岗位侧重不同。',
+      'Updated after the Finals for games served. Each role weighs efficiency, close games, development, chemistry and payroll use differently.')+
+    '</p></details>';
+}
+
+function staffCard(w,p,t,note,action){
   const l=labels(t);
-  return '<section class="staff45"><header><span>'+l[p.role]+' · '+t('模拟职员','Simulated staff')+
+  return '<section class="staff45"><header><span>'+l[p.role]+' · '+(p.acting80?t('临时接任','Interim'):t('模拟职员','Simulated staff'))+
     '</span><span>'+t('总评','OVR')+' <b>'+p.overall+'</b></span></header><h3>'+esc(p.name)+'</h3>'+
     '<div class="metrics45">'+Object.entries(p.ratings).map(([key,value])=>
       '<div class="rate44"><span>'+l[key]+'</span><b>'+value+'</b><i style="--rating:'+value+'%"></i></div>').join('')+
-    '</div><p>'+note+'</p><footer><b>'+t('年薪','Salary')+' '+money(p.wage)+'</b>'+action+'</footer></section>';
+    '</div>'+staffChanges75(w,p.id,t)+'<p>'+note+'</p><footer><b>'+t('年薪','Salary')+' '+money(p.wage)+'</b>'+action+'</footer></section>';
 }
 
 function briefing(w,k,t){
@@ -72,10 +87,13 @@ export function staffPanel45(w,k,tab,choice,t){
   const note=p=>p.role==='assistant'?t('比赛攻防准备修正','Game prep adjustment')+'　'+l.attack+' '+signed((p.ratings.attack-72)/4)+' · '+
     l.defense+' '+signed((p.ratings.defense-72)/4)+'<br>'+t('培养能力影响休赛期成长和专项负荷。','Development affects offseason growth and workout load.'):
     t('依据战绩、认可度与合同台账出具建议。能力越高，可跟进的球员越多。','Reviews performance, player approval and contracts. Higher ratings extend player coverage.');
-  const card=(p,action)=>staffCard(p,t,note(p),action);
+  const card=(p,action)=>staffCard(w,p,t,note(p),action);
   if(!selected){
     const active=roles.map(role=>card(s[role],own?link(k,role,t('寻找替代','Find replacement')):'')).join('');
-    return budget+'<div class="pair45">'+active+'</div><div class="meta44"><span>'+t('职员使用独立预算，不占球员工资帽。','Staff have a separate budget outside the player salary cap.')+'</span>'+
+    const exits=s.history.filter(h=>h.reason==='retired').reverse();
+    const history=exits.length?'<details class="note44"><summary>'+t('教练组退休记录','Staff retirements')+' · '+exits.length+'</summary>'+exits.map(x=>'<p>'+esc(x.date)+' · '+l[x.role]+' '+esc(x.name)+' · '+x.age+t(' 岁',' yrs')+' · '+
+      (x.cause==='chemistry'?t('长期磨合不佳','Poor chemistry over time'):t('年龄因素','Age'))+'</p>').join('')+'</details>':'';
+    return budget+'<div class="pair45">'+active+'</div>'+history+'<div class="meta44"><span>'+t('职员使用独立预算，不占球员工资帽。','Staff have a separate budget outside the player salary cap.')+'</span>'+
       (own?btn(t('查看球队建议','View team report'),'bench44',k+'|advice','btn'):'')+'</div>';
   }
   const nav='<div class="nav45">'+link(k,'',t('在职团队','Current staff'))+roles.map(role=>link(k,role,l[role],selected===role)).join('')+'</div>';

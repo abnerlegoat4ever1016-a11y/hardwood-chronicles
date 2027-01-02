@@ -1,7 +1,7 @@
-import {isEnglish} from './locale.js?v=0.9.18.61';
-import {coachLabel59} from './coach-honor59.js?v=0.9.18.61';
-import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.61';
-import {statColumns,statCells} from './stat-lines.js?v=0.9.18.61';
+import {isEnglish} from './locale.js?v=0.9.18.87';
+import {coachLabel59} from './coach-honor59.js?v=0.9.18.87';
+import {clubDisplay,clubMark,esc,btn,card,table,player,team,seasonLabel} from './views.js?v=0.9.18.87';
+import {statColumns,statCells} from './stat-lines.js?v=0.9.18.87';
 
 const roundNames=['附加赛','首轮','分区半决赛','分区决赛','NBA 总决赛'];
 const row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -37,7 +37,7 @@ function clubControls(w){
   else if(inactive)status=s.kind==='playInEliminated'?tr('附加赛出局','Out in the Play-In'):tr('未进季后赛','Missed playoffs');
   const fixture=game?esc(game.date.slice(5))+' · '+abbr(game.away)+' @ '+abbr(game.home):'';
   const links=(series?btn(tr('对手球探','Scouting'),'seriesReview',w.year+':'+series.id):'')+
-    (p.active?btn(tr('本轮战术','Game plan'),'playoffTactics',p.active):'')+btn(tr('主教练','Coach'),'talk','coach');
+    (p.active?btn(tr('本轮战术','Game plan'),'playoffTactics',p.active):'');
   let controls='';
   if(w.phase==='playoffs'){
     const hasLive=w.live&&(w.live.home===w.club||w.live.away===w.club);
@@ -153,12 +153,16 @@ export function showMvpBreakdown57(w,data){
   if(!data.rows.length)return header+'<p>'+tr('旧档证据不足，无法核对原始评分。已公布的结果保持不变。','Insufficient evidence to verify this archive. The published award stands.')+'</p>';
   const label=(zh,en)=>esc(tr(zh,en));
   const signed=n=>(n>0?'+':'')+n.toFixed(2);
+  const winner=data.rows[0],defender=data.rows.find(p=>p.streak);
+  const explanation='<p><b>'+person(w,winner.id)+' · '+label('获奖','Winner')+' '+winner.score.toFixed(2)+'</b>'+
+    (defender?'　'+person(w,defender.id)+' · '+defender.raw.toFixed(2)+' '+signed(defender.adjustment)+' → '+defender.score.toFixed(2):'')+'</p>';
   const rows=data.rows.map(p=>row([p.rank,person(w,p.id),esc(p.team),p.gp,p.raw.toFixed(2),
     p.streak?signed(p.adjustment)+' · '+p.streak+label(' 连庄',' in a row'):'—','<strong>'+p.score.toFixed(2)+'</strong>']));
-  return '<section data-raw class="mvp-ledger57">'+header+
+  return '<section data-raw class="mvp-ledger57">'+header+explanation+
     '<p>'+label('基础分已计入战绩、战绩变化与在场防守。卫冕者和最强挑战者越接近，连庄越久，卫冕调整越大。','Base scores include wins, team improvement and lineup defense. A close race and a longer title streak raise the bar for a repeat winner.')+'</p>'+
     table(['#',label('球员','Player'),label('球队','Team'),label('场次','GP'),label('基础分','Base'),label('卫冕调整','Repeat adjustment'),label('最终分','Final')],rows)+
     '<p class="sub">'+label('按未取整的最终分排序。最佳阵容独立评分，不含卫冕调整。','Ranked before rounding. All-NBA uses its own formula without a repeat adjustment.')+'</p>'+
+    '<details><summary>'+label('卫冕调整怎么算？','How is the repeat adjustment calculated?')+'</summary><p>'+label('N 是连续获奖次数，D 是卫冕者基础分减去最强挑战者基础分。仅调整上届得主。','N is the title streak. D is the defending winner’s base score minus the strongest challenger’s. Only the reigning winner is adjusted.')+'</p><p>S = 0.58 × N<sup>1.30</sup>　　'+label('扣分','Deduction')+' = S × exp(−0.5 × (D / (1.5 + S))²)</p></details>'+
     '<details><summary>'+label('查看基础分中的球队因素','Team factors included in the base score')+'</summary>'+
     table([label('球员','Player'),label('胜率','Record'),label('战绩变化','Improvement'),label('在场防守','Lineup defense')],data.rows.map(p=>row([person(w,p.id),signed(p.wins),signed(p.turnaround),signed(p.lineup)])))+'</details></section>';
 }
@@ -177,8 +181,8 @@ export function awardPanel(w,cal,archived,year=cal?.year??w.year){
   };
   const rows=Object.entries(labels).map(([key,text])=>{
     const r=results[key];
-    const scoreName=key==='mvp'?tr('MVP 最终分','MVP final'):key==='allNBA'?tr('阵容分','All-NBA score'):tr('模型分','Rating');
-    const detail57=key==='allNBA'&&r?.length?' '+btn(tr('最佳阵容评选明细','All-NBA ballot'),'allNBA65',year,'name'):
+    const scoreName=key==='fmvp'?tr('系列赛累计分','Series score'):key==='mvp'?tr('MVP 最终分','MVP final'):key==='allNBA'?tr('阵容分','All-NBA score'):tr('模型分','Rating');
+    const detail57=key==='fmvp'&&r?.length?' '+btn(tr('FMVP 评选明细','Finals MVP breakdown'),'finalsBallot64',year,'name'):key==='allNBA'&&r?.length?' '+btn(tr('最佳阵容评选明细','All-NBA ballot'),'allNBA65',year,'name'):
       key==='allDefense'&&r?.length?' '+btn(tr('防阵评选明细','All-Defense ballot'),'defense62',year,'name'):key==='mvp'&&cal?.model>=12&&r?.length?' '+btn(tr('评选明细','Ballot details'),'mvpBreakdown57',cal.year,'name'):'';
     const cell=r?'<div>'+ (Array.isArray(r[0])?r:[r]).filter(v=>v.length).map((level,i)=>
       (Array.isArray(r[0])?'第 '+(i+1)+' 阵 · ':'')+level.map(x=>(key==='coach'?esc(coachLabel59(w,year,x,isEnglish()))+' · '+esc(x.team):person(w,x.id))+
@@ -209,7 +213,7 @@ export function detail(w,data){
       .map(p=>row([person(w,p.id),p.line.gp,...statCells(p.line,true)])))).join(''):'<p>暂无已归档的系列赛比赛。</p>';
   return '<h2>'+roundNames[s.round]+' · '+s.teams.map(code=>name(w,code)).join(' / ')+' · '+wins(s)+'</h2>'+
     '<p>主场优势 · '+name(w,s.homeCourt??s.teams[0])+'</p>'+scheduled+
-    (data.preparing&&w.postseason?.active===s.id?'<div class="controls">'+btn('设置本轮战术','playoffTactics',s.id)+btn('与主教练讨论','talk','coach')+'</div>':'')+
+    (data.preparing&&w.postseason?.active===s.id?'<div class="controls">'+btn('设置本轮战术','playoffTactics',s.id)+'</div>':'')+
     '<h3>常规赛交锋</h3>'+(data.opponents.length?table(['日期','对阵','比分'],data.opponents.map(g=>row([g.date,summary(w,g),showGame(g)]))):'<p>没有可用的交锋记录。</p>')+
     (data.matchups.length?'<h3>预计首发对位</h3>'+table(['位置',...s.teams.map(code=>name(w,code))],
       data.matchups.map(m=>row([m.slot,...m.players.map(id=>person(w,id))]))):'')+
@@ -225,6 +229,8 @@ export function detail(w,data){
           (t.code===w.club&&coaching.advice.length&&w.postseason?.active===s.id?
             btn('在战术板审阅建议','scoutTactics',JSON.stringify({series:s.id,suggested:coaching.suggested})):''):'')+
         (plan?.assignment?'<p>指定对位 '+person(w,plan.assignment.defender)+' → '+person(w,plan.assignment.target)+'</p>':'')+
+        (plan?.coachPairs80?.length?'<p>'+(isEnglish()?'Projected matchups':'预计自动对位')+' · '+
+          plan.coachPairs80.slice(0,2).map(pair=>person(w,pair.primary)+' → '+person(w,pair.target)).join(' · ')+'</p>':'')+
         (t.roster.length?table(['球员','位置','目标分钟','强项','相对弱项','健康与累计负荷'],t.roster.map(p=>row([
           person(w,p.id),esc(p.position),p.minutes??'—',esc(p.strengths.join('、')),esc(p.weakness),
           p.injury?'预计 '+esc(p.injury.returnOn)+' 回归':Math.round(100*p.load)+'%'
@@ -235,4 +241,24 @@ export function detail(w,data){
         ]))):'<p>没有达到最低回合样本的阵容。</p>')+
         (t.stats?'<p>系列赛每百回合得分 '+t.stats.ortg?.toFixed(1)+' · 失分 '+t.stats.drtg?.toFixed(1)+'</p>':'');
     }).join('')+'<h3>系列赛场均技术统计</h3>'+averages;
+}
+
+export function showFinals64(w,data){
+  const title='<h2>'+esc(data.year)+'–'+String(data.year+1).slice(-2)+' · '+tr('FMVP 评选明细','Finals MVP breakdown')+'</h2>';
+  if(!data.rows.length)return title+'<p>'+tr('总决赛记录不足，无法复核原分。保留已公布的结果。','The archived Finals cannot be verified. The published result stands.')+'</p>';
+  const [a,b]=data.rows, f=x=>x.toFixed(2), signed=x=>(x>0?'+':'')+f(x);
+  const metrics=[['pts',tr('得分','Points'),1],['ast',tr('助攻','Assists'),.75],['orb',tr('前场篮板','Off. rebounds'),.64],
+    ['drb',tr('后场篮板','Def. rebounds'),.47],['stl',tr('抢断','Steals'),1.25],['blk',tr('盖帽','Blocks'),1.19],
+    ['tov',tr('失误','Turnovers'),-1.1],['eff',tr('效率奖励或扣分','Efficiency')]];
+  const cell=(p,k)=>!p?'—':(k==='eff'?p.line.fga+' FGA · '+p.line.fta+' FTA':p.line[k])+'　<b>'+signed(p.parts[k])+'</b>';
+  return '<section class="mvp-ledger57" data-raw>'+title+
+   '<p><strong>'+person(w,a.id)+' · '+f(a.score)+'</strong>'+(b?'　'+person(w,b.id)+' · '+f(b.score)+'　'+tr('分差 ','Margin ')+f(a.score-b.score):'')+'</p>'+
+   '<p>'+tr('只比较冠军队球员的总决赛累计贡献。按未取整总分排序，无连庄调整。','Finals totals for the champions only. Ranked before rounding, with no repeat penalty.')+'</p>'+
+   table([tr('项目 × 权重','Stat × weight'),person(w,a.id),b?person(w,b.id):'—',tr('第一名分差','Edge')],
+    metrics.map(([k,label,n])=>row([label+(n?' × '+n:''),cell(a,k),cell(b,k),b?signed(a.parts[k]-b.parts[k]):'—'])))+
+   '<p class="sub">'+tr('效率分 = 0.44 × [得分 − 基准 × (出手 + 0.44 × 罚球出手)]。','Efficiency = 0.44 × [PTS − baseline × (FGA + 0.44 × FTA)]. ')+
+   (data.model>=3?tr('常规赛全联盟每次折算出手得分','League regular-season baseline'):tr('历史固定基准','Legacy baseline'))+' ≈ '+data.base.toFixed(5)+'</p>'+
+   '<details><summary>'+tr('冠军队全员得分明细','All Finals scores')+'</summary>'+
+   table(['#',tr('球员','Player'),'GP','PTS','AST','ORB','DRB','STL','BLK','TOV',tr('效率分','Eff.'),tr('总分','Total')],
+    data.rows.map(p=>row([p.rank,person(w,p.id),p.line.gp,...metrics.map(([k])=>f(p.parts[k])),f(p.score)])))+'</details></section>';
 }

@@ -1,8 +1,9 @@
 /* Career desk. Keep the competition selectors in sight while the table scrolls. */
-#main[data-route=legacy] :is(.leaf-clip,.leaf-paper){height:100%;padding:0;min-width:0}
-#main[data-route=legacy] .leaf-controls{display:none}
-#main[data-route=legacy] .route-head{gap:16px;justify-content:flex-start;flex-wrap:wrap}
-#main[data-route=legacy] .route-head>button[data-action=bench44]{margin-left:auto}
+#main .directory81{grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#main .directory81 .pd-player>button.player-avatar{padding:0;height:clamp(60px,8vh,84px);flex-shrink:0}
+.directory-tabs81{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#main .directory81 .career-head62{padding:7px 12px}
+#main .directory81 .career-scroll62{flex:1}
 #main .switch62{display:inline-flex;align-items:stretch;border-radius:9px;padding:3px;gap:2px;border:1px solid var(--line);background:var(--panel)}
 #main .switch62 button{background:none;border:0;padding:.44em .95em;min-height:32px;color:var(--navy);border-radius:6px;white-space:nowrap;font-size:.86rem;font-weight:650}
 #main .switch62 button[aria-pressed=true]{background:var(--navy);color:white}
@@ -46,7 +47,10 @@ button.alt.cabinet-launch62:hover{color:#482b00;background:#ffdf89}
 .ballot62 th{position:sticky;top:0;background:var(--navy);color:white}
 
 @media(max-width:720px){
-  #main[data-route=legacy] .route-head{gap:6px}
+  #main .directory81 .pd-player>button.player-avatar{height:50px}
+  #main .directory81 :is(.switch62 button,.directory-tabs81>.alt){font-size:11px;min-height:26px;height:auto;padding:5px}
+  #main .directory81 .career-head62{padding:4px;gap:5px}
+  #main .directory81 .career-head62 small{font-size:11px}
   #main .switch62 button{padding:.35em .68em;font-size:13px}
   .career-head62{gap:8px;padding:10px}
   .career62 .player-avatar{width:40px;height:44px}

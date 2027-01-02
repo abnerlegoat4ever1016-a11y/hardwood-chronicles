@@ -2,6 +2,13 @@
 export const sets=['auto','freelance','driveKick','highPnR','postOut','screens'];
 export const shells=['auto','man','zone23','zone32'];
 const avg=(rows,key)=>rows.reduce((s,p)=>s+p.skills[key],0)/rows.length;
+// Reading the opponent's shell does not need to score 20 offensive plays.
+export function defensiveShell(five,plan){
+  if(plan.shell&&plan.shell!=='auto')return plan.shell;
+  const rim=Math.max(...five.map(p=>p.skills.rim)),help=avg(five,'help');
+  const wing=avg([...five].sort((a,b)=>b.skills.perimeter-a.skills.perimeter).slice(0,3),'perimeter');
+  return help>=64&&rim>wing+7?'zone23':help>=64&&wing>rim+4?'zone32':'man';
+}
 export function recommend(players,ids,plan={},choose=null){
   const five=ids.map(id=>players[id]).filter(p=>p?.skills);
   if(!five.length)return {set:'freelance',shell:'man',target:null};
@@ -28,10 +35,7 @@ export function recommend(players,ids,plan={},choose=null){
   const pool=candidates.filter(c=>(!selected||c.target===selected)&&
     (!plan.set||plan.set==='auto'||plan.set==='freelance'||c.set===plan.set));
   const best=choose?choose(pool):pool.reduce((a,b)=>b.score>a.score?b:a);
-  const rim=Math.max(...five.map(p=>p.skills.rim)),help=avg(five,'help');
-  const wing=avg([...five].sort((a,b)=>b.skills.perimeter-a.skills.perimeter).slice(0,3),'perimeter');
-  const shell=plan.shell&&plan.shell!=='auto'?plan.shell:
-    help>=64&&rim>wing+7?'zone23':help>=64&&wing>rim+4?'zone32':'man';
+  const shell=defensiveShell(five,plan);
   return {...best,shell,...(plan.set==='freelance'?{set:'freelance',target:null}:{})};
 }
 

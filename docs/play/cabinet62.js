@@ -1,15 +1,12 @@
-import {directoryPlayer} from './player-search.js?v=0.9.18.61';
-import {honorLabel62,honorOrder62,playerHonors62,inJournal64} from './honors62.js?v=0.9.18.61';
-import {yearLabel62} from './career62.js?v=0.9.18.61';
-import {comparisonLedger} from './legacy-metrics.js?v=0.9.18.61';
-import {compose65,hall66,object65,placement65,inspect65,rotatable65} from './museum65.js?v=0.9.18.61';
+import {directoryPlayer} from './player-search.js?v=0.9.18.87';
+import {honorLabel62,honorOrder62,inJournal64} from './honors62.js?v=0.9.18.87';
+import {yearLabel62,careerHonors81} from './career62.js?v=0.9.18.87';
+import {compose65,hall66,object65,placement65,inspect65,rotatable65} from './museum65.js?v=0.9.18.87';
 
 const category=h=>inJournal64(h)?'journal':['champion','mvp','fmvp'].includes(h.key)?'major':'other';
 const stamp=h=>h.calendarYear?String(h.calendarYear):yearLabel62(h.year);
 export function collection62(w,p){
-  // Pre-simulation records are available only on the separate historical profiles.
-  const items=p.historical58?comparisonLedger(w,p.id).accolades
-    .filter(a=>a.calendarYear||a.year!=null&&a.year<2003).map(a=>({...a,key:a.award})):playerHonors62(w,p.id);
+  const items=careerHonors81(w,p);
   return items.sort((a,b)=>honorOrder62(a)-honorOrder62(b)||b.year-a.year||(b.date??'').localeCompare(a.date??''));
 }
 
@@ -37,7 +34,7 @@ export function openCabinet62(w,id,en,esc,focusYear){
   const el=document.createElement('dialog');
   el.className='cabinet62';el.dataset.raw='';el.setAttribute('aria-labelledby','case-title62');
   const title=t('奖项柜','Trophy case'),open=t('点击柜门开启','Open the doors');
-  const origin=p.historical58?t('现实档案 · 截至 2002–03','Historical record through 2002–03'):t('本宇宙','This timeline');
+  const origin=p.history79?t('现实档案 · 开档前','Historical record before the draft'):p.historical58?t('现实档案 · 截至 2002–03','Historical record through 2002–03'):t('本宇宙','This timeline');
   const doors=['left','right'].map(side=>'<span class="door62 '+side+'"></span>').join('');
   const groups=[['major',t('MVP、FMVP 与总冠军','MVPs & championships')],['other',t('赛季荣誉','Season honors')],['journal',t('荣誉簿','Honor book')]];
   const bookTitle=esc((p.name.split(' ')[0]==='LeBron'?'Lebron':p.name.split(' ')[0])+"'s legacy");
@@ -50,7 +47,7 @@ export function openCabinet62(w,id,en,esc,focusYear){
     '<strong>'+quantity(items.length)+'</strong><button type="button" class="exit62" aria-label="'+t('关闭','Close')+'">×</button></div>'+
     '<div class="case62"><div class="room62" inert><div class="filter62">'+
     '<select aria-label="'+t('赛季','Season')+'"><option value="">'+t('全部赛季','All seasons')+'</option>'+
-    (items.some(h=>h.calendarYear)?'<option value="induction">'+t('名人堂与球衣退役','Inductions & retired numbers')+'</option>':'')+
+    (items.some(h=>h.calendarYear)?'<option value="induction"'+(focusYear==='induction'?' selected':'')+'>'+t('名人堂与球衣退役','Inductions & retired numbers')+'</option>':'')+
     years.map(y=>'<option value="'+y+'" '+(String(y)===String(focusYear)?'selected':'')+'>'+yearLabel62(y)+'</option>').join('')+'</select>'+
     '<select aria-label="'+t('奖项分类','Collection')+'"><option value="">'+t('全部荣誉','All honors')+'</option>'+
     groups.filter(([k])=>items.some(h=>category(h)===k)).map(([k,label])=>'<option value="'+k+'">'+label+'</option>').join('')+(kindOptions?'<optgroup label="'+t('生涯奖杯','Career trophies')+'">'+kindOptions+'</optgroup>':'')+'</select>'+

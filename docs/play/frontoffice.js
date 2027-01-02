@@ -1,8 +1,9 @@
-import {isEnglish as english31} from './locale.js?v=0.9.18.61';
-import {openingRoster,supportsMarketRound} from './offseason41.js?v=0.9.18.61';
-import {ageText} from './age41.js?v=0.9.18.61';
-import {profileFold} from './detailed-scouting.js?v=0.9.18.61';
-import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.61';
+import {physicalUnit} from './units80.js?v=0.9.18.87';
+import {isEnglish as english31} from './locale.js?v=0.9.18.87';
+import {openingRoster,supportsMarketRound} from './offseason41.js?v=0.9.18.87';
+import {ageText} from './age41.js?v=0.9.18.87';
+import {profileFold} from './detailed-scouting.js?v=0.9.18.87';
+import {esc,btn,card,table,player,money,team,skillNames,roleNames,conditioningRows} from './views.js?v=0.9.18.87';
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
 const labels={committed:'开局前已签',restricted:'到期 · 受限',unrestricted:'到期 · 完全自由',unresolved:'合同待核验',unattached:'开局已自由',option:'未执行选项 · 金额待核验',qualifying:'待决定受限资格'};
 const sourceName={salaryArchive:'Bender 2003–04 年薪档案',transferAudit:'后续转队核对',east:'SBJ 东部合同表',west:'SBJ 西部合同表',fa:'同期自由球员名单',next:'Bender 2003–04 年薪',prior:'Bender 2002–03 年薪',cle:'骑士选秀前合同档案',duncan:'同期市场公告',transactions:'逐日交易记录',kings:'国王队年鉴'};
@@ -136,7 +137,6 @@ export function negotiationView(side,w,fold){
       review.market<0?text38('要求提高回报','Asking for more'):text38('倾向保留现有资产','Prefers to hold');
     return '<div class="note" data-raw><b>'+esc(team(side.team))+' · '+verdict+'</b>'+
       (reasons.length?'<div>'+text38('考虑因素 · ','Priorities · ')+reasons.join(' / ')+'</div>':'')+
-      (Math.abs(netPremium)>=.05?'<div>'+text38('上季表现与荣誉净溢价已计入市场基准','Net prior-season premium included in market value')+'</div>':'')+
       (review.unsettled?'<small>'+text38('休赛期阵容尚未成形，会同时考虑自由市场。','Still building the roster and considering free agents.')+'</small>':'')+'</div>';
   }
   const line=(label,value)=>row([label,Number.isFinite(value)?value.toFixed(1):'—']);
@@ -223,6 +223,26 @@ const instructions43=()=>'<p data-raw class="sub">'+text38(
   '在我方勾选更多资产可以加价，在对方勾选更多资产可以要求加码。反复提出回报不足的条件，对方会暂停谈判 7 天。',
   'Add assets on your side to sweeten the deal, or select more on theirs to ask for more. Repeated low offers can stall talks for seven days.')+'</p>';
 // Keep controls inside their original form and outside the scrolling terms.
+export function rookiePicker82(c){
+  if(!c.terms82?.length)return '';
+  const t=text38;
+  return '<label class="field" data-raw>'+t('合同年限','Contract length')+'<select name="term82" id="term82">'+
+    c.terms82.map(term=>{
+      const n=term.years.length;
+      const label=n===1?t('1 年新秀底薪','1 year · Rookie minimum'):t(n+' 年 + 球队选项',n+' years + team option');
+      return '<option value="'+n+'"'+(n===c.years.length?' selected':'')+'>'+label+'</option>';
+    }).join('')+'</select></label>';
+}
+export function rookieAmounts82(c,term82,percent){
+  const selected=c.terms82?.find(term=>term.years.length===Number(term82))??c;
+  const first=c.kind==='首轮新秀特例',ratio=first?percent/120:1,t=text38;
+  const amount=value=>money(Math.round(value*ratio));
+  return '<h3>'+esc(selected.kind)+'</h3>'+
+    selected.years.map((value,i)=>'<div class="listrow" data-raw>'+t('第 '+(i+1)+' 年','Year '+(i+1))+'　'+amount(value)+'</div>').join('')+
+    (selected.options?.length?selected.options.map(o=>'<p class="sub" data-raw>'+o.year+t(' 球队选项 · ',' team option · ')+amount(o.salary)+'</p>').join(''):
+      first?'<p class="sub" data-raw>'+t('第 4 年为球队选项，约 ','Year 4 team option · ')+amount(selected.option)+'</p>':'')+
+    (c.terms82?.length?'<p class="sub" data-raw>'+t('按模拟最低薪级计算，未来赛季金额为估算。','Based on the simulated minimum scale. Future salaries are estimates.')+'</p>':'');
+}
 export function offerPanel60(content,actions,form=null){
   const tag=form?'form':'div';
   return '<'+tag+' class="quote-panel60"'+(form?' id="'+form.name+'" data-id="'+esc(form.id)+'"':'')+'>'+
@@ -264,11 +284,11 @@ export function talkReply(w,rival){
       (reply&&status==='counter'?discuss43(reply,t('基于还价再谈','Counter their offer')):'')+
       discuss43(offer,t('修改我方方案','Revise my offer'))+cancelQuote60()));
 }
-export function tradeReview(w,offer,preview,simple=false){
+export function tradeReview(w,offer,preview){
   const talk=recentBargain(w,offer.team);
   const edit=preview&&talk?.status!=='closed'?'<div class="controls" data-raw>'+discuss43(offer,text38('议价 · 调整筹码','Bargaining · Edit package'))+'</div>':'';
   return edit+tradeVerdict40(preview)+terms(w,offer)+(preview?'<p>'+ (preview.legal?'通过交易规则检查':'未通过交易规则检查')+'</p>'+
-    (preview.reason?'<p class="note">'+esc(preview.reason)+'</p>':'')+negotiationView(preview.recipient,w,simple)+negotiationView(preview.initiator,w,simple):'');
+    (preview.reason?'<p class="note">'+esc(preview.reason)+'</p>':'')+negotiationView(preview.recipient,w,false)+negotiationView(preview.initiator,w,false):'');
 }
 export function askingPriceView(w,code,result){
   return '<h2>询问要价</h2>'+tradeAsset(w,code,result.asset.id)+tradeRatings(w,result.asset.id)+(result.available?
@@ -558,6 +578,12 @@ function marketQuote(o,detail=false){
   if(q?.closed)return '<strong data-raw>'+text38('本季谈判破裂','Talks ended for this season')+'</strong>';
   const term=q?.option?text38('首年 ','Year one ')+amount+' · '+q.years+'+1':en?o.quoteYears+' yr · '+amount+'/yr':o.quoteYears+' 年 · '+amount+'/年';
   const waiting=o.openDays>42?(en?o.openDays+' days unsigned':'待签 '+o.openDays+' 天'):'';
+  const bid=o.titleBid69;
+  if(bid?.accepted&&bid.original>o.asking){
+    const reason=o.asking===o.minimum?text38('争冠 · 一年底薪','Title pursuit · one-year minimum'):text38('争冠 · 一年让薪','Title pursuit · one-year discount');
+    return '<span class="bid69" data-raw>'+reason+' · '+amount+(detail?text38('（原要价 ',' (initial ask ')+money(bid.original)+(en?')':'）'):'')+'</span>';
+  }
+  if(bid&&!bid.accepted)return '<span class="bid69" data-raw>'+term+' · '+(bid.available?text38('仍差 ','Short by ')+money(o.asking-bid.available):text38('暂无可签通道','No legal route'))+'</span>';
   if(o.minimumBridge59){
     const label=o.quoteYears===1?text38('可签一年底薪','One-year minimum accepted'):text38('可谈两年底薪报价单','Two-year minimum offer sheet');
     const note=o.quoteYears===1?text38('一年保障合同','One guaranteed year'):text38('次年按年资底薪表，原队可匹配','Year two follows the minimum scale. Prior team can match.');
@@ -721,7 +747,7 @@ function priorities57(o){
   const q=o.agent57,t=text38;
   if(!q)return '';
   if(q.closed)return '<p class="note" data-raw>'+t('经纪人因连续大幅压价拒绝本队本赛季的后续报价，仍会听取其他球队邀请。','After repeated low offers the agent has ended talks with your team for this season. Other clubs may still bid.')+'</p>';
-  const goal=q.priority==='title'?t('争冠优先，愿为补强空间让价','Title pursuit · willing to leave room for upgrades'):
+  const goal=o.titleBid69&&!o.titleBid69.accepted?t('有争冠意向，暂不接受本队可给的条件','Interested in competing, but unwilling to accept current terms'):q.priority==='title'?t('争冠优先，愿为补强空间让价','Title pursuit · willing to leave room for upgrades'):
     q.priority==='security'?t('重视收入和保障','Prioritizes pay and security'):t('兼顾角色与薪资','Weighs role and salary');
   const terms=q.option?t(' · 希望保障 ',' · Wants ')+q.years+t(' 年，年涨 ',' guaranteed years, ')+q.raise+
     t('%，另加一年球员选项，最长 ','% raises and a player option, up to ')+(q.years+1)+
@@ -744,7 +770,7 @@ export function offerForm(w,id){
     if(o.agent57?.option)allowed.sort((a,b)=>b[1].max-a[1].max);
     const q=o.agent57;
     const fits=r=>!q?.option||(r.maxYears>q.years&&r.raise>=q.raise);
-    const enabled=(o.quoteYears&&allowed.find(([,r])=>r.max>=o.asking&&r.minYears<=o.quoteYears&&r.maxYears>=o.quoteYears&&fits(r)))||allowed[0];
+    const enabled=allowed.find(([key])=>key===o.titleBid69?.method)||(o.quoteYears&&allowed.find(([,r])=>r.max>=o.asking&&r.minYears<=o.quoteYears&&r.maxYears>=o.quoteYears&&fits(r)))||allowed[0];
     const requested=q?.option&&enabled&&fits(enabled[1]);
     const noRoom=enabled&&enabled[1].max<o.asking;
     const options=Object.entries(o.routes).map(([method,r])=>'<option value="'+method+'" '+(r.enabled?(method===enabled?.[0]?'selected':''):'disabled')+'>'+routeNames[method]+(r.rights?' · '+r.rights:'')+'</option>').join('');
@@ -833,28 +859,36 @@ export function scouting(w,p){
         '<p>首次记录前没有可比较的报告。年龄 '+b.age+' 岁，'+b.source+'样本 '+b.minutes+' 分钟，考察 '+b.visits+' 次。</p>')+
       (modern?'':'<p class="sub" data-hint>球探沿用潜力预测口径，与位置总评分开计算。中位数是中心预测，乐观上沿是估计区间的高端。实际成长按各项技能、出场和训练结算。</p>');
   }
-  const measurements=Object.entries({height:[s.projection?.measurementBasis?.height==='combine'?'体测身高（裸足）':'身高',' 英寸'],
-    listedHeight:['名单身高',' 英寸'],weight:['体重',' 磅'],wingspan:['臂展',' 英寸'],reach:['站立摸高',' 英寸'],
-    vertical:['垂直弹跳',' 英寸'],agility:['敏捷测试',' 秒'],sprint:['冲刺',' 秒'],bench:['卧推',' 次']})
-    .filter(([key])=>Number.isFinite(measured[key])).map(([key,[name,unit]])=>name+' '+measured[key]+unit);
+  const measurements=Object.entries({height:[s.projection?.measurementBasis?.height==='combine'?'体测身高（裸足）':'身高'],
+    listedHeight:['名单身高'],weight:['体重'],wingspan:['臂展'],reach:['站立摸高'],
+    vertical:['垂直弹跳'],agility:['敏捷测试',' 秒'],sprint:['冲刺',' 秒'],bench:['卧推',' 次']})
+    .filter(([key])=>Number.isFinite(measured[key])).map(([key,[name,unit]])=>name+' '+(unit?measured[key]+unit:physicalUnit(measured[key],key)));
   const notes=s.projection?.scoutingReport;
-  const observe=(s.visits<3&&w.phase!=='complete'?s.locked?'<button class="alt" disabled>下次可观察日期 '+esc(s.locked)+'</button>':btn('追加观察','scout',p.id):'');
-  const content=bands+observe+forecast+(modern?'<p class="sub">':'<h3>球探观察</h3><p>当前贡献评估区间 '+s.low+'–'+s.high+' · 观察 '+s.visits+' / 3 次</p><p class="sub">区间越宽，估计越不确定。新增观察会收窄区间。')+
+  const publicBody=s.body65;
+  const bodyLabel=publicBody?'<p data-raw>'+[
+    p.generated80?t('模拟体测','Simulated measurements'):'',
+    publicBody.size.height?(publicBody.measured?t('裸足身高 ','Barefoot '):t('名单身高 ','Listed '))+publicBody.size.height[0]+' cm':t('身高待核实','Height unavailable'),
+    publicBody.size.weight?publicBody.size.weight[0]+' kg':'',
+    publicBody.size.span?t('臂展 ','Wingspan ')+publicBody.size.span[0]+' cm':'',
+    publicBody.source?esc(publicBody.source)+' · '+esc(publicBody.through):''
+  ].filter(Boolean).join(' · ')+'</p>':'';
+  const observe=(s.visits<3&&w.phase!=='complete'?s.closed65?'<small data-raw>'+t('本届选秀前已无复查窗口','No further visits before the draft')+'</small>':s.locked?'<button class="alt" disabled>下次可观察日期 '+esc(s.locked)+'</button>':btn('追加观察','scout',p.id):'');
+  const content=bands+bodyLabel+observe+forecast+(modern?'<p class="sub">':'<h3>球探观察</h3><p>当前贡献评估区间 '+s.low+'–'+s.high+' · 观察 '+s.visits+' / 3 次</p><p class="sub">区间越宽，估计越不确定。新增观察会收窄区间。')+
     (p.estimate||s.projection?.provenance?'依据 '+esc(sources[s.projection?.provenance??p.estimate.kind]??'估计')+' · ':'')+
     '专长 '+s.strengths.map(k=>skillNames[k]??esc(k)).join('、')+
     (s.weaknesses?.length?' · 薄弱项 '+s.weaknesses.map(k=>skillNames[k]??esc(k)).join('、'):'')+
     (p.tendencies?.three!=null?' · 三分出手基础倾向 '+Math.round(p.tendencies.three*100)+'%':'')+
     ' · '+(p.unavailable?'伤停':p.health?.injury?.returnOn>w.date?(['continue','limited'].includes(p.health.injury.decision)?'带伤可出场':'伤停'):'可参加评估')+'。</p>'+
-    (s.projection?'<p>'+(modern?'':'潜力估计 '+s.projection.potential.join('–')+' · ')+esc(s.projection.confidence)+' · '+
-      esc(s.projection.risk==='age unresolved'?t('预测采用模型年龄，档案年龄为 ','Forecast uses model age. Profile age ')+ageText(p,english31()):s.projection.risk)+'</p>'+
+    (s.projection?'<p>'+(modern?'':'潜力估计 '+s.projection.potential.join('–')+' · ')+esc(({higher:t('较高置信','Higher confidence'),moderate:t('中等置信','Moderate confidence'),limited:t('置信度有限','Limited confidence')})[s.projection.confidence]??s.projection.confidence)+' · '+
+      esc(s.projection.risk==='age unresolved'?t('预测采用模型年龄，档案年龄为 ','Forecast uses model age. Profile age ')+ageText(p,english31()):({'development uncertainty':t('成长存在不确定性','Development uncertainty'),'limited measurements':t('体测资料有限','Limited measurements')})[s.projection.risk]??s.projection.risk)+'</p>'+
       (s.projection.roles?'<p class="sub">'+(modern?'':'球探即战力估计 '+s.projection.readiness+'（依据已观察的分项能力） · ')+esc(s.projection.positions.join(' / '))+
         ' · '+esc(({creator:'组织',spacer:'空间投射',interior:'内线终结',scorer:'得分'})[s.projection.roles.offense])+
         ' / '+esc(({perimeter:'外线防守',rim:'护筐',rebounding:'篮板'})[s.projection.roles.defense])+'</p>':'')+
       (s.projection.provenance?'<p class="sub">'+(modern?'':'球探潜力中位估计 '+s.projection.potentialMedian+' · ')+'入行时记录'+
-        (measurements.length?' · '+measurements.join(' · '):' · 无可核实的同期体测')+
+        (measurements.length?' · '+measurements.join(' · '):publicBody?.source?' · '+esc(publicBody.source):' · 无可核实的同期体测')+
         (s.projection.evidence?.combine?' · <a href="'+esc(s.projection.evidence.combine)+'" target="_blank" rel="noopener">体测资料</a>':'')+
         (s.projection.evidence?.roster?' · <a href="'+esc(s.projection.evidence.roster)+'" target="_blank" rel="noopener">同期名单测量</a>':'')+'</p>':'')+
-      (p.simBody?'<p class="sub">本宇宙当前体型 · 身高 '+(p.simBody.height??p.simBody.listedHeight??'—')+' 英寸 · 体重 '+(p.simBody.weight??'—')+' 磅</p>':'')+
+      (p.simBody?'<p class="sub">本宇宙当前体型 · 身高 '+physicalUnit(p.simBody.height??p.simBody.listedHeight)+' · 体重 '+physicalUnit(p.simBody.weight,'weight')+'</p>':'')+
       (s.projection.evidence?.source?'<p><a href="'+esc(s.projection.evidence.source)+'" target="_blank" rel="noopener">比赛资料</a>'+
       [['games','场'],['points','分'],['assists','助攻'],['rebounds','篮板'],['blocks','盖帽']].filter(([key])=>Number.isFinite(s.projection.evidence[key]))
         .map(([key,label])=>' · '+s.projection.evidence[key]+' '+label).join('')+

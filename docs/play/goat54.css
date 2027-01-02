@@ -71,3 +71,46 @@ body:has([data-hint-anchor=formula54] > .rule-hint[aria-expanded=true]) > .rule-
 }
 .g58group summary{padding:8px 3px;font-weight:700;color:var(--wine-deep);cursor:pointer}
 .g58item small span{white-space:nowrap}
+
+#dialog[data-kind=reel69]{width:min(735px,96vw);max-height:94dvh;overflow:auto;padding:clamp(15px,3vw,30px)}
+.reel69{--paper:#fbf5e8;--ink:#19334b;--gold:#dbb670;color:var(--ink)}
+.reel69>small{letter-spacing:.15em;color:var(--wine);font-weight:bold}
+.reel69 h2{font:700 clamp(24px,4vw,36px)/1.12 Georgia,serif;margin:8px 0 17px;border:0;padding:0}
+.reel69 article{height:clamp(200px,48dvh,405px);overflow:auto;overscroll-behavior:contain;background:linear-gradient(115deg,#f4ead3,var(--paper) 44%,#fffaf1);border-radius:12px;box-shadow:inset 0 0 0 1px #dfd1b6;padding:0 0 16px}
+.reel69 .date69{background:linear-gradient(112deg,#102b46,#22425b 70%,#324d5e);color:white;border-bottom:3px solid var(--gold);padding:18px 5%;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.reel69 .date69 b{font:normal clamp(26px,4vw,43px)/1 Georgia,serif;color:#f7da96}
+.reel69 .date69 span{font-size:15px;letter-spacing:.04em}
+.reel69 h3{font-size:21px;margin:22px 5% 14px;color:var(--ink)}
+.reel69 p{color:var(--ink);margin:10px 5%;line-height:1.65;font-size:15px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.reel69 ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 22px;margin:8px 5%;list-style:none;padding:0}
+.reel69 li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e3d5b9;font-size:14px}
+.reel69 li small{color:#76532a}
+.reel69 input[type=range]{accent-color:var(--wine);width:100%;padding:0;margin:12px 0;min-height:20px;cursor:pointer}
+.reel69 footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reel69 output{font-size:14px;margin-right:auto;font-variant-numeric:tabular-nums}
+.reel69 footer button{min-height:36px;padding:7px 12px}
+.g58item button.open69{font-size:13px;color:var(--wine);margin-left:13px}
+@media(max-width:520px){.reel69 footer button{padding:6px;font-size:13px}.reel69 footer{gap:5px}.reel69 p{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.reel69 article>*{animation:page69 .4s ease-out}@keyframes page69{from{opacity:.3;transform:translateY(4px)}}}
+
+#dialog[data-kind=retirement74]{width:min(580px,94vw);max-height:90dvh;overflow:auto}
+.memoir74{--memoir-primary:#80354c;--memoir-trim:#dbc296;--memoir-ink:#192b3b}
+.memoir-team74{display:flex;align-items:center;gap:clamp(10px,3vw,22px);padding:16px clamp(12px,3vw,24px);margin-bottom:12px;border-radius:12px;overflow:hidden;background:linear-gradient(108deg,var(--memoir-ink),color-mix(in srgb,var(--memoir-ink) 68%,var(--memoir-primary)));color:#fff9ee;border-bottom:2px solid var(--memoir-trim)}
+.memoir-team74>span{flex:0 0 auto;display:grid;place-items:center;width:clamp(46px,10vw,66px);aspect-ratio:1;border-radius:50%;background:#fffcf1;box-shadow:0 0 0 1px var(--memoir-trim)}
+.memoir-team74>span :is(svg,img,canvas){display:block;width:76%;height:auto}
+.memoir-team74>div{display:block;min-width:0}
+.memoir-team74 h2{color:#fff9ee;margin:3px 0 0;padding:0;border:0;font-size:clamp(20px,4vw,34px);line-height:1.15}
+.memoir-team74 small{display:block;color:#f4e7d3;font-size:.75rem;letter-spacing:.07em}
+.memoir74.reel69>small{display:block;margin:0 0 7px;color:var(--memoir-ink);letter-spacing:.07em}
+.memoir74.reel69 article{margin:0 3px 6px;box-shadow:inset 0 0 0 1px #ddd0b8,0 3px 0 #e7ddc9,0 6px 0 #f3eee1;background:linear-gradient(90deg,#e8dbc2,#f6efde 4%,#fbf7ee 16%,#f8f3e7)}
+.memoir74.reel69 .date69{background:color-mix(in srgb,var(--memoir-ink) 83%,var(--memoir-primary));border-bottom-color:var(--memoir-trim)}
+.memoir74.reel69 .date69 b{color:#fbedd3}
+.memoir74.reel69 input[type=range]{accent-color:var(--memoir-primary)}
+.retire74 ul{margin:4px 0 16px;padding:0;list-style:none}
+.retire74 li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 2px;border-bottom:1px solid #e5dac8}
+.retire74 li strong,.retire74 li time{display:block}
+.retire74 li time{color:#576674;font-size:.84rem;margin-top:2px}
+.retire74 li .btn{background:var(--memoir-ink);color:#fff9ee}
+.retirement-reference74{margin:.65rem 0;color:#4b5d69;font-size:.875rem}
+.retirement-reference74 summary{cursor:pointer;width:fit-content}
+.retirement-reference74 p{margin:.35em 0}

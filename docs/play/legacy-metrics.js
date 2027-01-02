@@ -1,9 +1,9 @@
-import {historicalSeasons} from './legacy-data.js?v=0.9.18.61';
-import {opening56} from './compare-history56.js?v=0.9.18.61';
+import {historicalSeasons} from './legacy-data.js?v=0.9.18.87';
+import {opening56} from './compare-history56.js?v=0.9.18.87';
 
-import {realHonors63,realMilestones63} from './record-book63.js?v=0.9.18.61';
-import {historicalPlayer,statArchive63} from './player-search.js?v=0.9.18.61';
-import {sumFields} from './stat-lines.js?v=0.9.18.61';
+import {realHonors63,realMilestones63} from './record-book63.js?v=0.9.18.87';
+import {historicalPlayer,statArchive63} from './player-search.js?v=0.9.18.87';
+import {sumFields} from './stat-lines.js?v=0.9.18.87';
 const keys=[...sumFields,'reb'];
 const numbers=(line={})=>({gp:line.gp??0,pts:line.pts??0,reb:line.reb??((line.orb??0)+(line.drb??0)),
   ...Object.fromEntries(sumFields.map(k=>[k,line[k]??0]))});
@@ -64,7 +64,9 @@ export function comparisonLedger(w,id,finalRows=[]){
     const year=source.year;
     if(year<2003||years.has(year))continue;
     const season=observed(source.season?.[id]),post=observed(source.post?.[id]);
-    if(season.gp||post.gp)years.set(year,{year,season,post,current:source===current&&w.phase!=='complete'});
+    if(season.gp||post.gp)years.set(year,{year,season,post,current:source===current&&w.phase!=='complete',
+      ...(source.history79?{historical:true,teams:Object.keys(source.appearances?.[id]?.teams??{}),
+        postTeam:source.postTeams79?.[id],finals:observed(source.finals79?.[id])}:{})});
   }
   // Finals also count toward postseason totals. Never add them to the playoffs a second time.
   for(const r of finalRows){

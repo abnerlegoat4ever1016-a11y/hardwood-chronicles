@@ -148,6 +148,7 @@ export function trackCalendar(main,w,goal,en,views){
     if(cell){
       cell.title=cell.ariaLabel=g.date+' · '+latest;
       cell.classList.add('settled64');
+      if(f&&scored!==allowed)cell.dataset.outcome85=scored>allowed?'win':'loss';
     }
     total++;draw(g.date);
     if(finished)return;

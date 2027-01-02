@@ -34,7 +34,21 @@ export function openingRoster(w,en=false){
   return {count,min,ready,missing,short,match,round,label,numbers,summary,next,canDelegate};
 }
 
+export function practiceMandate78(w){
+  const item=w.autoPractice78;
+  const task=item?.team===w.club&&item?.year===w.year&&w.phase==='regular'&&item?.through>=w.date?item:null;
+  const full=!!w.teams?.[w.club]?.office?.delegation?.coach&&w.simulationRules>=13&&w.phase==='regular';
+  return {task,full,active:!!task||full};
+}
 // The timeline is derived from the current save. Viewing or following a step never advances the clock.
+export function summerTraining70(w){
+  const open=w.schedule?.[0]?.date??w.calendar?.open;
+  if(!w.camp55||!open||w.phase!=='regular'||w.cursor||w.live)return null;
+  const roster=Object.values(w.players).filter(p=>p.team===w.club&&p.status==='active');
+  const queued=w.practice55?.year===w.year?w.practice55.queue.filter(x=>x.date<open&&roster.some(p=>p.id===x.id)):[];
+  const done=roster.filter(p=>p.practice?.year===w.year?p.practice.log?.some(x=>x.date<open&&(!x.team||x.team===w.club)):p.practiceState?.used>0);
+  return {open,automatic:practiceMandate78(w).active,count:new Set([...done.map(p=>p.id),...queued.map(x=>x.id)]).size,queued:queued.length,done:done.length};
+}
 export function offseasonPlan(w,en=false){
   const t=(cn,us)=>en?us:cn,phase=w.phase;
   if(!w.year||!w.market||w.live||phase==='complete'&&!w.canContinue)return null;
@@ -46,7 +60,9 @@ export function offseasonPlan(w,en=false){
   const awards=w.awardCalendar,unread=awards&&Object.keys(awards.schedule??{}).some(k=>!Object.hasOwn(awards.published??{},k));
   const rights=roster.filter(p=>p.team===club&&p.status==='rights').length;
   const {short,match,round}=camp??{};
-  const current=preseason?short||match||!round?'agency':'opener':phase==='leagueVote'?'offseason':phase;
+  const training=summerTraining70(w);
+  const pending=training&&!training.count&&!training.automatic;
+  const current=preseason?short||match?'agency':pending?'training':!round&&!training?'agency':'opener':phase==='leagueVote'?'offseason':phase;
   const actual=phase==='leagueVote'?t('联盟表决','League vote'):t('球队选项','Team options');
   const steps=[
     ['complete',t('赛季结算','Season wrap-up'),unread?t('查看还未公布的奖项，再进入休赛期。','Reveal the remaining awards before moving on.'):t('回顾赛季与奖项，进入下一季。','Review the season and move on to next year.'),unread?'playoffs':'draft'],
@@ -60,15 +76,20 @@ export function offseasonPlan(w,en=false){
       t('决定签约或保留权利。没有待办时自动进入市场。','Sign rookies or retain their rights. Skip ahead if no decisions are pending.'),'rookies'],
     ['agency',t('自由市场','Free agency'),preseason&&(match||short)?camp.label+' · '+camp.numbers+' · '+camp.next:
       t('按需开启报价轮次或签约。名单齐整可直接准备揭幕战。','Open the bidding round or sign free agents as needed. A full roster can go straight to opening night.'),'agents'],
+    ...(w.camp55?[['training',t('训练营','Training camp'),training?.automatic?
+      t('教练会在推进时按体能安排加练，已练 '+training.done+' 人。','Coach-led workouts as you advance. Players trained so far · '+training.done):
+      training?.count?
+      t('已训练 '+training.done+' 人，另有 '+training.queued+' 次预约。','Trained '+training.done+' · '+training.queued+' scheduled sessions.'):
+      t('可手动预约个人加练，或在推进至揭幕战时采用教练推荐。','Schedule workouts yourself or use the coach’s recommended plan as you advance to opening night.'),'training']]:[]),
     ['opener',t('揭幕准备','Opening night'),t('检查首发与轮换，在比赛中心推进揭幕战。','Check starters and minutes, then head to Game Center.'),'game']
   ].slice(first?2:0);
   const index=steps.findIndex(s=>s[0]===current);
   if(index<0)return null;
-  const paused=!!w.league?.paused?.length,optional=preseason&&!short&&!match&&!round;
-  return {summer,index,steps,paused,optional,camp,
+  const paused=!!w.league?.paused?.length,optional=preseason&&!short&&!match&&(pending||!round&&!training);
+  return {summer,index,steps,paused,optional,camp,training,
     title:t(summer+' 休赛期',summer+' offseason'),
     target:paused?'alert':steps[index][3],
-    action:paused?t('处理提醒','Review alert'):optional?t('前往自由市场','Go to free agency'):camp?camp.next:t('前往当前步骤','Go to current step'),
+    action:paused?t('处理提醒','Review alert'):current==='training'?t('安排训练营','Schedule workouts'):optional?t('前往自由市场','Go to free agency'):camp?camp.next:t('前往当前步骤','Go to current step'),
     note:paused?t('模拟已暂停，请先处理球队提醒。','Resolve the team alert to continue.'):steps[index][2]};
 }
 
@@ -78,9 +99,9 @@ export function offseasonTrail(plan,en=false,expanded=false){
   const t=(cn,us)=>en?us:cn;
   const items=steps.map(([key,label,info],i)=>{
     const state=i<index?'done':i===index?'now':'later';
-    const status=i<index?t('已完成','Complete'):i>index?t('未开始','Upcoming'):optional?t('可选','Optional'):t('进行中','Current');
+    const status=key==='training'&&plan.training?.automatic?t('自动训练','Automatic'):key==='training'&&plan.training?.count?t(plan.training.count+' 人已安排',plan.training.count+' planned'):i<index?t('已完成','Complete'):i>index?t('未开始','Upcoming'):optional?t('可选','Optional'):t('进行中','Current');
     const body='<i aria-hidden="true">'+(i<index?'✓':i+1)+'</i><span><b>'+label+'</b><small>'+status+'</small></span>';
-    const content=i===index&&!expanded?'<button type="button" data-action="summerGo">'+body+'</button>':'<div>'+body+'</div>';
+    const content=key==='training'&&plan.training&&!plan.paused?'<button type="button" data-action="nav" data-value="training">'+body+'</button>':i===index&&!expanded?'<button type="button" data-action="summerGo">'+body+'</button>':'<div>'+body+'</div>';
     return '<li data-stage="'+key+'" data-status="'+state+'"'+(i===index?' aria-current="step"':'')+'>'+content+
       (expanded?'<p>'+(i===index?note:info)+'</p>':'')+'</li>';
   }).join('');

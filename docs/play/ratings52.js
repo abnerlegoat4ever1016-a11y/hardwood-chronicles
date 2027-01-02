@@ -1,5 +1,5 @@
-import {esc,player,clubDisplay,playerPositions,skillNames} from './views.js?v=0.9.18.61';
-import {playerNameMatches,playerSearchKey} from './player-search.js?v=0.9.18.61';
+import {esc,player,clubDisplay,playerPositions,skillNames} from './views.js?v=0.9.18.87';
+import {playerNameMatches,playerSearchKey} from './player-search.js?v=0.9.18.87';
 
 const labels={
   overall:'Overall',inside:'Finishing',mid:'Mid-range',three:'3PT',free:'Free throw',
@@ -73,8 +73,10 @@ export function ratingBoard(w,filters,english,pager){
   const grid='<div class="tablewrap league-ranking"><table><thead><tr><th scope="col">#</th><th scope="col">'+t('球员','Player')+'</th>'+
     header(key,'rating-main')+'<th scope="col" class="rating-team">'+t('球队','Team')+'</th><th scope="col" class="rating-pos">'+t('位置','Pos')+'</th>'+
     secondary.map((k,j)=>header(k,'rating-side s'+j)).join('')+'</tr></thead><tbody>'+rows(0,pager?1:all.length).join('')+'</tbody></table></div>';
-  const hint=t('默认按在队球员的当前总评从高到低排列，保留两位小数。可按主副位置筛选，也可单独查看自由球员。点击能力列标题切换排序。',
-    'Players on rosters are ranked by current overall rating to two decimals. Position includes secondary positions. Select Free agents for a separate ranking. Click a rating header to sort.');
+  const hint=t('默认按当前总评降序，显示两位小数。可筛选主副位置或自由球员，点击列标题排序。',
+    'Ranked by current OVR, shown to two decimals. Filter by primary or secondary position or free agency. Select a rating header to sort.')+
+    (all.some(p=>p.overallBasis?.role82)?t(' 点球员姓名，在「当前能力与体型」查看场上职责和表现修正。',
+      ' Select a player and open Ratings and measurements to see roles and the performance adjustment.'):'');
   return '<div class="page-head" data-raw><h1 class="page-title">'+t('能力值排名','Player Ratings')+'</h1><div class="sub" data-hint>'+hint+'</div>'+
     '<span class="sub" aria-live="polite">'+all.length+t(' 人',' players')+'</span></div>'+
     '<section class="card" id="ratings52" data-raw>'+controls+(all.length?grid:'<div class="empty">'+t('没有符合条件的球员','No matching players')+'</div>')+'</section>';

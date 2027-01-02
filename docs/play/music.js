@@ -41,7 +41,7 @@ function setVolume() {
 }
 
 async function play() {
-  if (!wantsPlayback) return;
+  if (!wantsPlayback || document.querySelector('#prologue:not([hidden])')) return;
   const source = audio.src;
   try {
     await audio.play();
@@ -56,6 +56,9 @@ async function play() {
     }
   }
 }
+document.addEventListener('prologueend', () => {
+  if (audio.src && wantsPlayback) void play();
+}, {once:true});
 
 function skipUnavailableTrack() {
   if (!wantsPlayback) return;

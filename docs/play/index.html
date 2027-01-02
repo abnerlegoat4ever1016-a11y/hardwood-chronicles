@@ -9,21 +9,68 @@
   <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
   <link rel="canonical" href="https://abnerlegoat4ever1016-a11y.github.io/hardwood-chronicles/play/">
-  <meta name="description" content="在浏览器里从 2003 年开始经营一支篮球队。">
+  <meta name="description" content="从 2003–2026 年选一支球队，亲自选秀或接手真实新秀阵容。存档保存在当前浏览器。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.nba.com https://s.hdnux.com https://images.sidearmdev.com https://dxbhsrqyrr690.cloudfront.net; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Hardwood Chronicles · 浏览器试玩</title>
 
-  <link rel="stylesheet" href="./styles.css?v=0.9.18.61">
-  <link rel="stylesheet" href="./forecast53.css?v=0.9.18.61">
-  <link rel="stylesheet" href="./goat54.css?v=0.9.18.61">
-  <link rel="stylesheet" href="./talk54.css?v=0.9.18.61">
-  <link rel="stylesheet" href="./gallery62.css?v=0.9.18.61">
-  <link rel="stylesheet" href="./gate63.css?v=0.9.18.61">
-  <link rel="stylesheet" href="./advance64.css?v=0.9.18.61">
-  <script type="module" src="./app.js?v=0.9.18.61"></script>
-  <script type="module" src="./music.js?v=0.9.18.61"></script>
+  <link rel="stylesheet" href="./styles.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./forecast53.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./goat54.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./talk54.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./gallery62.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./gate63.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./advance64.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./desk-guide.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./studio.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./search78.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./handoff.css?v=0.9.18.87">
+  <link rel="stylesheet" href="./pavilion78.css?v=0.9.18.87">
+  <script type="module" src="./prologue.js?v=0.9.18.87"></script>
+  <script type="module" src="./app.js?v=0.9.18.87"></script>
+  <script type="module" src="./music.js?v=0.9.18.87"></script>
+  <script type="module" src="./tactile.js?v=0.9.18.87"></script>
 </head>
 <body>
+<style>
+#load87{position:fixed;inset:0;z-index:99999;display:grid;align-content:center;justify-items:center;padding:24px;background:linear-gradient(#06111f99,#06111ff2),url('./arena78.png') center / cover,#091423;color:#f8e6be;text-align:center}
+#load87 strong{font:600 clamp(13px,2vw,20px) Georgia,serif;letter-spacing:.15em}
+#load87 b{font:700 clamp(22px,4vw,48px)/1.45 system-ui,sans-serif;margin:20px 0;color:white;text-wrap:balance}
+#load87 small{font-size:14px;line-height:1.8;color:#d1dae0}
+#load87 i{margin-top:22px;width:min(236px,60vw);height:3px;background:#ffffff30;overflow:hidden}
+#load87 i::after{display:block;content:"";background:#e2bf80;height:100%;width:45%;animation:load87bar 1.4s alternate ease-in-out infinite}
+@keyframes load87bar{to{transform:translateX(122%)}}
+@media(prefers-reduced-motion:reduce){#load87 i::after{animation:none}}
+</style>
+<div role="status" id="load87" data-raw><strong>HARDWOOD CHRONICLES</strong><b>轮到你改写历史了</b><small>正在准备联盟 · 进度保存在当前浏览器</small><i></i></div>
+
+  <section id="prologue" data-raw role="dialog" aria-modal="true" aria-label="Hardwood Chronicles" tabindex="-1" hidden>
+    <span class="film-title">HARDWOOD CHRONICLES</span>
+    <video playsinline disablepictureinpicture disableremoteplayback preload="none"></video>
+    <div class="invitation" hidden>
+      <div class="film-brand"><i></i>HARDWOOD CHRONICLES<i></i></div>
+      <div class="film-motto" lang="zh-CN">轮到你改写历史了</div>
+      <div class="film-motto" lang="en">It’s your turn to rewrite history.</div>
+      <svg viewBox="0 0 86 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 14H85M43 1V27"/><circle cx="43" cy="14" r="12"/><circle cx="43" cy="14" r="3.6" fill="currentColor"/></svg>
+    </div>
+
+    <div class="film-controls">
+      <button type="button" id="filmLanguage">English</button>
+      <button type="button" id="filmSound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l6-5v16l-6-5H3z"/>
+          <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+          <path class="muted" d="m16 9 6 6m0-6-6 6"/>
+        </svg>
+        <span></span>
+      </button>
+      <button type="button" id="filmSkip">
+        <span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 11 7-11 7zM19 5v14"/></svg>
+      </button>
+    </div>
+    <i class="film-track" aria-hidden="true"></i>
+  </section>
+  <section id="pavilion78" role="dialog" aria-modal="true" data-raw aria-labelledby="p78Heading" hidden></section>
   <div class="shell">
     <aside>
       <div class="brand" id="teamBrand"><span>HARDWOOD CHRONICLES</span></div>
@@ -65,14 +112,28 @@
             <span>刷新</span>
           </button>
           <button id="language" class="ghost" type="button" data-raw>English</button>
+          <button id="deskGuideToggle" class="ghost" type="button" data-raw aria-controls="deskGuide" aria-expanded="false" hidden>游戏引导</button>
           <button id="save" class="ghost">保存节点</button>
         </div>
         <strong id="releaseBadge" class="release-badge"></strong>
       </header>
-      <main id="main" aria-live="polite">正在准备网页版联盟…</main>
+      <main id="main" aria-live="polite">正在准备联盟…</main>
     </div>
   </div>
   <dialog id="dialog"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="detail"></div></dialog>
+  <section id="deskGuide" data-raw aria-labelledby="deskGuideTitle" hidden>
+    <div class="desk-guide-top">
+      <span id="deskGuideProgress"></span>
+      <button class="ghost" type="button" data-guide="skip"></button>
+    </div>
+    <h2 id="deskGuideTitle" tabindex="-1"></h2>
+    <p id="deskGuideCopy"></p>
+    <div class="desk-guide-actions">
+      <button class="alt" type="button" data-guide="back"></button>
+      <button class="alt" type="button" data-guide="visit"></button>
+      <button class="btn" type="button" data-guide="next"></button>
+    </div>
+  </section>
   <div id="toast" role="status"></div>
 </body>
 </html>

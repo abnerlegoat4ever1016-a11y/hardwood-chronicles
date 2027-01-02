@@ -1,0 +1,198 @@
+/* Hardwood Chronicles • the office.
+   Keep the app's existing line boxes, breakpoints and page measurements.
+   The club provides all coloured inks. Nothing here requires a network asset. */
+:root {
+  --ink:#222f3b;
+  --muted:#52606b;
+  --paper:#efeee9;
+  --panel:#fffefa;
+  --line:#d5d8d4;
+  --wash:#eeefeb;
+  --control:#fbfbf8;
+  --control-edge:#aab4b9;
+  --studio-ink:color-mix(in srgb,var(--navy) 68%,#091520);
+  --studio-club:color-mix(in srgb,var(--wine) 71%,#101e30);
+  --studio-brass:color-mix(in srgb,var(--gold) 35%,#f5d696);
+  --studio-foil:color-mix(in srgb,var(--studio-brass) 64%,#fff8e5);
+  --studio-lift:inset 0 1px 0 #ffffffda,0 1px 2px #172a3508,0 4px 12px #172a3505;
+  --studio-key:inset 0 1px 0 #ffffff32,inset 0 -1px 0 #06142433,0 2px 3px #10213214;
+  --studio-type:"Segoe UI Variable Display","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+}
+.shell .work {
+  background:linear-gradient(175deg,#fffdf770,transparent min(450px,55vh)),var(--paper);
+}
+.shell .work::before {
+  background:linear-gradient(90deg,var(--wine) 0 71%,var(--studio-brass) 71% 89%,var(--studio-ink) 89%);
+}
+.shell>aside {
+  background:
+    radial-gradient(ellipse 110% 38% at 0 0,color-mix(in srgb,var(--wine) 55%,transparent),transparent),
+    linear-gradient(170deg,var(--studio-ink),color-mix(in srgb,var(--navy) 42%,#0b1622));
+  border-color:#1021307a;
+  box-shadow:inset -1px 0 #fff1;
+}
+#teamBrand {color:var(--studio-foil);font-family:var(--studio-type)}
+#teamBrand b {letter-spacing:.022em}
+#teamBrand .crest {filter:drop-shadow(0 2px 3px #06132252)}
+#ownerBadge {border-color:#ffffff2b}
+#ownerBadge>span {background:var(--studio-brass);color:var(--studio-ink)}
+#nav {--rail-accent:var(--studio-foil)}
+#nav .find51 {background:#06152236;border-color:#ffffff30;box-shadow:inset 0 1px 3px #07152526}
+#nav .find51:focus-within {border-color:var(--rail-accent)}
+#nav .find51 input::placeholder {color:#c6d1d9}
+#nav summary svg {color:#b8cbd7}
+#nav details:has(.active)>summary {background:#ffffff0b;color:#fff}
+#nav details>div {border-color:#ffffff26}
+#nav .nav {color:#d5dee4}
+#nav .nav.active {
+  color:white;
+  background:linear-gradient(104deg,#ffffff21,#ffffff08),var(--studio-club);
+  box-shadow:inset 3px 0 var(--studio-foil),inset 0 1px #ffffff16,0 2px 4px #09152224;
+}
+.work>header.app-bar {
+  background:#fcfbf7;
+  border-color:#ced3d3;
+  box-shadow:0 1px 5px #0d213508;
+}
+.app-bar #releaseBadge {color:var(--studio-club);font-variant-numeric:tabular-nums}
+.app-bar #refresh[aria-busy=true] {color:var(--studio-club)}
+.work>header.app-bar .ghost {border-color:#cdd4d5;color:var(--studio-ink);border-radius:6px}
+.work>header.app-bar .ghost:hover,
+.work>header.app-bar #deskGuideToggle[aria-expanded=true] {
+  background:color-mix(in srgb,var(--wine) 6%,var(--panel));
+  border-color:var(--studio-club);
+  color:var(--studio-club);
+}
+
+#main :is(.page-title,.page-head h1),#main>h1,.club40 h2,.panel40 strong,#deskGuide h2 {
+  font-family:var(--studio-type);
+  font-kerning:normal;
+}
+#main :is(.page-title,.page-head h1),#main>h1 {letter-spacing:.006em;color:var(--studio-ink)}
+#main :is(.page-title,.page-head h1)::after,#main>h1::after {
+  background:linear-gradient(90deg,var(--wine) 0 70%,var(--studio-brass) 70%);
+  border-radius:1px;
+}
+:where(.work,#deskGuide,#dialog) :is(.btn,.alt,.ghost) {border-radius:6px}
+:where(.work,#deskGuide,#dialog) .btn {
+  background:var(--studio-club);
+  border-color:var(--studio-club);
+  color:white;
+}
+:where(.work,#deskGuide,#dialog) .btn:not(:disabled) {box-shadow:var(--studio-key)}
+:where(.work,#deskGuide,#dialog) .btn:not(:disabled):hover {background:var(--studio-ink)}
+:where(.work,#deskGuide,#dialog) :is(.btn,.alt,.ghost):not(:disabled):active {
+  box-shadow:inset 0 2px 4px #07172733;
+}
+:where(.work,#deskGuide,#dialog) :is(button,summary,input,select,textarea,a):focus-visible {
+  outline:2px solid var(--studio-club);
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #fffef6;
+}
+@media (prefers-reduced-motion:no-preference) {
+  :where(.shell,#deskGuide,#dialog) :is(.btn,.ghost,.alt,.nav,[aria-pressed],#nav summary) {
+    transition:background-color .12s ease,color .12s ease,border-color .12s ease,box-shadow .12s ease;
+  }
+}
+#main .leaf-tools {background:#e5e6e1}
+#main :is(.agents38,.pd-sheet,.salary38,.league38,.sheet38) tbody tr:nth-child(even) {background:#f5f5f1}
+#main :is(.agents38,.pd-sheet,.salary38,.league38,.sheet38) tbody tr:hover,
+#main .asset-scroll39 .listrow:hover {background:color-mix(in srgb,var(--wine) 6%,#faf9f5)}
+#main :is(.panel40,.office40,.results40,.signed40,.summer41) {box-shadow:var(--studio-lift)}
+#main .task40 h3 {color:var(--studio-club)}
+#main .panel40 strong {color:var(--studio-ink);font-variant-numeric:tabular-nums}
+#main .panel40 p {color:#495966}
+#main .desk40 .btn {
+  border-color:var(--studio-club);
+  background:linear-gradient(#ffffff0b,#0001),var(--studio-club);
+}
+#main .desk40 .btn:not(:disabled):hover {background:var(--studio-ink)}
+#main .desk40 .office40 .alt {color:var(--studio-club)}
+
+/* Inlaid court on the unoccupied edge of the club banner. Its perspective
+   and all circles are drawn on the same plane. No extra DOM or hit targets. */
+.club40 {
+  color:#fffefa;
+  border-top-color:var(--wine);
+  border-bottom-color:var(--studio-brass);
+  background:
+    radial-gradient(ellipse 43% 180% at 97% 0%,#ffe3a923,transparent),
+    linear-gradient(113deg,var(--studio-ink) 8%,var(--studio-club) 90%);
+  box-shadow:inset 0 1px #fff2,0 2px 4px #152c3914;
+}
+.club40 h2 .desk-jump40 {color:var(--studio-brass);font-variant-numeric:tabular-nums}
+.club40 .meta40 {color:var(--studio-foil);letter-spacing:.045em}
+.club40 .ledger40 {color:#f1f3ef}
+.club40 .desk-jump40:focus-visible {outline-color:var(--studio-foil);box-shadow:none}
+.club40::after {
+  --chalk:color-mix(in srgb,var(--studio-foil) 44%,transparent);
+  --stripe:linear-gradient(var(--chalk),var(--chalk));
+  --stroke:transparent calc(100% - 2px),var(--chalk) calc(100% - 1.5px) calc(100% - .5px),transparent;
+  --circle:radial-gradient(circle closest-side,var(--stroke));
+  pointer-events:none;
+  position:absolute;
+  width:36%;
+  aspect-ratio:1;
+  right:3%;
+  top:50%;
+  transform:translateY(-50%) perspective(850px) rotateX(55deg) rotateZ(-24deg);
+  border:1.5px solid var(--chalk);
+  border-radius:0;
+  box-shadow:0 0 0 7px #ffffff07;
+  opacity:.76;
+  background:
+    var(--circle) 90.8% 50% / 3% 3%,
+    var(--stripe) 92% 50% / 1.5px 12%,
+    radial-gradient(ellipse 100% 50% at right center,var(--stroke)) 88.5% center / 8.5% 17%,
+    var(--circle) 64.47% 50% / 24% 24%,
+    radial-gradient(ellipse 100% 50% at left center,var(--stroke)) left center / 12% 24%,
+    var(--stripe) right 0 top 34% / 39% 1.5px,
+    var(--stripe) right 0 bottom 34% / 39% 1.5px,
+    var(--stripe) 61% center / 1.5px 32%,
+    linear-gradient(#ffe5b816,#ffe5b816) right center / 39% 32%,
+    radial-gradient(ellipse 100% 53.98% at 135% 50%,var(--stroke)) 48.33% center / 47.5% 88%,
+    var(--stripe) right top 6% / 28% 1.5px,
+    var(--stripe) right bottom 6% / 28% 1.5px,
+    repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 9px),
+    linear-gradient(90deg,transparent,#fff9d00c);
+  background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 54%);
+}
+@media(max-width:1050px) {
+  .club40::after {opacity:.4;right:-5%}
+}
+@media(max-width:640px) {
+  .club40::after {width:66%;opacity:.23;right:-28%}
+}
+
+#dialog {border-color:var(--line);box-shadow:0 20px 70px #06162c30,0 2px 8px #091b2a1f}
+#dialog::backdrop {background:#0c1b2d80}
+#deskGuide {
+  border-color:#c5cccb;
+  border-inline-start-color:var(--studio-club);
+  border-radius:12px;
+  background:linear-gradient(169deg,#fff6e7,transparent 42%),var(--panel);
+  box-shadow:inset 0 1px 0 #fff,0 4px 10px #10203413,0 18px 42px #10203426;
+}
+#deskGuide .desk-guide-top {color:var(--studio-club);letter-spacing:.025em;font-weight:700}
+#deskGuide h2 {color:var(--studio-ink)}
+/* Programmatic reading target, not a clickable control. Actual controls
+   keep their keyboard rings when focus advances from the heading. */
+#deskGuide h2[tabindex="-1"]:focus {outline:none}
+#deskGuide p {color:#394b5a;line-height:1.5}
+#deskGuide button {border-radius:6px}
+[data-guide-highlight] .page-title {
+  outline-color:color-mix(in srgb,var(--wine) 50%,#f7e6bc);
+  border-radius:5px;
+}
+@media(max-width:480px) {
+  /* Leave the draft-room controls above the opening card at 390 × 844. */
+  #deskGuide[data-arrival] {
+    width:calc(100vw - 20px);
+    padding-block:8px;
+    bottom:max(48px,env(safe-area-inset-bottom));
+  }
+  #deskGuide[data-arrival] h2 {margin:2px 0 4px}
+  #deskGuide[data-arrival] p#deskGuideCopy {line-height:1.44}
+}
+

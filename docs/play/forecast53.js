@@ -1,6 +1,6 @@
-import {btn,esc,clubDisplay,clubMark,player} from './views.js?v=0.9.18.61';
-import {coachVerdict53,coachReason53} from './culture44.js?v=0.9.18.61';
-import {prepareHints} from './help37.js?v=0.9.18.61';
+import {btn,esc,clubDisplay,clubMark,player} from './views.js?v=0.9.18.87';
+import {coachVerdict53,coachReason53} from './culture44.js?v=0.9.18.87';
+import {prepareHints} from './help37.js?v=0.9.18.87';
 
 const tiers=en=>en?['Title contenders','Playoff threats','Playoff teams','On the bubble','Long shots','Rebuilding']:
   ['争冠球队','季后赛劲旅','季后赛球队','季后赛竞争者','弱队','摆烂球队'];
@@ -11,6 +11,31 @@ const tr=en=>(zh,eng)=>en?eng:zh;
 const intent=(key,en)=>({win:en?'Contend':'争冠',balanced:en?'Improve':'稳步提升',rebuild:en?'Develop youth':'培养新人'})[key];
 const badge=(x,en)=>'<span class="band53 b53-'+x.tier+'">'+tiers(en)[x.tier]+'</span>';
 const logo=(w,k)=>'<span aria-hidden="true" class="crest53">'+clubMark(w,k)+'</span>';
+function depthNotes68(data,row,rank,en){
+  const rules=data.depthRules68,groups=row.depthGroups68;
+  if(!rules||!groups)return '';
+  const t=tr(en),teams=data.rows,n=teams.length;
+  const group=(label,key)=>{
+    const points=teams.map(r=>r.depthGroups68[key]);
+    const mean=points.reduce((s,x)=>s+x,0)/n;
+    const place=1+points.filter(x=>x>groups[key]).length;
+    return label+'　'+groups[key].toFixed(2)+' / '+mean.toFixed(2)+'　#'+place;
+  };
+  const total=row.depth.toFixed(2),base=groups.base.toFixed(2),bonus=' +'+(row.depth-groups.base).toFixed(2);
+  const weights=rules.weights.join(en?', ':'、');
+  const notes=[
+    t('轮换深度 #'+rank+' / '+n+'　'+total+' = 即战力 '+base+bonus+' 成长',
+      'Depth #'+rank+' / '+n+'　'+total+' = '+base+' now'+bonus+' upside'),
+    [t('按总评从高到低 · 本队均值 / 联盟同段均值','By overall rating · Team / league average'),
+      group(t('第 4–6 人','No. 4–6'),'early'),group(t('第 7–11 人','No. 7–11'),'late')].join('\n'),
+    t('第 4–11 人权重依次为 '+weights+'（%）。空位按 '+rules.replacement+' 分计。第 4–12 人中未满 26 岁的球员按近期成长空间加分。',
+      'Weights for No. 4–11 (%) are '+weights+'. Empty slots count as '+rules.replacement+'. Players under 26 in slots 4–12 can earn a near-term upside bonus.'),
+    t('排名不直接决定上场时间。','Rank does not set minutes. ')+
+      (rules.adaptive?t('教练根据可用替补与主力的差距、比分、剩余时间和体力调整轮换。','Coaches weigh the gap to available backups, score, clock and fatigue.'):
+        t('临场轮换还看目标分钟、比分、体力和可用人选。','Rotations consider target minutes, score, fatigue and availability.'))
+  ];
+  return notes.map(note=>'<span data-hint="depth68">'+esc(note)+'</span>').join('');
+}
 function detail(w,row,en){
   if(!row)return '';
   const t=tr(en),data=w.forecast53,k=row.id,target=row.target,brand=clubDisplay(w,k);
@@ -27,11 +52,13 @@ function detail(w,row,en){
     '<section class="target53"><div><strong>'+fixed(row.wins)+'</strong> '+t('预测胜场','projected wins')+'</div>'+badge(row,en)+
     '<p>'+t('管理层目标','Front office')+' · '+intent(target.goal,en)+
     (data.locked?'　'+t('考核基准','Baseline')+' '+fixed(target.wins)+t(' 胜',' W')+' · '+tiers(en)[target.tier]:'　'+t('开赛时锁定','Locks at tipoff'))+'</p></section>'+
+    (row.margin66!=null?'<p class="form66">'+t('场均净胜','Margin')+' '+signed(row.margin66)+'　'+t('战绩项内本季权重','Current share of form')+' '+fixed(100-row.history66)+'%</p>':'')+
     '<h3>'+t('战力构成','Team profile')+'</h3><p data-hint>'+
-    t('战绩按近三个赛季加权，夺冠小幅加成，并随本季比赛增多逐渐采纳当前战绩。核心取前三人，深度看后续轮换和短期成长空间。补强比较人员进出，留队球员自然成长单独计入阵容。旧档用上季最后出场球队估算。教练综合攻防、临场、沟通与培养。各项先与全联盟比较，再按权重计算。','Form blends three seasons, title runs and current results. The core uses the top three ratings. Depth includes rotation quality and near-term upside. Moves compare additions and exits, holding returning players fixed. Older saves use the last recorded team. Staff covers offense, defense, adjustments, relationships and development. Each factor is measured against the league before weighting.')+
+    t('本季按胜率六成、净胜分折算四成，逐渐替代近三季战绩。过去冠军只小幅影响历史部分。核心取前三人，深度看后续轮换和短期成长空间。补强比较人员进出，留队球员自然成长单独计入阵容。旧档用上季最后出场球队估算。教练综合攻防、临场、沟通与培养。各项先与全联盟比较，再按权重计算。','Win rate (60%) and scoring margin (40%) gradually replace the three-year record and title bonus. The core uses the top three ratings. Depth includes rotation quality and near-term upside. Moves compare additions and exits, holding returning players fixed. Older saves use the last recorded team. Staff covers offense, defense, adjustments, relationships and development. Each factor is measured against the league before weighting.')+
     '</p><div class="factors53">'+parts.map(([name,key,val])=>{
       const rank=1+data.rows.filter(r=>r[name]>row[name]).length;
-      return '<div><span>'+key+' <small>'+Math.round(100*data.weights[name])+'%</small></span><b>'+val+'</b><meter min="0" max="'+data.rows.length+'" value="'+(data.rows.length+1-rank)+'" aria-label="'+key+' #'+rank+'"></meter><small>#'+rank+'</small></div>';
+      const notes=name==='depth'?depthNotes68(data,row,rank,en):'';
+      return '<div><span'+(notes?' data-hint-anchor="depth68"':'')+'>'+key+' <small>'+Math.round(100*data.weights[name])+'%</small></span><b>'+val+'</b><meter min="0" max="'+data.rows.length+'" value="'+(data.rows.length+1-rank)+'" aria-label="'+key+' #'+rank+'"></meter><small>#'+rank+'</small>'+notes+'</div>';
     }).join('')+'</div>'+
     '<h3>'+t('主要核心','Core players')+'</h3><div class="core53">'+row.core.map(id=>{const p=w.players[id];return p?'<span>'+player(p)+' <b>'+esc(p.currentOverall??'—')+'</b></span>':''}).join('')+'</div>'+
     (log?'<h3>'+t('近季表现','Recent seasons')+'</h3><div class="recent53">'+log+'</div>':'')+
@@ -56,7 +83,7 @@ export function forecastPage(w,en){
   const selected=data.rows.find(x=>x.id===w.club)??data.rows[0];
   const options=tiers(en).map((label,i)=>[label,i,data.rows.filter(r=>r.tier===i).length]).filter(([,i,n])=>n);
   const status=!data.locked?t('赛前预测','Preseason'):(selected.target.gamesAtStart?t('接手基准','Midseason baseline'):t('考核基准','Opening baseline'));
-  return title+'<p data-hint>'+t('预测胜场为已赢场次加剩余赛程预计胜场。各档随联盟强弱分布和相邻球队的胜场差距调整，不限名额。摆烂档还要求球队处于重建期。教练考核保留开季或旧档接手时的目标。','Projected wins include wins to date and expected wins in remaining matchups. Tiers follow gaps between teams, with no quotas. Rebuilding also requires a development mandate. The coaching baseline stays fixed at opening night or when an older save is first played.')+'</p>'+
+  return title+'<p data-hint>'+t('预测胜场为已赢场次加剩余赛程预计胜场。争冠集团优先看高位球队之间至少 4 个预测胜场的明显断档。同胜场不拆分，各档不限名额。摆烂档还要求球队处于重建期。教练考核保留开季或旧档接手时的目标。','Projected wins include wins to date and expected wins in remaining matchups. Title tiers prioritize gaps of at least four projected wins near the top, without quotas. Rebuilding also requires a development mandate. The coaching baseline stays fixed at opening night or when an older save is first played.')+'</p>'+
     '<span class="sub">'+season(w.year)+' · '+(data.locked?t('动态预测','Live projections')+' · '+status+' '+esc(data.locked):status)+'</span>'+
     '</div>'+
     '<div class="forecast53" data-raw><section class="rank53"><div class="filters53">'+

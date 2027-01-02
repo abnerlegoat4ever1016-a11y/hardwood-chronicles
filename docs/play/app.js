@@ -1,32 +1,46 @@
-import {browserRequest} from './client.js?v=0.9.18.61';
-import {resumeTarget,restoreGoal,injuryStop,injuryTicket,matchesInjury,resolvedInjury,resumeAction,resumePrompt,trackCalendar} from './advance64.js?v=0.9.18.61';
-import {selectBook63} from './gate63.js?v=0.9.18.61';
-import {goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58} from './goat45.js?v=0.9.18.61';
-const chase45={tab:'all'};
+import {browserRequest} from './client.js?v=0.9.18.87';
+import {resumeTarget,restoreGoal,injuryStop,injuryTicket,matchesInjury,resolvedInjury,resumeAction,resumePrompt,trackCalendar} from './advance64.js?v=0.9.18.87';
+import {selectBook63} from './gate63.js?v=0.9.18.87';
+import {hydrateHistory79} from './history-lines79.js?v=0.9.18.87';
+import {playReel69,reelShell69,goatPage45,goatDetail45,filterGoat45,goatHonors58,goatCongrats58,retirementList58,retirementNews58,clubRetirements74,clubRetirementNotice74,retirementReferenceLine74,redrawGoat83} from './goat45.js?v=0.9.18.87';
+const chase45={tab:'all',rating:3,query:''};
+const requestGoat=()=>archiveQuery('goat45',{rating:chase45.rating},chase45);
+let goatDetailTicket=null;
 document.addEventListener('input',e=>{
-  if(e.target.id==='goatSearch45')filterGoat45(document,e.target.value);
+  if(e.target.id!=='goatSearch45')return;
+  chase45.query=e.target.value;
+  if(chase45.rating>=2&&chase45.data?.top){
+    document.getElementById('goatResults83')?.replaceWith(
+      document.createRange().createContextualFragment(redrawGoat83(chase45.data,chase45.tab,isEnglish(),w.players,chase45.query))
+    );
+    prepareHints(main);
+  }else filterGoat45(document,chase45.query);
 });
 document.addEventListener('error',e=>{
   if(e.target.matches?.('.g45face img'))e.target.remove();
 },true);
-import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.61';
-import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.61';
-import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.61';
-import {eventPanel} from './event-log.js?v=0.9.18.61';
-import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.61';
-import * as M from './manager.js?v=0.9.18.61';
-import * as A from './analytics.js?v=0.9.18.61';
-import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.61';
-import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.61';
-import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.61';
-import * as F from './frontoffice.js?v=0.9.18.61';
-import * as V from './views.js?v=0.9.18.61';
-import * as I from './interaction.js?v=0.9.18.61';
-import * as P from './playoffs.js?v=0.9.18.61';
-import {offseasonPlan,offseasonTrail} from './offseason41.js?v=0.9.18.61';
-import {prepareHints,installHints} from './help37.js?v=0.9.18.61';
-import {createPager} from './pagination.js?v=0.9.18.61';
-import * as D from './draft-room.js?v=0.9.18.61';
+import {benchButton44,benchPanel44,mindLine44} from './culture44.js?v=0.9.18.87';
+import {setupLanguage,isEnglish} from './locale.js?v=0.9.18.87';
+import {setupDeskGuide} from './desk-guide.js?v=0.9.18.87';
+import {prologue} from './prologue.js?v=0.9.18.87';
+import {setupPavilion} from './pavilion78.js?v=0.9.18.87';
+import {installComparisonSearch,loadHistory58,directoryPlayer,statArchive63} from './player-search.js?v=0.9.18.87';
+import {bindMenuSearch78} from './menu-search78.js?v=0.9.18.87';
+import {eventPanel} from './event-log.js?v=0.9.18.87';
+import {reviewPurge,commitPurge} from './purge.js?v=0.9.18.87';
+import * as M from './manager.js?v=0.9.18.87';
+import * as A from './analytics.js?v=0.9.18.87';
+import {forecastPage,bindForecast} from './forecast53.js?v=0.9.18.87';
+import {ratingBoard,bindRatingBoard} from './ratings52.js?v=0.9.18.87';
+import {starPrompt,showStarArchive} from './all-star.js?v=0.9.18.87';
+import * as F from './frontoffice.js?v=0.9.18.87';
+import * as V from './views.js?v=0.9.18.87';
+import * as I from './interaction.js?v=0.9.18.87';
+import * as P from './playoffs.js?v=0.9.18.87';
+import {offseasonPlan,offseasonTrail,summerTraining70} from './offseason41.js?v=0.9.18.87';
+import {prepareHints,installHints} from './help37.js?v=0.9.18.87';
+import {createPager} from './pagination.js?v=0.9.18.87';
+import * as D from './draft-room.js?v=0.9.18.87';
 let traineeId,injurySort='grade';
 const duel={left:'',right:'',yearA:'all',yearB:'all',phase:'season',mode:'avg'};
 installComparisonSearch(()=>w.players,(side,id,year)=>{
@@ -34,20 +48,19 @@ installComparisonSearch(()=>w.players,(side,id,year)=>{
   duel[side]=id;
   duel[side==='left'?'yearA':'yearB']=year??'all';
   render();
-},isEnglish);
+},isEnglish,()=>w.history);
 const titles=M.sectionTitles;
-let navKey='';
-function renderNavigation(simple){
+let navKey='',refreshMenu78;
+function renderNavigation(){
   const nav=document.getElementById('nav');
-  const en=isEnglish(),key=[u.id,page,simple,u.historyArchives,en].join('/');
-  if(navKey===key)return;
+  const en=isEnglish(),key=[u.id,page,u.historyArchives,en].join('/');
+  if(navKey===key){refreshMenu78?.(u.revision);return;}
   navKey=key;
   nav.setAttribute('aria-label',en?'Main navigation':'主导航');
-  nav.innerHTML=M.navigation51(page,simple,u.historyArchives,en);
+  nav.innerHTML=M.navigation51(page,false,u.historyArchives,en);
   const toggle=nav.querySelector('[data-nav-toggle]'),menu=nav.querySelector('#menu51');
   const input=menu.querySelector('input'),list=menu.querySelector('.sections51');
   const groups=[...list.querySelectorAll('details')],links=[...list.querySelectorAll('.nav')];
-  const empty=list.querySelector('[role=status]');
   const current=list.querySelector('[aria-current=page]');
   function reveal(link){
     if(!link||!list.clientHeight)return;
@@ -55,37 +68,11 @@ function renderNavigation(simple){
     if(item.top<box.top)list.scrollTop+=item.top-box.top-6;
     if(item.bottom>box.bottom)list.scrollTop+=item.bottom-box.bottom+6;
   }
-  function filter(){
-    const terms=input.value.trim().toLowerCase().split(/\s+/);
-    for(const link of links)link.hidden=!terms.every(word=>link.dataset.find.includes(word));
-    empty.hidden=links.some(link=>!link.hidden);
-    for(const group of groups){
-      group.hidden=!group.querySelector('.nav:not([hidden])');
-      if(terms[0]){
-        group.removeAttribute('name');
-        group.open=!group.hidden;
-      }else{
-        group.open=group.contains(current);
-        group.setAttribute('name','section51');
-      }
-    }
-    list.scrollTop=0;
-    if(!terms[0])reveal(current);
-  }
-  input.addEventListener('input',filter);
-  input.addEventListener('keydown',event=>{
-    if(event.isComposing||!input.value.trim())return;
-    if(event.key==='Enter'){
-      event.preventDefault();
-      list.querySelector('.nav:not([hidden])')?.click();
-    }else if(event.key==='Escape'){
-      event.preventDefault();event.stopPropagation();input.value='';filter();
-    }
-  });
+  refreshMenu78=bindMenuSearch78({input,list,groups,links,current,reveal,en,revision:u.revision,world:()=>w});
   toggle.addEventListener('click',()=>{
     const opening=toggle.getAttribute('aria-expanded')!=='true';
     toggle.setAttribute('aria-expanded',String(opening));
-    if(opening)reveal(current);
+    if(opening&&!input.value.trim())reveal(current);
   });
   // Preserve the open section and query across background data responses.
   for(const group of groups)group.addEventListener('toggle',()=>{
@@ -104,8 +91,10 @@ document.addEventListener('focusin',closeNavigation);
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNavigation(event);});
 const $=s=>document.querySelector(s);
 const careerPath=()=>location.hash.match(/^#archive\/career\/([a-z0-9_-]+)$/i)?.[1];
-let page=careerPath()?'archive':Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'dashboard';
-let all=[],u,w,rosterTeam='CLE',historyClub='CLE',historyYear='',tradeSeason38=null,tradeTeam='CHI',statPost=false,statScope='current',statKey='pts',statAverage=false,busy=false;
+const supportedPage=to=>to==='dialogue'?'briefing':to==='legacy'?'players':to;
+const initialPage=supportedPage(location.hash.slice(1));
+let page=careerPath()?'archive':Object.hasOwn(titles,initialPage)?initialPage:'dashboard';
+let all=[],u,w,rosterTeam='CLE',historyClub='CLE',historyYear='',tradeSeason38=null,tradeTeam='CHI',statPost=false,statScope='current',statKey='pts',statAverage=true,busy=false;
 let finder=null;
 let tradeLog58={};
 // Keep the trade draft, its checked assets and scroll position intact.
@@ -203,7 +192,7 @@ function openCareer(id){
 function renderHistory(){
   if(!u.historyArchives)return V.history(w,historyClub,historyYear);
   if(!historyModule){
-    historyModule=import('./history.js?v=0.9.18.61').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
+    historyModule=import('./history.js?v=0.9.18.87').then(module=>{historyUI=module;}).catch(error=>{archive.data={error:error.message};}).then(()=>{if(page==='archive')render();});
   }
   if(!historyUI)return V.esc(archive.data?.error??'Loading archive…');
   const filters=historyFilters();
@@ -224,9 +213,8 @@ const playerDirectory={query:'',player:'',year:'all',phase:'regular',custom:fals
 const directoryMilestones={query:{...defaultMilestones},data:null,key:null};
 const minutesReview={playerId:'',data:null,key:null};
 const teamColumns={columns:[],data:null,key:null};
-import {openCabinet62} from './cabinet62.js?v=0.9.18.61';
-import {defensePanel62,allNBAPanel65} from './defense62.js?v=0.9.18.61';
-const legacyState62={tab:'stats',phase:'season'};
+import {openCabinet62} from './cabinet62.js?v=0.9.18.87';
+import {defensePanel62,allNBAPanel65} from './defense62.js?v=0.9.18.87';
 let inboxLogFilters={};
 function refreshLog(key){
   const panel=document.querySelector('#eventLog');
@@ -267,20 +255,31 @@ let clubStatsKey=null;
 const dialog=$('#dialog');
 let ratingFilters={};
 const pager=createPager($('#main'),isEnglish);
-let playerOrigin=null,rendered='',savedBoard=null;
-const boardKey=()=>[u.id,u.revision,coachScope,tacticsSeries].join('/');
+let playerOrigin=null,rendered='';
+const boardDrafts70=new Map();
+const boardKey=form=>[u.id,u.revision,form.dataset.series,form.dataset.opponent,form.dataset.scope].join('/');
+function flagBoard70(form){
+  if(!form)return;
+  form.dataset.dirty='1';
+  const label=form.querySelector('[data-plan-status]');
+  if(label)label.textContent=isEnglish()?'Unsaved · Apply changes':'未保存 · 需应用轮换';
+}
 function rememberBoard(){
   const form=$('#coachForm');
-  if(!form)return;
-  savedBoard={key:boardKey(),fields:[...form.elements].filter(x=>x.matches('select,input')).map(x=>[x.name,x.value]),
-    expanded:[...$('#main').querySelectorAll('details')].map(d=>d.open),pan:[...$('#main').querySelectorAll('.tablewrap,.coach-list39')].map(t=>[t.scrollLeft,t.scrollTop])};
+  if(!form||form.dataset.key70!==boardKey(form))return;
+  boardDrafts70.set(boardKey(form),{dirty:form.dataset.dirty,fields:[...form.elements].filter(x=>x.matches('select,input')).map(x=>[x.name,x.value]),
+    expanded:[...$('#main').querySelectorAll('details')].map(d=>d.open),pan:[...$('#main').querySelectorAll('.tablewrap,.coach-list39')].map(t=>[t.scrollLeft,t.scrollTop])});
 }
 function restoreBoard(){
-  const snap=savedBoard, form=$('#coachForm');savedBoard=null;
-  if(!snap||!form||snap.key!==boardKey())return;
+  const form=$('#coachForm');
+  if(!form)return;
+  form.dataset.key70=boardKey(form);
+  const snap=boardDrafts70.get(form.dataset.key70);
+  if(!snap)return;
   const fields=[...form.elements].filter(x=>x.matches('select,input'));
   if(fields.length!==snap.fields.length||fields.some((n,i)=>snap.fields[i][0]!==n.name))return;
   fields.forEach((x,i)=>x.value=snap.fields[i][1]);
+  if(snap.dirty)flagBoard70(form);
   form.elements.attack?.dispatchEvent(new Event('change',{bubbles:true}));
   form.elements.minutes?.[0]?.dispatchEvent(new Event('input',{bubbles:true}));
   $('#main').querySelectorAll('details').forEach((d,i)=>d.open=!!snap.expanded[i]);
@@ -331,29 +330,41 @@ async function syncChallenges(){
     if(source===u)notice(isEnglish()?'Challenge sync pending. Reload to retry.':'挑战记录暂未同步，刷新后重试。');
   }
 }
-async function load(id,advanced=false) {
+let choosingOpening=false;
+async function load(id,advanced=false,landing=false) {
   const needList=page==='universes';
   const rows=await api(needList?'list':'list?brief=1');
   id=rows.some(x=>x.id===id)?id:rows[0].id;
   // Don't reset the open draft, filters or timeline until the read succeeds.
   const next=await api('world?'+new URLSearchParams({id,compact:1}));
+  if(landing){
+    // Only the untouched, engine-created placeholder is eligible. Deep links,
+    // established saves, in-progress drafts and live games keep their owner.
+    const nw=next.w;
+    choosingOpening=rows.length===1 && rows[0].revision<=1 && rows[0].name==='原始时间线'
+      && nw.date==='2003-06-25' && nw.phase==='draft' && !nw.draft?.length
+      && !nw.live && !nw.league?.paused?.length && !!next.openingClubs?.length;
+  }
   const prior=u;
+  if(prior?.revision!==next.revision)boardDrafts70.clear();
   all=rows;timelinesReady=needList;
   if(u?.id!==id){
-    savedBoard=null;playerOrigin=null;ratingFilters={};rendered='';pager.resetAll();
+    boardDrafts70.clear();playerOrigin=null;ratingFilters={};rendered='';pager.resetAll();
+    Object.assign(chase45,{tab:'all',query:'',data:null,key:null,pending:null});
     Object.assign(minutesReview,{playerId:'',data:null,key:null});
     historyResults.clear();Object.assign(archive,{tab:'season',filters:{},data:null,key:null});
     bracketYear='';tacticsSeries=null;coachScope='regular';draftTradeAsset=null;
     milestones.query={...defaultMilestones};
     directoryCache.clear();
     duelLogs63[0]={};duelLogs63[1]={};
-    Object.assign(playerDirectory,{chartPhase:null,chartYear:null,query:'',player:'',year:'all',phase:'regular',custom:false,data:null,key:null});
+    Object.assign(playerDirectory,{chartPhase:null,chartYear:null,query:'',player:'',year:'all',phase:'regular',careerTab62:'overview',careerPhase62:'season',custom:false,data:null,key:null});
     Object.assign(directoryMilestones,{query:{...defaultMilestones},data:null,key:null});
     let previous={};try{previous=JSON.parse(localStorage.getItem('hardwood.speaker.'+id))??{};}catch{}
     conversation=restoreSpeaker(id,previous.role,previous.person);
   }
   if(u?.id!==id){inboxLogFilters={};tradeSeason38=null;tradeLog58={};}
-  u=next;w=u.w;await syncChallenges();
+  u=next;w=hydrateHistory79(u.w);await syncChallenges();
+  if(location.hash==='#legacy')openLegacy81();
   if(advanced&&prior?.id===id){
     const receipt=M.openingReceipt(prior.w,w);
     if(receipt)try{remember('openingReceipt',receipt);}catch{} // A full browser cache must not interrupt simulation.
@@ -378,24 +389,36 @@ async function load(id,advanced=false) {
     const team=preference('tradeTeam','CHI');
     tradeTeam=team!==w.club&&w.teams[team]?team:Object.keys(w.teams).find(code=>code!==w.club);
   }
-  if(prior?.id!==u.id||prior?.revision!==u.revision){conversation.proposal=null;finder=null;}localStorage.setItem('hardwood.current',id);render();
+  if(prior?.id!==u.id||prior?.revision!==u.revision){conversation.proposal=null;finder=null;}
+  if(!choosingOpening)localStorage.setItem('hardwood.current',id);
+  render();
   careerChanges58(prior);
 }
 // Only show new notices on a transition within a timeline. On a first load,
 // import or switch, earlier achievements remain available in the archive.
-let seasonAlert58=null,careerTimeout58;
+let seasonAlert58=null,careerTimeout58,clubRetirementQueue74=[];
+function showClubRetirement74(){
+  if(!clubRetirementQueue74.length||busy||dialog.open)return;
+  const records=clubRetirementQueue74;
+  clubRetirementQueue74=[];
+  show(clubRetirementNotice74(w,records,isEnglish()),'retirement74');
+}
 function careerChanges58(prior){
   if(prior?.id!==u.id){
     $('#careerNotice58')?.remove();
     seasonAlert58=null;
+    clubRetirementQueue74=[];
     return;
   }
   if(prior.revision===u.revision)return;
+  const clubRetirees=clubRetirements74(prior.w,w);
+  clubRetirementQueue74.push(...clubRetirees);
+  showClubRetirement74();
   const news=retirementNews58(prior.w,w,isEnglish());
-  if(news)careerNotice58(news);
+  if(news&&!clubRetirees.length)careerNotice58(news);
   const year=w.history?.at(-1)?.year;
   if(year!=null&&year>(prior.w.history?.at(-1)?.year??-1))seasonAlert58=year;
-  if(seasonAlert58!=null)archiveQuery('goat45',{},chase45);
+  if(seasonAlert58!=null)requestGoat();
 }
 function careerNotice58(html){
   if(!html)return;
@@ -519,8 +542,17 @@ function refreshDirectoryHeat(selector){
   $(selector)?.focus({preventScroll:true});
 }
 function resetDirectory58(){
-  Object.assign(playerDirectory,{year:'all',phase:'regular',custom:false,chartYear:null,chartPhase:null,data:null,key:null});
+  Object.assign(playerDirectory,{year:'all',phase:'regular',careerTab62:'overview',careerPhase62:'season',custom:false,chartYear:null,chartPhase:null,data:null,key:null});
   Object.assign(directoryMilestones,{query:{...defaultMilestones},data:null,key:null});
+}
+// Old bookmarks referred specifically to the LeBron page, never to the
+// previous selection in this or any other save.
+function openLegacy81(){
+  resetDirectory58();
+  const player=directoryPlayer(w.players,'jamesle01');
+  Object.assign(playerDirectory,{player:player?.id??'',query:player?.name??'',careerTab62:player?'stats':'overview'});
+  page='players';
+  history.replaceState(history.state,'','#players');
 }
 async function showDirectoryPlayer(id,custom=false){
   if(!w.players[id])await loadHistory58();
@@ -535,13 +567,12 @@ async function showDirectoryPlayer(id,custom=false){
   playerDirectory.custom=custom&&!person.historical58;
   navigate('players');
 }
-function simpleView60(){return preference('managerView',w.simulationRules>=2?'simple':'full')==='simple';}
 async function reviewTrade(offer,title,label,incoming=false){
   const preview=['0.9.14.4','0.9.14.6','0.9.14.8','0.9.14.9','0.9.15','0.9.16','0.9.17'].includes(w.engine)?await api('trade-preview',{id:u.id,revision:u.revision,offer}):null;
   const value=JSON.stringify(offer);
   const decline=incoming&&w.draftStage?V.btn('拒绝选秀报价','declineDraftTrade',value):
     incoming?V.btn(isEnglish()?'Pass for now':'暂不接受','closeQuote60','pass'):F.cancelQuote60();
-  show(F.offerPanel60('<h2>'+title+'</h2>'+F.tradeReview(w,offer,preview,simpleView60()),
+  show(F.offerPanel60('<h2>'+title+'</h2>'+F.tradeReview(w,offer,preview),
     (!preview||preview.legal&&!preview.reason?V.btn(label,'submitTrade',value,'btn'):'')+decline));
 }
 async function showLog(){
@@ -729,18 +760,24 @@ $('#main').addEventListener('click',event=>{
 });
 function render(){
   readTradeDraft39();
+  if(rendered==='coaching')rememberBoard();
+  if(page==='coaching'&&w.postseason?.active!=null&&tacticsSeries!=='regular'&&
+    (coachScope==='regular'||tacticsSeries!=null))tacticsSeries=w.postseason.active;
   if(page!==rendered){
     if(page==='players'&&rendered){
       playerOrigin={page:rendered,hash:rendered==='archive'&&archive.tab==='career'?'archive/career/'+archive.filters.career?.player:rendered};
-      if(rendered==='coaching')rememberBoard();
+
     }else if(page!=='players'){
       playerOrigin=null;
-      if(page!=='coaching')savedBoard=null;
+
     }
     rendered=page;
   }
   const leaders={};
-  if(page==='players')loadHistory58().catch(()=>{});
+  if(page==='players'&&!statArchive63)loadHistory58().then(()=>{
+    if(page==='players'&&playerDirectory.player&&playerDirectory.careerTab62==='stats'&&
+       playerDirectory.careerPhase62==='finals'&&!document.activeElement?.matches('#playerDirectoryForm input'))render();
+  }).catch(()=>{});
   if(page==='compare'&&!statArchive63)loadHistory58().then(()=>{
     if(page==='compare'&&!document.activeElement?.matches('[data-duel-search]'))render();
   }).catch(()=>notice(isEnglish()?'Historical archive unavailable.':'历史档案暂不可用。'));
@@ -752,7 +789,7 @@ function render(){
   if(page==='coaching'&&minutesReview.playerId)archiveQuery('rotation-minutes',{player:minutesReview.playerId},minutesReview,'coaching');
   if(page==='analytics')archiveQuery('analytics',analyticFilters(),analytics);
   if(page==='milestone-leaders')archiveQuery('milestone-leaders',A.milestoneScope(w,milestones.query),milestones);
-  if(page==='goat45')archiveQuery('goat45',{},chase45);
+  if(page==='goat45')requestGoat();
   if(page==='ecosystem')archiveQuery('ecosystem',{},ecosystem);
   if(page==='stats'){
     loadClubStats();
@@ -760,22 +797,23 @@ function render(){
     fetchMargins();
     if(leagueColumns.columns.length)archiveQuery('milestone-leaders',{...leagueMilestoneScope(),metrics:leagueColumns.columns.join(',')},leagueColumns,'stats');
   }
-  const simple=simpleView60();
-  const deskView=()=>{const book=challengeBook();return M.desk(w,book.current,isEnglish(),simple,preference('openingReceipt',null),book.records);};
-  const views={goat45:()=>goatPage45(chase45.data,chase45.tab,isEnglish(),w.players),compare:()=>V.comparePlayers(w,duel,finalsGames63),injuries:()=>V.injuryCenter(w,injurySort),dashboard:deskView,draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
+  const deskView=()=>{const book=challengeBook();return M.desk(w,book.current,isEnglish(),false,preference('openingReceipt',null),book.records);};
+  const views={goat45:()=>goatPage45(chase45.data,chase45.tab,isEnglish(),w.players,chase45),compare:()=>V.comparePlayers(w,duel,finalsGames63),injuries:()=>V.injuryCenter(w,injurySort),dashboard:deskView,draft:drafting,roster:()=>V.rosterPage(w,rosterTeam,rosterComparison),
     players:()=>V.playerDirectory(w,playerDirectory,isEnglish(),playerDirectory.custom&&w.players[playerDirectory.player]?
-      A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):''),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
+      A.milestoneLeaders(w,directoryMilestoneScope(),directoryMilestones.data,{formId:'directoryMilestoneForm',fixedPlayer:playerDirectory.player,heading:'定制里程碑'}):'',u.careerArchives),finance:()=>V.finance(w)+(w.market?F.finances(w):''),market:()=>F.freeAgency(w,freeFilters()),
     forecast:()=>forecastPage(w,isEnglish()),
     ratings:()=>ratingBoard(w,ratingFilters,isEnglish(),leaders),
     analytics:()=>A.dashboard(w,analytics),'milestone-leaders':()=>A.milestoneLeaders(w,milestones.query,milestones.data),ecosystem:()=>A.ecosystem(w,ecosystem.data,ecosystem.edition?.key===ecosystem.key?ecosystem.edition:null),game:()=>V.game(w),playoffs:()=>P.bracket(w,bracketYear),training:()=>V.trainingGround(w,traineeId),coaching:()=>V.coaching(w,tacticsSeries,coachScope,minutesReview),
     stats:()=>'<section data-plan="league">'+V.stats(w,statPost,statScope,statKey,statAverage,leagueColumns.descending,{...leagueColumns,pm:pmState.data,pager:leaders,query:leagueMilestoneScope()})+
       '</section><section data-plan="club">'+V.teamStats(w,clubStats,{...teamColumns,query:teamMilestoneScope()})+'</section>',standings:()=>V.standings(w),
     archive:renderHistory,history:()=>V.history(w,historyClub,historyYear),trade:()=>w.market?F.exchange(w,tradeTeam,finder??{filters:preference('tradeFilters',{})},draftTradeAsset,tradeSeason38,tradeLog58):V.trade(w,tradeTeam),
-    legacy:()=>V.legacy(w,{...legacyState62,archives:u.careerArchives}),inbox:()=>V.inbox(w,inboxLogFilters),dialogue:()=>I.dialogue(w,conversation,u.briefing,isEnglish()),universes:()=>!timelinesReady?timelinePlaceholder():V.universes(w,u,all,
+    inbox:()=>V.inbox(w,inboxLogFilters),
+    briefing:()=>I.briefing(w,u.briefing)||V.card('管理简报','<p class="sub" data-raw>'+(isEnglish()?'No front-office updates.':'暂无待处理事项。')+'</p>'),universes:()=>!timelinesReady?timelinePlaceholder():V.universes(w,u,all,
       window.chrome?.webview&&!u.standaloneDesktop?location.port==='2004'?'打开正式存档':'打开试玩存档':null)};
   const main=$('#main');
-  $('#deskModes').innerHTML=M.modeBar(w,simple,isEnglish());
+  $('#deskModes').innerHTML=M.modeBar(w,false,isEnglish());
   main.innerHTML=views[page]();
+  if(page==='goat45'&&chase45.rating===1&&$('#goatSearch45')&&chase45.query)filterGoat45(main,chase45.query);
   // The section name stays above the tabs and the paged sheet, even during a pause.
   let heading=main.querySelector(':scope > .page-head,:scope > [data-plan="league"] > .page-head');
   if(!heading){
@@ -788,12 +826,28 @@ function render(){
   }
   heading.classList.add('route-head');
   main.prepend(heading);
+  if(u.historyArchives&&['history','archive'].includes(page)){
+    const tabs=document.createElement('nav');
+    tabs.dataset.raw='';
+    tabs.className='g45tabs history83-tabs';
+    tabs.setAttribute('aria-label',isEnglish()?'History views':'历史档案视图');
+    for(const [route,zh,en] of [['history','赛季总览','Season overview'],['archive','历史检索','Archive search']]){
+      const b=document.createElement('button');
+      b.type='button';b.dataset.action='nav';b.dataset.value=route;
+      b.setAttribute('aria-pressed',String(page===route));
+      b.textContent=isEnglish()?en:zh;
+      tabs.append(b);
+    }
+    if(page==='history')heading.querySelector('h1').textContent=isEnglish()?'Season overview':'赛季总览';
+    else heading.querySelector('h1').textContent=isEnglish()?'History & Archives':'历史与档案';
+    heading.append(tabs);
+  }
   if(page==='inbox'||page==='dashboard'&&['complete','offseason','leagueVote'].includes(w.phase)){
     heading.insertAdjacentHTML('beforeend','<button type="button" class="alt g58shelf" data-action="retirement58" data-raw>'+(isEnglish()?'Retirements':'退役公告')+'</button>');
   }
   if(w.bench44&&['dashboard','coaching','roster','dialogue','market','game'].includes(page))
     heading.insertAdjacentHTML('beforeend',benchButton44(w,page,isEnglish(),page==='roster'?rosterTeam:null));
-  if(['playoffs','game','draft','finance','market','coaching','inbox'].includes(page)){
+  if(['playoffs','game','draft','finance','market','coaching','training','inbox'].includes(page)){
     const plan=offseasonPlan(w,isEnglish());
     if(plan){
       const link=document.createElement('button');
@@ -802,7 +856,7 @@ function render(){
       if(plan.camp&&!plan.paused){
         const summary=document.createElement('span');
         summary.textContent=' · '+(plan.camp.match?plan.camp.next:plan.camp.short?
-          (isEnglish()?'Free agency':'自由市场')+' · '+plan.camp.label:plan.camp.next);
+          (isEnglish()?'Free agency':'自由市场')+' · '+plan.camp.label:plan.target==='training'?plan.action:plan.camp.next);
         link.append(summary);
       }
       link.title=plan.note;heading.append(link);
@@ -858,13 +912,15 @@ function render(){
   $('#releaseBadge').textContent='应用版本 '+u.release;
   $('#releaseBadge').dataset.version=u.release;
   if(u.latestEngine&&u.latestEngine!==w.engine)$('#branch').append(' ',Object.assign(document.createElement('a'),{href:'#universes',textContent:'新版 '+u.latestEngine}));
-  renderNavigation(simple);
+  renderNavigation();
   pager.mount(u.id,page,leaders,page==='players'&&playerOrigin?returnLabel(playerOrigin.page):'');
   if(page==='roster')V.bindRosterGroups(main,rosterComparison,narrowRoster.matches);
+  if(page==='standings')V.bindTeamRanks67(main,w,phase=>api('analytics?'+new URLSearchParams({id:u.id,year:w.year,phase})));
   if(page==='forecast')bindForecast(main,w,isEnglish());
   if(page==='ratings')bindRatingBoard(main,next=>{ratingFilters=next;pager.reset();render();});
   if(page==='coaching')restoreBoard();
   if(page==='trade')activateTrade39();
+  deskGuide.update(page,w.live);
   if(page==='dialogue')pinConversation54();else transcriptSize54?.disconnect();
 }
 function followSummer(){
@@ -881,18 +937,20 @@ function followSummer(){
   else pager.start(target);
   navigate(target);
 }
-function navigate(to){if(!Object.hasOwn(titles,to))return;if(dialog.open)dialog.close();page=to;location.hash=to;render();window.scrollTo(0,0);}
+function navigate(to){if(to==='legacy')openLegacy81();to=supportedPage(to);if(!Object.hasOwn(titles,to))return;if(dialog.open)dialog.close();page=to;location.hash=to;render();window.scrollTo(0,0);}
 window.addEventListener('hashchange',()=>{
   if(!w)return;
+  if(location.hash==='#legacy'){openLegacy81();render();return;}
   const career=careerPath();
   if(career&&u.careerArchives&&w.players[career]){
     if(archive.tab!=='career'||archive.filters.career?.player!==career)selectCareer(career);
     page='archive';render();return;
   }
-  const dest=location.hash.slice(1);
+  const dest=supportedPage(location.hash.slice(1));
   if(Object.hasOwn(titles,dest)&&dest!==page){page=dest;render();}
 });
 function show(content,kind='') {dialog.dataset.kind=kind;$('#detail').innerHTML=content;dialog.scrollTop=0;if(!dialog.open)dialog.showModal();}
+dialog.addEventListener('close',showClubRetirement74);
 dialog.addEventListener('click',event=>{
   const open=dialog.querySelector('.profile-menu52[open]');
   if(open&&!open.querySelector('summary').contains(event.target))open.open=false;
@@ -908,18 +966,17 @@ dialog.addEventListener('keydown',event=>{
 async function showPlayer(id){
   const p=w.players[id];
   if(!p)return;
-  const canPlayer=I.availablePlayers(w,'player').some(x=>x.id===id),canAgent=I.availablePlayers(w,'agent').some(x=>x.id===id);
   const board=p.status==='prospect'?V.btn(preference(draftBoardKey(),[]).includes(id)?'移除榜单':'加入榜单','boardToggle',id):'';
   const menu=(zh,en,body)=>body?'<details class="profile-menu52" name="profile-tools"><summary data-raw>'+(isEnglish()?en:zh)+'</summary><div>'+body+'</div></details>':'';
   const records=V.btn('球员比赛日志','playerLog',id)+V.btn('表现里程碑','playerMilestones',id)+
     (u.careerArchives?V.btn('查看生涯档案','careerArchive',id):'');
-  const contacts=(canPlayer?V.btn('联系球员','talkPlayer',id):'')+(canAgent?V.btn('联系经纪人','talkAgent',id):'')+
-    (u.careerArchives&&canPlayer&&p.status==='active'?V.btn('讨论退役计划','talkRetirement',id):'');
   show('<div class="controls profile-actions">'+V.btn('‹ '+returnLabel(page),'backFromProfile','','btn')+V.btn('球员专栏','directoryPlayer',id)+V.btn('加入对比','comparePlayer',id)+V.trophyLaunch62(id)+board+
+    (w.lifecycle&&(p.status==='retired'||w.retirement?.plans?.[id]?.status==='announced'||p.age>=32||p.service>=10)?
+      '<span data-raw>'+V.btn(isEnglish()?'Career reel':'生涯回望','reel69',id)+'</span>':'')+
     (w.office?.free?.[id]?V.btn('谈合同','freeOffer',id):'')+
     (p.team===w.club?V.btn('球队合同','nav','finance'):'')+(p.status==='prospect'?V.btn('选秀与球探','nav','draft'):'')+
-    menu('数据与荣誉','Game logs & honors',records)+(canPlayer&&canAgent?menu('沟通','Contact',contacts):contacts)+
-    '</div>'+mindLine44(w,p,isEnglish())+V.profile(w,p,u.profileOnDemand)+F.scouting(w,p),'game');
+    menu('数据与荣誉','Game logs & honors',records)+
+    '</div>'+mindLine44(w,p,isEnglish())+retirementReferenceLine74(p,isEnglish())+V.profile(w,p,u.profileOnDemand)+F.scouting(w,p),'game');
   if(w.engine!==u.latestEngine)return;
   const placement=$('#detail [data-player-positions]');
   if(placement&&(w.post?.[id]?.gp||w.season?.[id]?.gp&&!w.lifecycle?.season?.positions?.[id])){
@@ -973,7 +1030,7 @@ async function run(fn) {
   if(busy)return;
   busy=true;refreshButton.disabled=true;document.body.classList.add('busy');
   try {await fn();}catch(e){notice(e.message);if(e.message.includes('刷新')){if(dialog.open)dialog.close();await load(u.id);}}
-  finally{busy=false;refreshButton.disabled=false;document.body.classList.remove('busy');}
+  finally{busy=false;refreshButton.disabled=false;document.body.classList.remove('busy');showClubRetirement74();}
 }
 async function openStarArchive(year,replay=false){
   const game=await api('exhibition?'+new URLSearchParams({id:u.id,year}));
@@ -1034,15 +1091,16 @@ async function submitSimulation64(request,background,goal){
   };
   try{
     if(background){
-      let status=await api('action',request),interval=135;
+      let status=await api('action',{...request,screen82:true}),interval=70;
       while(!['complete','failed'].includes(status.stage)){
         await new Promise(resolve=>setTimeout(resolve,interval));
-        interval=Math.min(380,interval+65);
+        interval=Math.min(180,interval+30);
         status=await api('simulation?job='+encodeURIComponent(status.job));
         observe(status);
       }
       if(status.stage==='failed')throw new Error(status.error);
     }else await api('action',{...request,calendar64:true},observe);
+    if(line)line.textContent=isEnglish()?'Loading results…':'正在读取赛果…';
     await track?.finish();
     await load(request.id,request.action.type==='advance');
   }catch(error){
@@ -1050,8 +1108,17 @@ async function submitSimulation64(request,background,goal){
     throw error;
   }finally{track?.close();line?.remove();}
 }
-async function action(data,message) {
+let campAdvance70=null;
+async function action(data,message,skipCamp=false,teamGame=false) {
   const goal64=resumeTarget(w,data);
+  if(!skipCamp&&data.type==='advance'&&data.mode!=='jumpWarmup'){
+    const camp=summerTraining70(w);
+    if(camp&&!camp.count&&!camp.automatic&&w.date<camp.open&&(goal64?.mode!=='date'||goal64.date>=camp.open)){
+      campAdvance70={id:u.id,revision:u.revision,data,message,teamGame};
+      show(V.campPrompt80(w),'camp70');
+      return;
+    }
+  }
   const stop64=(data.type==='injuryChoice'||data.type==='acknowledge'||data.type==='coach'&&data.injuryOnly)?readStop64():null;
   if(['draftForward','draft'].includes(data.type)&&watchSummer59())data={...data,watchSummer59:true};
   const warmGame=w.live?.warmup55?w.live:null;
@@ -1060,7 +1127,7 @@ async function action(data,message) {
   const liveOnly=page==='game'&&w.live&&(!w.live.exhibition||warmGame)&&data.type==='advance'&&['possession','quarter'].includes(data.mode);
   const background=!liveOnly&&u.simulationJobs&&['advance','postseason'].includes(data.type);
   const request={id:u.id,revision:u.revision,action:data,...(background?{background:true}:{})};
-  if(!liveOnly&&goal64){
+  if(!liveOnly&&(goal64||background)){
     await submitSimulation64(request,background,goal64);
   }else if(liveOnly){
     const result=await api('action',{...request,liveOnly:true});
@@ -1076,7 +1143,7 @@ async function action(data,message) {
     }
   }else await api('action',request);
   if(dialog.open)dialog.close();
-  if(!goal64||liveOnly)await load(request.id,data.type==='advance');
+  if((!goal64&&!background)||liveOnly)await load(request.id,data.type==='advance');
   if((goal64||stop64)&&injuryStop(w)){
     rememberStop64(injuryTicket(u,goal64??stop64.goal));
     show(V.interruptBanner(w),'medical');
@@ -1122,10 +1189,11 @@ function offer(id) {
   const first=c.kind==='首轮新秀特例';
   show(F.offerPanel60('<h2>审阅新秀合同</h2><p>'+V.esc(p.name)+' · 第 '+p.pick+' 顺位</p>'+
     (first?'<label class="field">薪级百分比（80–120）<input id="percent" type="number" min="80" max="120" step="1" value="120" required></label>':'')+
-    '<div id="terms"></div>','<button class="btn">确认提交报价</button>'+V.btn('保留签约权','confirmHold',id),{name:'offerForm',id}));
-  function terms(){const pct=Number($('#percent')?.value??100);const ratio=first?pct/120:1;
-    $('#terms').innerHTML='<h3>'+V.esc(c.kind)+'</h3>'+c.years.map((v,i)=>'<div class="listrow">第 '+(i+1)+' 年　'+V.money(Math.round(v*ratio))+'</div>').join('')+(c.options?.length?c.options.map(o=>'<p class="sub">'+o.year+' 球队选项 · '+V.money(Math.round(o.salary*ratio))+'</p>').join(''):(first?'<p class="sub">第 4 年为球队选项，约 '+V.money(Math.round(c.option*ratio))+'。</p>':''));}
-  terms();$('#percent')?.addEventListener('input',terms);
+    F.rookiePicker82(c)+'<div id="terms" aria-live="polite"></div>','<button class="btn">确认提交报价</button>'+V.btn('保留签约权','confirmHold',id),{name:'offerForm',id}));
+  function terms(){
+    $('#terms').innerHTML=F.rookieAmounts82(c,$('#term82')?.value,Number($('#percent')?.value??100));
+  }
+  terms();$('#percent')?.addEventListener('input',terms);$('#term82')?.addEventListener('change',terms);
 }
 function nodeForm(kind) {
   const fresh=kind==='new',upgrade=kind==='upgrade',forward=kind==='upgrade-progress',career=kind==='retirement';
@@ -1160,8 +1228,17 @@ function nodeForm(kind) {
 }
 function filterPool(){
   const term=$('#findRookie').value.trim().toLowerCase(),only=$('#onlySeen').checked;
-  for(const tr of document.querySelectorAll('#earlyPool tbody tr'))
-    tr.hidden=!tr.cells[0].textContent.toLowerCase().includes(term)||only&&!tr.querySelector('[data-action=fieldReport]');
+  const cross=$('#currentMatches65');
+  if(cross){
+    const current=term&&!only?D.rankProspects(w,{query:term}):[];
+    cross.innerHTML=current.length?'<b>'+w.year+(isEnglish()?' · Current draft':' 届 · 本届球探')+'</b>'+current.map(p=>V.btn(p.name,'draftScout65',p.id,'name')).join(''):'';
+    cross.hidden=!current.length;
+  }
+  const byId=new Map(w.draftDesk.rows.map(p=>[p.id,p]));
+  for(const tr of document.querySelectorAll('#earlyPool tbody tr')){
+    const p=byId.get(tr.querySelector('[data-pool65]')?.dataset.pool65);
+    tr.hidden=!!(p?!D.matchProspect65(p,term):!tr.cells[0].textContent.toLowerCase().includes(term))||only&&!tr.querySelector('[data-action=fieldReport]');
+  }
 }
 document.addEventListener('input',e=>{if(['findRookie','onlySeen'].includes(e.target.id))filterPool();});
 function warmCrossing59(mode,date){
@@ -1334,11 +1411,18 @@ async function handle(button){
     case 'rosterOrder':rosterComparison.ascending=!rosterComparison.ascending;render();break;
     case 'comparePlayer':duel.left=id;duel.yearA='all';navigate('compare');break;
     case 'goatTab45':chase45.tab=id;render();break;
+    case 'reel69':{
+      if(!w.players[id])break;
+      show(reelShell69(w.players[id].name,isEnglish(),w,id),'reel69');
+      playReel69(dialog,w,id,isEnglish());
+      break;
+    }
+    case 'dismissRetirement74':dialog.close();break;
     case 'retirement58':show(retirementList58(w,isEnglish()),'career58');break;
     case 'goatHonors58':{
       const owner=u;
       if(chase45.data?.error)chase45.key=null;
-      const pending=archiveQuery('goat45',{},chase45);
+      const pending=requestGoat();
       const loading='<p data-raw>'+(isEnglish()?'Reading ranking history…':'正在核对历年榜单…')+'</p>';
       show(loading,'goatHonors58');
       pending.then(()=>{
@@ -1347,7 +1431,25 @@ async function handle(button){
       });
       break;
     }
-      case 'goatDetail45':show(goatDetail45(chase45.data,id,isEnglish(),w.players),'goat45');break;
+    case 'goatDetail45':{
+      if(!chase45.data?.top)break;
+      if(chase45.rating===1){
+        show(goatDetail45(chase45.data,id,isEnglish(),w.players),'goat45');
+        break;
+      }
+      const ticket=goatDetailTicket={world:u.id,revision:u.revision};
+      const valid=()=>ticket===goatDetailTicket&&u.id===ticket.world&&u.revision===ticket.revision&&
+        dialog.open&&dialog.dataset.kind==='goatDetail83';
+      show('<p role="status" data-raw>'+(isEnglish()?'Reading this player’s ranking history…':'正在读取该球员的评分历程…')+'</p>','goatDetail83');
+      const args=new URLSearchParams({id:ticket.world,revision:ticket.revision,player:id});
+      try{
+        const result=await api('goat83-player?'+args+'&rating='+chase45.rating);
+        if(valid())show(goatDetail45(chase45.data,id,isEnglish(),w.players,result),'goatDetail83');
+      }catch(error){
+        if(valid())show('<p role="alert">'+V.esc(error.message)+'</p>','goatDetail83');
+      }
+      break;
+    }
       case 'sign45': {
         const [role,person]=id.split('|');
         await action({type:'hireStaff45',role,id:person});
@@ -1357,7 +1459,6 @@ async function handle(button){
     case 'sign44':
       await action({type:'hireCoach44',id});
       show(benchPanel44(w,w.club,isEnglish()),'coach44');break;
-    case 'deskMode':if(page==='coaching')rememberBoard();remember('managerView',id);render();break;
     case 'rules':show(M.ruleSheet(w,isEnglish()));break;
     case 'challenge43':{
       if(id==='retry')await syncChallenges();
@@ -1377,12 +1478,28 @@ async function handle(button){
     case 'delegateNow':{
       const office=w.teams[w.club].office;
       if(!office||w.phase!=='draft'||!w.draftStage)return;
-      if(!office.delegation.gm)await action({type:'governance',goal:office.owner.goal,gm:true,coach:office.delegation.coach});
-      if(w.draftStage==='management')await action({type:'openDraft'});
-      if(w.phase==='draft'&&w.draftStage==='live'){
-        notice(D.draftProgress60(w,'all',isEnglish()));
-        await advanceDraft60($('[data-action=draftForward][data-value=all]')??$('[data-action=delegate]'),'all');
-      }
+      const source=u,steps=[];
+      if(!office.delegation.gm)steps.push({type:'governance',goal:office.owner.goal,gm:true,coach:office.delegation.coach});
+      if(w.draftStage==='management')steps.push({type:'openDraft'});
+      steps.push({type:'draftForward',fast:true,all:true,...(watchSummer59()?{watchSummer59:true}:{})});
+      // Each command retains its own optimistic revision and replay log.
+      // Fetch the large world once, even after a partial commit or a conflict.
+      await pendingButton60(button,D.draftProgress60(w,'all',isEnglish()),async()=>{
+        let revision=source.revision;
+        try{
+          for(const step of steps){
+            if(u!==source)return;
+            await api('action',{id:source.id,revision,action:step});
+            revision++;
+          }
+        }finally{
+          if(u===source){
+            if(dialog.open)dialog.close();
+            await load(source.id);
+          }
+        }
+        if(u.id===source.id&&u.revision===revision)endDraft60();
+      });
       break;
     }
     case 'skipWarm59':
@@ -1403,7 +1520,7 @@ async function handle(button){
       if(a==='teamGame'&&passesAllStar(a)){confirmSkip(a,button.textContent);break;}
       const own=()=>[w.next?.home,w.next?.away].includes(w.club);
       const stopAtTip=w.live&&!own();
-      if(!w.live||!own())await action({type:'advance',mode:'nextClub'});
+      if(!w.live||!own())await action({type:'advance',mode:'nextClub'},undefined,false,true);
       if(!stopAtTip&&w.live&&own()&&w.phase==='regular'&&!w.league?.paused?.length)await action({type:'advance',mode:'game'});
       break;
     }
@@ -1422,6 +1539,20 @@ async function handle(button){
       if(plan)show(offseasonTrail(plan,isEnglish(),true),'summer');
       break;
     }
+    case 'adoptCamp80':
+    case 'skipCamp70':{
+      const ticket=campAdvance70;campAdvance70=null;
+      if(ticket?.id!==u.id||ticket.revision!==u.revision)break;
+      dialog.close();
+      if(a==='adoptCamp80'){
+        await action({type:'autoPractice78',enabled:true,recommend80:true});
+        if(ticket.id!==u.id||ticket.revision+1!==u.revision||!w.autoPractice78?.recommend80||w.league?.paused?.length)break;
+      }
+      await action(ticket.data,ticket.message,true);
+      if(ticket.teamGame&&w.live&&[w.next?.home,w.next?.away].includes(w.club)&&!w.league?.paused?.length)
+        await action({type:'advance',mode:'game'});
+      break;
+    }
     case 'summerGo':followSummer();break;
     case 'fillRoster60':{
       const plan=offseasonPlan(w,isEnglish());
@@ -1436,12 +1567,14 @@ async function handle(button){
       break;
     }
     case 'confirmFill60':await pendingButton60(button,isEnglish()?'Signing players…':'正在补员…',delegateFill60);break;
+    case 'finalsBallot64':
     case 'mvpBreakdown57':{
+      const finals=a==='finalsBallot64';
       const owner=u;
-      show('<p role="status">'+(isEnglish()?'Checking the regular-season ballot…':'正在核对常规赛评选记录…')+'</p>',a);
+      show('<p role="status">'+(finals?(isEnglish()?'Checking Finals totals…':'正在核对总决赛累计数据…'):(isEnglish()?'Checking the regular-season ballot…':'正在核对常规赛评选记录…'))+'</p>',a);
       try{
-        const data=await api('mvp-breakdown?'+new URLSearchParams({id:owner.id,year:id}));
-        if(u===owner&&dialog.open&&dialog.dataset.kind===a)show(P.showMvpBreakdown57(w,data),a);
+        const data=await api((finals?'fmvp-breakdown?':'mvp-breakdown?')+new URLSearchParams({id:owner.id,year:id}));
+        if(u===owner&&dialog.open&&dialog.dataset.kind===a)show(finals?P.showFinals64(w,data):P.showMvpBreakdown57(w,data),a);
       }catch(error){
         if(dialog.open&&dialog.dataset.kind===a)dialog.close();
         throw error;
@@ -1458,7 +1591,7 @@ async function handle(button){
     case 'inboxSettings':pager.target('inbox','interrupts');navigate('inbox');break;
     case 'leagueHeadlines':pager.target('ecosystem','press');navigate('ecosystem');break;
     case 'nav':navKey='';if(id==='inbox')pager.target('inbox','events');navigate(id);break;
-    case 'playoffTactics':if(dialog.open)dialog.close();coachScope='regular';tacticsSeries=id==='regular'?null:Number(id);navigate('coaching');break;
+    case 'playoffTactics':if(dialog.open)dialog.close();coachScope='regular';tacticsSeries=id==='regular'?'regular':Number(id);navigate('coaching');break;
     case 'coachMatchup':{
       const g=w.live??w.next;
       if(!g||![g.home,g.away].includes(w.club))break;
@@ -1466,6 +1599,7 @@ async function handle(button){
       coachScope='opponent:'+(g.home===w.club?g.away:g.home);navigate('coaching');break;
     }
     case 'clearMatchups':{
+      flagBoard70($('#coachForm'));
       for(const input of document.querySelectorAll('#coachForm [name=matchPrimary], #coachForm [name=matchSecondary]'))input.value='';
       break;
     }
@@ -1484,6 +1618,7 @@ async function handle(button){
           if(line)line.querySelector('[name=matchPrimary]').value=suggested.assignment.defender;
         }
       }
+      flagBoard70(form);
       notice('已填入球探建议。审阅后可应用战术。');break;
     }
     case 'seriesReview':{
@@ -1501,7 +1636,7 @@ async function handle(button){
     case 'logType':inboxLogFilters={...inboxLogFilters,kind:id,page:0};refreshLog('kind');break;
     case 'logPage':inboxLogFilters={...inboxLogFilters,page:Number(id)};refreshLog('page');break;
     case 'careerTab62':case 'careerPhase62':
-      legacyState62[a==='careerTab62'?'tab':'phase']=id;
+      playerDirectory[a]=id;
       render();
       $('#main [data-action="'+a+'"][aria-pressed=true]')?.focus({preventScroll:true});
       break;
@@ -1509,6 +1644,15 @@ async function handle(button){
     case 'allNBA65':show(allNBAPanel65(w,Number(id),isEnglish(),V.esc),'game');break;
     case 'defense62':show(defensePanel62(w,Number(id),isEnglish(),V.esc),'game');break;
     case 'leagueStatsDirection':pager.reset();leagueColumns.descending=!leagueColumns.descending;render();break;
+    case 'draftScout65':{
+      const p=w.players[id];
+      if(p?.status!=='prospect')break;
+      show('<h2>'+V.esc(p.name)+' · '+w.year+'</h2>'+F.scouting(w,p),'game');
+      const fold=$('#detail details');if(fold)fold.open=true;
+      break;
+    }
+    case 'currentBoard65':
+      draftFocus40=null;remember('draftFilters',{});pager.target('draft','prospects');render();break;
     case 'draftOrder40':$('#main [data-leaf-tab="order"]')?.click();break;
     case 'draftFocus40':{
       draftFocus40=id;
@@ -1659,6 +1803,17 @@ async function handle(button){
       if(p?.practiceState)show(V.workoutCosts41(p),'campCosts');
       break;
     }
+    case 'startAutoPractice78':{
+      await action({type:'autoPractice78',enabled:true,recommend80:true});
+      if(!dialog.open)show(V.autoPracticeReport78(w),'autoPractice78');
+      break;
+    }
+    case 'viewAutoPractice78':show(V.autoPracticeReport78(w),'autoPractice78');break;
+    case 'stopAutoPractice78':{
+      if(!dialog.open||dialog.dataset.kind!=='autoPractice78')break;
+      await action({type:'autoPractice78',enabled:false},isEnglish()?'Training-only delegation stopped. Your bookings are unchanged.':'已停止专项委托，保留手动预约。');
+      break;
+    }
     case 'practiceCalendar':{
       const p=w.players[id];
       if(p?.practiceState?.pending)show(V.practicePlan55(w,p),'practicePlan55');
@@ -1717,7 +1872,8 @@ async function handle(button){
       break;
     }
     case 'heatPhase':playerDirectory.chartPhase=id;refreshDirectoryHeat('#heatPanel [aria-pressed="true"]');break;
-    case 'directoryPlayer':await showDirectoryPlayer(id);break;
+    case 'fans70':show(V.fanZone70(w,id,isEnglish()),'fans70');break;
+    case 'directoryPlayer':if(button.closest('#menu51'))navKey='';await showDirectoryPlayer(id);break;
     case 'retryDirectoryArchive':playerDirectory.key=null;render();break;
     case 'historyTab':pager.reset();if(careerPath())history.replaceState(null,'','#archive');archive.tab=id;archive.key=null;archive.data=null;render();break;
     case 'careerArchive':openCareer(id);break;
@@ -1750,7 +1906,22 @@ async function handle(button){
     case 'doRenounce':await action({type:'renounce',id},'工资帽账本已更新');break;
     case 'withdrawQualifying':show('<h2>确认撤回资质报价</h2><p>球员将成为完全自由球员。本操作保留鸟权及相应工资帽占位。</p>'+V.btn('确认撤回','doWithdrawQualifying',id,'btn'));break;
     case 'doWithdrawQualifying':await action({type:'withdrawQualifying',id},'资质报价已撤回');break;
-    case 'nextSeason':await action({type:'nextSeason'});if(offseasonPlan(w))followSummer();else navigate('draft');break;
+    case 'chooseClass80':show(V.futureDialog80(w,false),'class80');break;
+    case 'confirmClass80':{
+      const [source,mode]=id.split('-');
+      show(V.confirmClass80(mode),source==='next'?'classNext80':'class80');break;
+    }
+    case 'classBack80':show(V.futureDialog80(w,dialog.dataset.kind==='classNext80'),'class80');break;
+    case 'lockClass80':{
+      const advance=dialog.dataset.kind==='classNext80';
+      dialog.close();
+      await action({type:'futureClass80',mode:id});
+      if(!advance)break;
+    }
+    // The locked class is now available to the existing offseason workflow.
+    case 'nextSeason':
+      if(w.future80?.pending){show(V.futureDialog80(w,true),'class80');break;}
+      await action({type:'nextSeason'});if(offseasonPlan(w))followSummer();else navigate('draft');break;
     case 'startDraft':await action({type:'startDraft'});if(w.phase==='contracts'){pager.target('finance','rookies');navigate('finance');}break;
     case 'openDraft':await action({type:'openDraft'});break;
     case 'draftOffers':await action({type:'draftOffers'});break;
@@ -1881,7 +2052,8 @@ async function handle(button){
     case 'cancelFast64':break;
     case 'fast':await action({type:'advance',mode:id,...(id==='jumpWarmup'?{date:w.warmupView55.jump.date}:{})},'联盟进度已保存');break;
     case 'box':show('<h2>比赛技术统计</h2>'+V.boxView(w,await api('game?id='+u.id+'&game='+id)),'game');break;
-    case 'fork':case 'new':case 'takeover':case 'upgrade':case 'upgrade-progress':case 'retirement':nodeForm(a);break;
+    case 'new':pavilion.open(u.openingClubs);break;
+    case 'fork':case 'takeover':case 'upgrade':case 'upgrade-progress':case 'retirement':nodeForm(a);break;
     case 'openSaveLibrary':window.chrome?.webview?.postMessage('open-other-library');break;
     case 'switch':await load(id);notice('已切换时间线');break;
     case 'trashBranch':{
@@ -1997,7 +2169,20 @@ document.addEventListener('submit',async e=>{
       for(const key of ['pickRound','pickYear','pickOrigin'])if(f.get(key))filters[key]=f.get(key);
       if(!give.length)throw Error(isEnglish()?'Choose assets to offer on the Trade desk first.':'请先在交易协商中勾选我方送出资产。');
       for(const key of ['maxAge','maxYears','maxSalary'])if(f.get(key)!=='')filters[key]=Number(f.get(key));
-      const {offers,diagnostics,counters,conditions,rejections}=await api('trade-finder',{id:u.id,revision:u.revision,filters:{...filters,diagnostics:true}});
+      const submit=form.querySelector('button.btn');
+      const label=submit.textContent;
+      submit.disabled=true;
+      submit.textContent=isEnglish()?'Searching…':'正在检索…';
+      form.setAttribute('aria-busy','true');
+      let results;
+      try{
+        results=await api('trade-finder',{id:u.id,revision:u.revision,filters:{...filters,diagnostics:true}});
+      }finally{
+        submit.disabled=false;
+        submit.textContent=label;
+        form.removeAttribute('aria-busy');
+      }
+      const {offers,diagnostics,counters,conditions,rejections}=results;
       finder={filters,results:offers,diagnostics,counters,conditions,rejections};const {give:unused,...preferences}=filters;remember('tradeFilters',preferences);render();
       for(const box of document.querySelectorAll('input[name="give"]'))box.checked=give.includes(box.value);
       return;
@@ -2058,7 +2243,9 @@ document.addEventListener('submit',async e=>{
       notice(w.events.at(-1).text);return;
     }
     if(form.id==='offerForm') {
-      await rookieDecision60({type:'contract',id:form.dataset.id,percent:Number($('#percent')?.value??100)});return;
+      const decision={type:'contract',id:form.dataset.id,percent:Number($('#percent')?.value??100)};
+      if(f.has('term82'))decision.term82=Number(f.get('term82'));
+      await rookieDecision60(decision);return;
     }
     const slots=f.getAll('slot'),mins=f.getAll('minutes').map(Number);
     const rotation=slots.filter(Boolean),minutes=mins.filter((_,i)=>slots[i]);
@@ -2088,7 +2275,7 @@ document.addEventListener('submit',async e=>{
         creation:f.get('creation')||'balanced',assignment:!copyRegular&&defender?{defender,target}:null,tempo:f.get('tempo'),attack:f.get('attack'),
         ...(f.has('set')?{set:f.get('set'),shell:f.get('shell'),feature:f.get('feature')||null}:{}),
         ...(f.get('secondaryAttack')?{secondaryAttack:f.get('secondaryAttack')}:{}),
-        defense:f.get('defense'),focus:f.get('focus')||null,rotation,minutes}},copyRegular?'已保存为常规方案':form.dataset.series?'已保存本轮系列赛轮换':form.dataset.opponent?'已保存对手专属轮换 · '+form.dataset.opponent:'战术与轮换已保存');
+        defense:f.get('defense'),focus:f.get('focus')||null,rotation,minutes}},(w.league?.paused[0]?.kind==='injury'&&w.live?'伤退调整仅本场生效':copyRegular?'仅复制至常规方案，未改对位':form.dataset.series?'本轮系列赛已保存':form.dataset.opponent?'对手专属方案已保存 · '+form.dataset.opponent:'战术与轮换已保存')+' · '+form.elements.tempo.selectedOptions[0].textContent+(copyRegular?'':' · 指定对位 '+(extras.matchups?.length??0)));
   });
 });
 document.addEventListener('keydown',e=>{
@@ -2104,6 +2291,7 @@ document.addEventListener('change',e=>{
     $('#playerChoices44').innerHTML=M.playerChoices44(w,w.players[target.value],isEnglish(),challengeBook().records);
     return;
   }
+  if(target.form?.id==='coachForm'&&e.isTrusted&&target.name!=='linePhase')flagBoard70(target.form);
   if(target.form?.id==='coachForm')V.refreshBoard(w,target.form,target.name);
   if(target.id==='targetDate'&&target.value&&target.validity.valid){
     const grid=$('.season-grid');
@@ -2123,7 +2311,7 @@ document.addEventListener('change',e=>{
     render();return;
   }
   if(target.id==='playerDirectoryYear'){playerDirectory.chartYear=null;playerDirectory.year=target.value;render();return;}
-  if(target.id==='coachScope'){pager.openTab(target.value.startsWith('opponent:')?'match':'overview');coachScope=target.value;tacticsSeries=null;render();}
+  if(target.id==='coachScope'){pager.openTab(target.value.startsWith('opponent:')?'match':'overview');coachScope=target.value;tacticsSeries='regular';render();}
   if(target.id==='rotationMinutesPlayer'){
     Object.assign(minutesReview,{playerId:target.value,data:null,key:null});
     if(target.value)archiveQuery('rotation-minutes',{player:target.value},minutesReview,'coaching');
@@ -2181,6 +2369,27 @@ document.addEventListener('load',event=>{
   }
 },true);
 setupLanguage();
+const pavilion=setupPavilion({
+  isEnglish,
+  loadSeasons:()=>api('openings79'),
+  create:options=>api('new',options),
+  async enter(id){
+    choosingOpening=false;
+    await load(id);
+    if(page!=='dashboard')navigate('dashboard');
+  },
+  ready:()=>deskGuide.afterFilm(true),
+});
+const deskGuide=setupDeskGuide({
+  context:()=>w?{world:w,brand:V.clubDisplay(w)}:null,
+  isEnglish,
+  canNavigate:()=>!busy&&!dialog.open,
+  navigate:(target,tab)=>{
+    if(tab)pager.target(target,tab);
+    else pager.start(target);
+    navigate(target);
+  },
+});
 installHints();
 const settings=()=>document.querySelector('.desk-settings[open]');
 document.addEventListener('click',event=>{
@@ -2210,10 +2419,10 @@ $('#language').addEventListener('click',()=>{if(!w)return;
       pager.schedule();
     }
   }else if(page==='archive')refreshHistory();
-  else if(['dashboard','ecosystem','compare','players','game','training','injuries','coaching','stats','ratings','forecast','finance','trade','playoffs','inbox','draft','goat45','roster','legacy'].includes(page))render();
+  else if(['dashboard','ecosystem','compare','players','game','training','injuries','coaching','stats','ratings','forecast','finance','trade','playoffs','inbox','draft','goat45','roster'].includes(page))render();
   else {
-    renderNavigation(preference('managerView',w.simulationRules>=2?'simple':'full')==='simple');
-    pager.schedule();const el=$('.desk-mode');if(el)el.outerHTML=M.modeBar(w,el.querySelector('[data-value=simple]').getAttribute('aria-pressed')==='true',isEnglish());}});
+    renderNavigation();
+    pager.schedule();$('#deskModes').innerHTML=M.modeBar(w,false,isEnglish());}});
 const launchUrl=new URL(location.href);
 const launchUniverse=launchUrl.searchParams.get('universe');
 const refreshButton=$('#refresh');
@@ -2225,13 +2434,29 @@ async function reloadDesk(){
   busy=true;document.body.classList.add('busy');
   try{
     if(!opened){
-      await load(launchUniverse??localStorage.getItem('hardwood.current'));
+      const existing=launchUniverse??localStorage.getItem('hardwood.current');
+      await load(existing,false,!existing&&!location.hash&&!launchUniverse);
+      const requested=Number(launchUrl.searchParams.get('draftYear'));
+      const pickYear=!launchUniverse&&!location.hash&&Number.isInteger(requested)&&requested>=2003&&requested<=2026;
       if(launchUniverse){
         launchUrl.searchParams.delete('universe');
+        launchUrl.hash=location.hash;
         history.replaceState(null,'',launchUrl);
       }
       opened=true;
       reopenResume64();
+      if((choosingOpening||pickYear) && !w.live && !w.league?.paused?.length && !dialog.open){
+        const choice=pickYear?{year:requested,club:launchUrl.searchParams.get('team')?.toUpperCase(),actual:launchUrl.searchParams.get('draft')==='real'}:null;
+        if(pickYear){
+          launchUrl.searchParams.delete('draftYear');
+          launchUrl.searchParams.delete('draft');
+          launchUrl.searchParams.delete('team');
+          history.replaceState(null,'',launchUrl);
+        }
+        pavilion.open(u.openingClubs,choosingOpening,choice);
+        prologue?.start(pavilion.focus);
+      }else if(w.live || w.league?.paused?.length || dialog.open)prologue?.bypass();
+      else prologue?.start(deskGuide.afterFilm);
       return;
     }
     // Check the saved revision first. No-op refreshes leave unsent messages,
@@ -2260,12 +2485,14 @@ async function reloadDesk(){
     }
     notice(isEnglish()?'Save is up to date.':'已是最新进度');
   }catch(error){
+    if(!opened)prologue?.bypass();
     if(opened)notice(isEnglish()?'Refresh failed. Your current view is unchanged.':'刷新失败，已保留当前页面。');
     else $('#main').textContent=(isEnglish()?'Unable to load. Tap Refresh to retry. ':'读取失败，请点顶栏刷新重试。')+error.message;
   }finally{
     busy=false;document.body.classList.remove('busy');
     refreshButton.removeAttribute('aria-busy');
     refreshButton.disabled=false;
+    showClubRetirement74();
   }
 }
 refreshButton.addEventListener('click',reloadDesk);

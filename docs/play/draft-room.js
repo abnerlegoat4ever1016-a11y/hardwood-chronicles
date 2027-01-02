@@ -1,6 +1,6 @@
-import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.61';
-import {ageText} from './age41.js?v=0.9.18.61';
-import {isEnglish} from './locale.js?v=0.9.18.61';
+import {btn,card,esc,player,scoutBand,table,team,clubMark,clubDisplay,skillNames,scoutingDesk} from './views.js?v=0.9.18.87';
+import {ageText} from './age41.js?v=0.9.18.87';
+import {isEnglish} from './locale.js?v=0.9.18.87';
 
 const row=values=>'<tr>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 const positions=['PG','SG','SF','PF','C'];
@@ -11,20 +11,29 @@ const board=(w,p)=>{
   const scout=report(w,p)?.projection, immediate=projection(w,p);
   const upside=scout?.potentialMedian??immediate;
   // A display-only biography correction must not move a prospect on the model board.
-  return .58*upside+.42*immediate+(scout?.scoutingReport?1.5:0)+.4*(21-(p.ageSource?21:p.age??21));
+  const interest=report(w,p)?.body65?.interest??0;
+  return 7*interest+.58*upside+.42*immediate+(scout?.scoutingReport?1.5:0)+.4*(21-(p.ageSource?21:p.age??21));
 };
+const fold65=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const names65={doncilu01:'东契奇 东契齐 东七七 卢卡东契奇',gilgesh01:'亚历山大 吉尔杰斯亚历山大 谢伊 SGA',bolbo01:'波尔波尔 波尔 bolbo',willizi01:'锡安 威廉森 胖虎'};
+export function matchProspect65(p,query){
+  const q=fold65(query);
+  if(!q)return true;
+  const initials=p.name.split(/[\s-]+/).map(part=>part[0]).join('');
+  return [p.name,p.school,initials,names65[p.id]].some(x=>fold65(x).includes(q));
+}
 export function rankProspects(w,filters={}){
   const query=(filters.query??'').trim().toLocaleLowerCase();
   const prospects=Object.values(w.players).filter(p=>p.status==='prospect'&&(!filters.position||p.pos===filters.position)&&
-    (!query||[p.name,p.school].some(value=>value?.toLocaleLowerCase().includes(query))));
+    matchProspect65(p,query));
   return prospects.sort((a,b)=>(filters.sort==='grade'?projection(w,b)-projection(w,a):
-    filters.sort==='confidence'?(report(w,b)?.visits??0)-(report(w,a)?.visits??0):0)||
+    filters.sort==='upside'?(report(w,b)?.projection?.potentialMedian??projection(w,b))-(report(w,a)?.projection?.potentialMedian??projection(w,a)):filters.sort==='confidence'?(report(w,b)?.visits??0)-(report(w,a)?.visits??0):0)||
     board(w,b)-board(w,a)||projection(w,b)-projection(w,a)||a.id.localeCompare(b.id));
 }
 export function draftFilters(filters){
   return '<form id="draftFilters" class="controls"><label>候选搜索<input name="query" type="search" maxlength="80" value="'+esc(filters.query)+'"></label>'+
     '<label>位置<select name="position">'+options([['','全部位置'],...positions.map(p=>[p,p])],filters.position??'')+'</select></label>'+
-    '<label>排序<select name="sort">'+options([['forecast','潜力预测'],['grade','球探初评'],['confidence','观察次数']],filters.sort??'forecast')+'</select></label>'+
+    '<label>排序<select name="sort">'+options([['forecast','综合预测'],['upside','潜力'],['grade','球探初评'],['confidence','观察次数']],filters.sort??'forecast')+'</select></label>'+
     '<button class="alt">应用筛选</button>'+btn('重置','draftFilterReset')+'</form>';
 }
 export function mockPicks(w){
@@ -93,25 +102,28 @@ export function focus40(w,p,ids,en){
   const key={inside:'Finishing',mid:'Mid-range',three:'3PT',free:'FT',pass:'Passing',handle:'Handles',
     perimeter:'Perimeter D',rim:'Rim protection',board:'Rebounding',stamina:'Stamina',usage:'Scoring',vision:'Vision',help:'Help D'};
   const strengths=(s?.strengths??[]).map(k=>(en?key[k]:skillNames[k])??k).join(' · ');
-  const info=[p.pos,ageText(p,en,true),p.school].filter(Boolean).join(' · ');
+  const body=s?.body65;
+  const info=[p.pos,ageText(p,en,true),p.school,body?.size.height&&body.size.height[0]+' cm',body?.size.weight&&body.size.weight[0]+' kg'].filter(Boolean).join(' · ');
   const metric=(a,b)=>'<div><small>'+a+'</small><strong>'+esc(b)+'</strong></div>';
   return '<small class="dr40-kicker">'+t('当前查看','Prospect report')+'</small>'+
     player(p)+'<div class="dr40-info">'+esc(info)+'</div>'+
     '<div class="dr40-grades">'+metric(t('即战力估计','Est. OVR'),s?.estimate??p.grade??'—')+
     metric(t('潜力区间','Upside'),range40(s?.projection?.potential))+metric(t('观察次数','Visits'),(s?.visits??0)+' / 3')+'</div>'+
-    (strengths?'<div class="dr40-traits">'+t('特长　','Strengths · ')+esc(strengths)+'</div>':'')+
+    (body?.interest?'<div class="dr40-traits">'+t('同期选秀关注度','Pre-draft interest')+' · '+(body.interest===2?t('热门','Very high'):t('较高','High'))+'</div>':'')+
+    (strengths?'<div class="dr40-traits">' +t('特长　','Strengths · ')+esc(strengths)+'</div>':'')+
     '<div class="dr40-links">'+btn(ids.includes(p.id)?t('移除榜单','Remove'):t('加入榜单','Shortlist'),'boardToggle',p.id)+
     btn(w.market?.watch?.includes(p.id)?t('取消关注','Unfollow'):t('关注','Follow'),'watchProspect',p.id)+
-    btn(t('球员资料','Profile'),'player',p.id,'link')+'</div>';
+    btn(t('球员资料','Profile'),'player',p.id,'link')+
+    (s?btn(t('本届球探报告','Scouting report'),'draftScout65',p.id,'btn'):'')+'</div>';
 }
 
 function pool40(w,ids,filters,en,focus,canPick){
   const t=label40(en),rows=rankProspects(w,filters);
   const first=rows.find(p=>p.id===focus)??rows[0];
   const form='<div class="dr40-filter"><form id="draftFilters">'+
-    '<input name="query" type="search" maxlength="80" aria-label="'+t('候选搜索','Find prospect')+'" placeholder="'+t('姓名或学校','Search')+'" value="'+esc(filters.query)+'">'+
+    '<input name="query" type="search" maxlength="80" aria-label="'+t('候选搜索','Find prospect')+'" placeholder="'+t('姓名、缩写或学校','Name, initials, school')+'" value="'+esc(filters.query)+'">'+
     '<select name="position" aria-label="'+t('位置','Position')+'">'+options([['',t('位置','All')],...positions.map(p=>[p,p])],filters.position??'')+'</select>'+
-    '<select name="sort" aria-label="'+t('排序','Sort')+'">'+options([['forecast',t('潜力','Upside')],['grade',t('初评','OVR')],['confidence',t('观察','Visits')]],filters.sort??'forecast')+'</select>'+
+    '<select name="sort" aria-label="'+t('排序','Sort')+'">'+options([['forecast',t('综合预测','Forecast')],['upside',t('潜力','Upside')],['grade',t('初评','OVR')],['confidence',t('观察','Visits')]],filters.sort??'forecast')+'</select>'+
     '<button class="alt">'+t('筛选','Apply')+'</button></form>'+btn(t('重置','Reset'),'draftFilterReset','','link')+'</div>';
   const list=rows.map(p=>{
     const s=report(w,p);
@@ -126,6 +138,12 @@ function pool40(w,ids,filters,en,focus,canPick){
     (first?'<section class="dr40-focus" aria-live="polite">'+focus40(w,first,ids,en)+'</section>':'')+'</div>';
 }
 
+function scoutSwitch65(w,en){
+  const t=label40(en),all=rankProspects(w);
+  return '<section class="class65" data-raw><div><strong>'+w.year+t(' 届 · 本届球探',' · Current draft')+'</strong><small>'+
+    all.length+t(' 人可选，初评对所有球队开放',' available · Public grades')+'</small></div>'+
+    '<button type="button" class="btn" data-action="currentBoard65">'+t('查看本届全部候选人','View this class')+'</button></section>';
+}
 export function summerOption59(w,en,checked){
   if(!w.earlySummer59)return '';
   const label=en?'Jump In before signings':'签约前跳入夏联';
@@ -170,9 +188,9 @@ export function liveRoom40(w,ids,filters,showMock,en,focus,watch=false){
   const pane=(key,zh,us,html,extra='')=>'<section data-plan="'+key+'" data-tab-zh="'+zh+'" data-tab-en="'+us+'" class="dr40-pane '+extra+'">'+html+'</section>';
   return '<div class="page-head"><h1 class="page-title">'+t('选秀与球探','Draft & Scouting')+'</h1></div>'+
     '<div class="dr40" data-local39>'+banner+
-    pane('prospects','候选球员','Prospects',pool40(w,ids,filters,en,focus,home&&!pre),'dr40-picks')+
+    pane('prospects',w.year+' 届 · 候选球员',w.year+' Prospects',pool40(w,ids,filters,en,focus,home&&!pre),'dr40-picks')+
     pane('shortlist','我的榜单','My board',draftRoom(w,ids,showMock))+
     pane('order','顺位与交易','Picks & trades','<div data-raw>'+market+order+'</div>')+
-    pane('next','球探与日程','Scouting','<div class="dr40-links" data-raw>'+calendar+'</div>'+scoutingDesk(w))+
+    pane('next','球探与日程','Scouting','<div class="dr40-links" data-raw>'+calendar+'</div>'+scoutSwitch65(w,en)+scoutingDesk(w))+
     '<footer data-raw><b>'+t('最近顺位','Latest picks')+'</b>'+(recent||'<span>'+t('尚未选人','No picks yet')+'</span>')+btn(t('全部顺位 →','All picks →'),'draftOrder40','','link')+'</footer></div>';
 }
